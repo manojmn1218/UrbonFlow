@@ -1,8 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Search, MapPin, Loader2, X, Sparkles } from 'lucide-react';
+import { Search, MapPin, Loader2, X, Sparkles, ChevronRight, ChevronDown } from 'lucide-react';
 import { searchLocations, getLocationTraffic } from '../services/api';
 import { generateLocationTelemetry } from '../services/trafficGenerator';
-import { TRAINED_LOCATIONS, filterTrainedLocations } from '../services/trainedLocations';
+import { TRAINED_LOCATIONS, ALL_LOCATIONS, filterTrainedLocations, getSubLocations } from '../services/trainedLocations';
 
 export default function UnifiedSearchBar({ 
   currentLocation, 
@@ -13,6 +13,7 @@ export default function UnifiedSearchBar({
   const [results, setSearchResults] = useState([]);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
+  const [expandedCorridor, setExpandedCorridor] = useState(null);
   const containerRef = useRef(null);
   const debounceRef = useRef(null);
 
@@ -20,6 +21,7 @@ export default function UnifiedSearchBar({
     const handleOutside = (e) => {
       if (containerRef.current && !containerRef.current.contains(e.target)) {
         setIsDropdownOpen(false);
+        setExpandedCorridor(null);
       }
     };
     document.addEventListener('mousedown', handleOutside);
@@ -32,7 +34,7 @@ export default function UnifiedSearchBar({
     if (debounceRef.current) clearTimeout(debounceRef.current);
 
     if (!val.trim()) {
-      setSearchResults(TRAINED_LOCATIONS);
+      setSearchResults(ALL_LOCATIONS);
       return;
     }
 
@@ -52,7 +54,7 @@ export default function UnifiedSearchBar({
   const handleSearch = async (e) => {
     e.preventDefault();
     if (!query.trim()) {
-      setSearchResults(TRAINED_LOCATIONS);
+      setSearchResults(ALL_LOCATIONS);
       setIsDropdownOpen(true);
       return;
     }
@@ -67,6 +69,7 @@ export default function UnifiedSearchBar({
     setIsDropdownOpen(false);
     setSearchResults([]);
     setQuery('');
+    setExpandedCorridor(null);
     setIsSearching(true);
     const rawTraffic = await getLocationTraffic(loc.lat, loc.lon, loc.name, '15m');
     const fullTelemetry = generateLocationTelemetry(loc, rawTraffic);
@@ -74,6 +77,11 @@ export default function UnifiedSearchBar({
     if (onLocationChange) {
       onLocationChange(fullTelemetry);
     }
+  };
+
+  const toggleCorridorExpand = (code, e) => {
+    e.stopPropagation();
+    setExpandedCorridor(expandedCorridor === code ? null : code);
   };
 
   return (
@@ -109,7 +117,7 @@ export default function UnifiedSearchBar({
                 value={query}
                 onFocus={() => {
                   setIsDropdownOpen(true);
-                  if (!query.trim()) setSearchResults(TRAINED_LOCATIONS);
+                  if (!query.trim()) setSearchResults(ALL_LOCATIONS);
                 }}
                 onChange={(e) => handleQueryChange(e.target.value)}
                 className="w-full bg-[#FAF8F5]/80 hover:bg-white border border-[#E8E2D9] text-[#231E1A] placeholder:text-[#8C827A] text-xs font-medium rounded-xl pl-8 pr-7 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#A86032]/20 focus:border-[#A86032] focus:bg-white transition-all backdrop-blur-sm"
@@ -118,7 +126,7 @@ export default function UnifiedSearchBar({
               {query && (
                 <button
                   type="button"
-                  onClick={() => { setQuery(''); setSearchResults(TRAINED_LOCATIONS); }}
+                  onClick={() => { setQuery(''); setSearchResults(ALL_LOCATIONS); }}
                   className="absolute right-2 top-1/2 -translate-y-1/2 text-[#8C827A] hover:text-[#231E1A] cursor-pointer"
                 >
                   <X className="w-3 h-3" />
@@ -135,62 +143,182 @@ export default function UnifiedSearchBar({
           </form>
         </div>
 
-        {/* Visible Quick-Select Trained Locations Strip */}
-        <div className="flex items-center gap-1.5 flex-wrap pt-1.5 border-t border-[#E8E2D9]/60">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#64564B] flex items-center gap-1 mr-1">
-            <Sparkles className="w-3 h-3 text-[#A86032]" />
-            Trained Nodes (8):
-          </span>
-          {TRAINED_LOCATIONS.map((loc) => {
-            const isActive = currentLocation?.name?.toLowerCase().includes(loc.shortLabel.toLowerCase());
-            return (
-              <button
-                key={loc.code}
-                type="button"
-                onClick={() => handleSelect(loc)}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer flex items-center gap-1.5 border ${
-                  isActive
-                    ? 'bg-[#A86032] text-white border-[#A86032] shadow-xs'
-                    : 'bg-[#FAF8F5] text-[#231E1A] border-[#E8E2D9] hover:border-[#A86032] hover:bg-white'
-                }`}
-              >
-                <span className={`font-mono text-[10px] font-bold ${isActive ? 'text-[#FBECE2]' : 'text-[#A86032]'}`}>
-                  {loc.code}
-                </span>
-                <span>{loc.shortLabel}</span>
-              </button>
-            );
-          })}
+        {/* Visible Quick-Select Trained Locations Strip with Expandable Sub-locations */}
+        <div className="flex flex-col gap-1.5 pt-1.5 border-t border-[#E8E2D9]/60">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#64564B] flex items-center gap-1 mr-1">
+              <Sparkles className="w-3 h-3 text-[#A86032]" />
+              Trained Nodes ({ALL_LOCATIONS.length}):
+            </span>
+            {TRAINED_LOCATIONS.map((loc) => {
+              const isActive = currentLocation?.name?.toLowerCase().includes(loc.shortLabel.toLowerCase());
+              const isExpanded = expandedCorridor === loc.code;
+              return (
+                <button
+                  key={loc.code}
+                  type="button"
+                  onClick={() => handleSelect(loc)}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer flex items-center gap-1.5 border ${
+                    isActive
+                      ? 'bg-[#A86032] text-white border-[#A86032] shadow-xs'
+                      : isExpanded
+                        ? 'bg-white text-[#231E1A] border-[#A86032] ring-1 ring-[#A86032]/20'
+                        : 'bg-[#FAF8F5] text-[#231E1A] border-[#E8E2D9] hover:border-[#A86032] hover:bg-white'
+                  }`}
+                >
+                  <span className={`font-mono text-[10px] font-bold ${isActive ? 'text-[#FBECE2]' : 'text-[#A86032]'}`}>
+                    {loc.code}
+                  </span>
+                  <span>{loc.shortLabel}</span>
+                  {/* Expand toggle for sub-locations */}
+                  <span
+                    onClick={(e) => toggleCorridorExpand(loc.code, e)}
+                    className={`ml-0.5 p-0.5 rounded transition-all hover:bg-black/5 ${isActive ? 'text-white/70 hover:text-white' : 'text-[#8C827A] hover:text-[#A86032]'}`}
+                    title="Show sub-locations"
+                  >
+                    {isExpanded
+                      ? <ChevronDown className="w-3 h-3" />
+                      : <ChevronRight className="w-3 h-3" />
+                    }
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Expanded Sub-Locations Row */}
+          {expandedCorridor && (
+            <div className="flex items-center gap-1 flex-wrap pl-5 pb-0.5 animate-in fade-in slide-in-from-top-1 duration-150">
+              <span className="text-[9px] font-bold uppercase tracking-wider text-[#8C827A] mr-1 flex items-center gap-1">
+                <MapPin className="w-2.5 h-2.5 text-[#A86032]" />
+                {TRAINED_LOCATIONS.find(c => c.code === expandedCorridor)?.shortLabel} sub-locations:
+              </span>
+              {getSubLocations(expandedCorridor).map((sub) => {
+                const isActive = currentLocation?.name?.toLowerCase().includes(sub.shortName?.toLowerCase());
+                return (
+                  <button
+                    key={sub.name}
+                    type="button"
+                    onClick={() => handleSelect(sub)}
+                    className={`px-2 py-0.5 rounded-md text-[10px] font-medium transition-all cursor-pointer border ${
+                      isActive
+                        ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                        : 'bg-white text-[#362E28] border-[#E8E2D9] hover:border-[#2D6A4F] hover:bg-[#EAF2EC]'
+                    }`}
+                    title={sub.landmark}
+                  >
+                    {sub.shortName}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Autocomplete Dropdown */}
+      {/* Autocomplete Dropdown — Grouped by Corridor */}
       {isDropdownOpen && results.length > 0 && (
-        <div className="absolute left-0 right-0 top-full mt-1.5 bg-white/95 backdrop-blur-2xl border border-[#E8E2D9] rounded-2xl shadow-float z-50 max-h-60 overflow-y-auto divide-y divide-[#E8E2D9]/70 animate-in fade-in zoom-in-95 duration-150">
-          <div className="px-3 py-2 bg-[#FAF8F5] text-[10px] font-bold uppercase tracking-wider text-[#64564B] flex justify-between items-center sticky top-0">
-            <span>{query.trim() ? 'Matching Locations' : 'ST-GNN Trained Bengaluru Locations'}</span>
+        <div className="absolute left-0 right-0 top-full mt-1.5 bg-white/95 backdrop-blur-2xl border border-[#E8E2D9] rounded-2xl shadow-float z-50 max-h-72 overflow-y-auto animate-in fade-in zoom-in-95 duration-150">
+          <div className="px-3 py-2 bg-[#FAF8F5] text-[10px] font-bold uppercase tracking-wider text-[#64564B] flex justify-between items-center sticky top-0 z-10 border-b border-[#E8E2D9]">
+            <span>{query.trim() ? 'Matching Locations' : 'All Trained Bengaluru Locations'}</span>
             <button type="button" onClick={() => setIsDropdownOpen(false)} className="text-[#8C827A] hover:text-[#231E1A] cursor-pointer">
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
-          {results.map((res, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => handleSelect(res)}
-              className="w-full px-3 py-2.5 text-left hover:bg-[#FAF8F5] transition-colors flex items-center justify-between gap-2 cursor-pointer"
-            >
-              <div className="min-w-0">
-                <span className="text-xs font-bold text-[#231E1A] block truncate">{res.name}</span>
-                <span className="text-[10px] text-[#64564B] block truncate">{res.address}</span>
+          
+          {/* Group results: show corridor headers with sub-locations indented */}
+          {query.trim() ? (
+            /* Flat filtered results when searching */
+            results.map((res, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => handleSelect(res)}
+                className="w-full px-3 py-2.5 text-left hover:bg-[#FAF8F5] transition-colors flex items-center justify-between gap-2 cursor-pointer border-b border-[#E8E2D9]/40 last:border-b-0"
+              >
+                <div className="min-w-0 flex items-center gap-2">
+                  {res.isSubLocation && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#A86032]/40 shrink-0"></span>
+                  )}
+                  <div className="min-w-0">
+                    <span className="text-xs font-bold text-[#231E1A] block truncate">{res.name}</span>
+                    <span className="text-[10px] text-[#64564B] block truncate">{res.address}</span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {res.parentCorridor && (
+                    <span className="text-[9px] font-medium text-[#8C827A] hidden sm:inline">
+                      {res.parentCorridor}
+                    </span>
+                  )}
+                  {res.code && (
+                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-[#EAF2EC] text-[#2D6A4F] border border-[#2D6A4F]/20">
+                      {res.code}
+                    </span>
+                  )}
+                </div>
+              </button>
+            ))
+          ) : (
+            /* Grouped view: corridors with expandable sub-locations */
+            TRAINED_LOCATIONS.map((corridor) => (
+              <div key={corridor.code}>
+                {/* Corridor Header — clickable to select the main node */}
+                <div className="flex items-center border-b border-[#E8E2D9]/40">
+                  <button
+                    type="button"
+                    onClick={() => handleSelect(corridor)}
+                    className="flex-1 px-3 py-2.5 text-left hover:bg-[#FAF8F5] transition-colors flex items-center justify-between gap-2 cursor-pointer"
+                  >
+                    <div className="min-w-0">
+                      <span className="text-xs font-bold text-[#231E1A] block truncate">{corridor.name}</span>
+                      <span className="text-[10px] text-[#64564B] block truncate">{corridor.address}</span>
+                    </div>
+                    <span className="shrink-0 text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-[#EAF2EC] text-[#2D6A4F] border border-[#2D6A4F]/20">
+                      {corridor.code}
+                    </span>
+                  </button>
+                  {/* Expand sub-locations toggle */}
+                  <button
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); toggleCorridorExpand(corridor.code, e); }}
+                    className="px-2 py-2.5 text-[#8C827A] hover:text-[#A86032] hover:bg-[#FAF8F5] transition-colors cursor-pointer"
+                    title={`Show ${corridor.shortLabel} sub-locations`}
+                  >
+                    {expandedCorridor === corridor.code
+                      ? <ChevronDown className="w-3.5 h-3.5" />
+                      : <ChevronRight className="w-3.5 h-3.5" />
+                    }
+                  </button>
+                </div>
+
+                {/* Sub-locations list (indented) */}
+                {expandedCorridor === corridor.code && corridor.subLocations && (
+                  <div className="bg-[#FAF8F5]/50 border-b border-[#E8E2D9]/40">
+                    {getSubLocations(corridor.code).map((sub, j) => (
+                      <button
+                        key={j}
+                        type="button"
+                        onClick={() => handleSelect(sub)}
+                        className="w-full pl-8 pr-3 py-2 text-left hover:bg-white transition-colors flex items-center justify-between gap-2 cursor-pointer border-b border-[#E8E2D9]/20 last:border-b-0"
+                      >
+                        <div className="min-w-0 flex items-center gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#A86032]/50 shrink-0"></span>
+                          <div className="min-w-0">
+                            <span className="text-[11px] font-semibold text-[#362E28] block truncate">{sub.shortName}</span>
+                            <span className="text-[10px] text-[#8C827A] block truncate">{sub.landmark}</span>
+                          </div>
+                        </div>
+                        <span className="text-[9px] font-mono text-[#8C827A] shrink-0">
+                          {sub.lat.toFixed(3)}, {sub.lon.toFixed(3)}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
-              {res.code && (
-                <span className="shrink-0 text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-[#EAF2EC] text-[#2D6A4F] border border-[#2D6A4F]/20">
-                  {res.code}
-                </span>
-              )}
-            </button>
-          ))}
+            ))
+          )}
         </div>
       )}
     </div>

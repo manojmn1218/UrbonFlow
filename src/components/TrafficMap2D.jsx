@@ -25,12 +25,13 @@ import {
   AlertTriangle,
   ChevronDown,
   ChevronUp,
+  ChevronRight,
   Sparkles,
   Milestone
 } from 'lucide-react';
 import { searchLocations, getLocationTraffic, calculateRoutes } from '../services/api';
 import { generateLocationTelemetry } from '../services/trafficGenerator';
-import { TRAINED_LOCATIONS, filterTrainedLocations } from '../services/trainedLocations';
+import { TRAINED_LOCATIONS, ALL_LOCATIONS, filterTrainedLocations, getSubLocations } from '../services/trainedLocations';
 
 export default function TrafficMap2D({ 
   currentLocation, 
@@ -84,6 +85,7 @@ export default function TrafficMap2D({
   const [routesData, setRoutesData] = useState(null);
   const [selectedRouteId, setSelectedRouteId] = useState(null);
   const [isCalculatingRoutes, setIsCalculatingRoutes] = useState(false);
+  const [plannerExpandedCorridor, setPlannerExpandedCorridor] = useState(null);
 
   // Active location telemetry stats
   const lat = currentLocation?.lat || 12.9784;
@@ -608,7 +610,7 @@ export default function TrafficMap2D({
   const handleClearOrigin = () => {
     setOriginInput('');
     setOrigin(null);
-    setOriginSuggestions(TRAINED_LOCATIONS);
+    setOriginSuggestions(ALL_LOCATIONS);
     setActiveSearchField('origin');
     clearRouteLayers();
     setRoutesData(null);
@@ -618,7 +620,7 @@ export default function TrafficMap2D({
   const handleClearDest = () => {
     setDestInput('');
     setDestination(null);
-    setDestSuggestions(TRAINED_LOCATIONS);
+    setDestSuggestions(ALL_LOCATIONS);
     setActiveSearchField('dest');
     clearRouteLayers();
     setRoutesData(null);
@@ -647,7 +649,7 @@ export default function TrafficMap2D({
   const handleOriginFocus = () => {
     setActiveSearchField('origin');
     if (!originInput.trim() || origin) {
-      setOriginSuggestions(TRAINED_LOCATIONS);
+      setOriginSuggestions(ALL_LOCATIONS);
     } else {
       setOriginSuggestions(filterTrainedLocations(originInput));
     }
@@ -656,7 +658,7 @@ export default function TrafficMap2D({
   const handleDestFocus = () => {
     setActiveSearchField('dest');
     if (!destInput.trim() || destination) {
-      setDestSuggestions(TRAINED_LOCATIONS);
+      setDestSuggestions(ALL_LOCATIONS);
     } else {
       setDestSuggestions(filterTrainedLocations(destInput));
     }
@@ -682,7 +684,7 @@ export default function TrafficMap2D({
     if (originTimerRef.current) clearTimeout(originTimerRef.current);
 
     if (!val.trim()) {
-      setOriginSuggestions(TRAINED_LOCATIONS);
+      setOriginSuggestions(ALL_LOCATIONS);
       return;
     }
 
@@ -710,7 +712,7 @@ export default function TrafficMap2D({
     if (destTimerRef.current) clearTimeout(destTimerRef.current);
 
     if (!val.trim()) {
-      setDestSuggestions(TRAINED_LOCATIONS);
+      setDestSuggestions(ALL_LOCATIONS);
       return;
     }
 
@@ -908,12 +910,12 @@ export default function TrafficMap2D({
                   placeholder="Search area / city..."
                   value={searchQuery}
                   onFocus={() => {
-                    if (!searchQuery.trim()) setSearchResults(TRAINED_LOCATIONS);
+                    if (!searchQuery.trim()) setSearchResults(ALL_LOCATIONS);
                   }}
                   onChange={(e) => {
                     const val = e.target.value;
                     setSearchQuery(val);
-                    if (!val.trim()) setSearchResults(TRAINED_LOCATIONS);
+                    if (!val.trim()) setSearchResults(ALL_LOCATIONS);
                     else {
                       const matches = filterTrainedLocations(val);
                       if (matches.length > 0) setSearchResults(matches);
@@ -1243,12 +1245,12 @@ export default function TrafficMap2D({
                   </div>
                 </div>
 
-                {/* Visible Trained Corridor Locations Quick-Pick Strip */}
+                {/* Visible Trained Corridor Locations Quick-Pick Strip with Sub-Locations */}
                 <div className="px-2.5 py-2 rounded-xl bg-[#FAF8F5]/80 border border-[#E8E2D9]/80">
                   <div className="flex items-center justify-between mb-1.5">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-[#64564B] flex items-center gap-1">
                       <MapPin className="w-3 h-3 text-[#A86032]" />
-                      Trained Corridors (8)
+                      Trained Corridors ({ALL_LOCATIONS.length} spots)
                     </span>
                     <span className="text-[10px] font-semibold text-[#A86032]">
                       Sets {activeSearchField === 'dest' || (origin?.lat && !destination?.lat && activeSearchField !== 'origin') ? 'Dest (B)' : 'Origin (A)'}
@@ -1258,33 +1260,112 @@ export default function TrafficMap2D({
                     {TRAINED_LOCATIONS.map((loc) => {
                       const isOrigin = origin?.name?.toLowerCase().includes(loc.shortLabel.toLowerCase());
                       const isDest = destination?.name?.toLowerCase().includes(loc.shortLabel.toLowerCase());
+                      const isExpanded = plannerExpandedCorridor === loc.code;
                       return (
-                        <button
+                        <div
                           key={loc.code}
-                          type="button"
-                          onClick={() => handleQuickCorridorSelect(loc)}
-                          className={`px-2 py-1 rounded-lg border text-left transition-all cursor-pointer flex items-center justify-between gap-1 ${
+                          className={`rounded-lg border transition-all flex flex-col ${
                             isOrigin
                               ? 'bg-[#EAF2EC] border-[#2D6A4F]/50 text-[#231E1A]'
                               : isDest
                                 ? 'bg-[#FBEAEA] border-[#9E2A2B]/40 text-[#231E1A]'
-                                : 'bg-white border-[#E8E2D9] hover:border-[#A86032] text-[#231E1A]'
+                                : isExpanded
+                                  ? 'bg-white border-[#A86032] ring-1 ring-[#A86032]/20'
+                                  : 'bg-white border-[#E8E2D9] hover:border-[#A86032] text-[#231E1A]'
                           }`}
                         >
-                          <div className="min-w-0">
-                            <span className="text-[11px] font-bold block truncate leading-tight">{loc.shortLabel}</span>
-                            <span className="text-[9px] font-mono text-[#64564B]">{loc.code}</span>
+                          <div className="px-2 py-1 flex items-center justify-between gap-1">
+                            <button
+                              type="button"
+                              onClick={() => handleQuickCorridorSelect(loc)}
+                              className="min-w-0 flex-1 text-left cursor-pointer"
+                              title={`Select ${loc.shortLabel} main corridor node`}
+                            >
+                              <span className="text-[11px] font-bold block truncate leading-tight">{loc.shortLabel}</span>
+                              <span className="text-[9px] font-mono text-[#64564B]">{loc.code}</span>
+                            </button>
+                            <div className="flex items-center gap-1 shrink-0">
+                              {isOrigin && (
+                                <span className="w-4 h-4 rounded-full bg-[#2D6A4F] text-white text-[9px] font-black flex items-center justify-center">A</span>
+                              )}
+                              {!isOrigin && isDest && (
+                                <span className="w-4 h-4 rounded-full bg-[#9E2A2B] text-white text-[9px] font-black flex items-center justify-center">B</span>
+                              )}
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setPlannerExpandedCorridor(isExpanded ? null : loc.code);
+                                }}
+                                className={`p-0.5 rounded transition-colors cursor-pointer ${
+                                  isExpanded ? 'text-[#A86032] bg-[#FAF8F5]' : 'text-[#8C827A] hover:text-[#A86032] hover:bg-black/5'
+                                }`}
+                                title={`Show ${loc.shortLabel} sub-locations`}
+                              >
+                                {isExpanded ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+                              </button>
+                            </div>
                           </div>
-                          {isOrigin && (
-                            <span className="w-4 h-4 rounded-full bg-[#2D6A4F] text-white text-[9px] font-black flex items-center justify-center shrink-0">A</span>
-                          )}
-                          {!isOrigin && isDest && (
-                            <span className="w-4 h-4 rounded-full bg-[#9E2A2B] text-white text-[9px] font-black flex items-center justify-center shrink-0">B</span>
-                          )}
-                        </button>
+                        </div>
                       );
                     })}
                   </div>
+
+                  {/* Expanded Corridor Sub-Locations Strip */}
+                  {plannerExpandedCorridor && (
+                    <div className="mt-2 pt-2 border-t border-[#E8E2D9]/80 animate-in fade-in slide-in-from-top-1">
+                      <div className="flex items-center justify-between mb-1.5">
+                        <span className="text-[9px] font-bold uppercase tracking-wider text-[#A86032] flex items-center gap-1">
+                          <MapPin className="w-2.5 h-2.5 text-[#A86032]" />
+                          {TRAINED_LOCATIONS.find(c => c.code === plannerExpandedCorridor)?.shortLabel} Sub-Locations:
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setPlannerExpandedCorridor(null)}
+                          className="text-[9px] font-medium text-[#8C827A] hover:text-[#231E1A] cursor-pointer"
+                        >
+                          Hide
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-1 gap-1">
+                        {getSubLocations(plannerExpandedCorridor).map((sub) => {
+                          const isSubOrigin = origin?.name?.toLowerCase().includes(sub.shortName?.toLowerCase());
+                          const isSubDest = destination?.name?.toLowerCase().includes(sub.shortName?.toLowerCase());
+                          return (
+                            <button
+                              key={sub.name}
+                              type="button"
+                              onClick={() => handleQuickCorridorSelect(sub)}
+                              className={`px-2 py-1 rounded-md text-left transition-all cursor-pointer flex items-center justify-between border ${
+                                isSubOrigin
+                                  ? 'bg-[#EAF2EC] border-[#2D6A4F] text-[#231E1A]'
+                                  : isSubDest
+                                    ? 'bg-[#FBEAEA] border-[#9E2A2B] text-[#231E1A]'
+                                    : 'bg-white border-[#E8E2D9] hover:border-[#2D6A4F] hover:bg-[#FAF8F5]'
+                              }`}
+                              title={`Select ${sub.name}`}
+                            >
+                              <div className="min-w-0">
+                                <span className="text-[10px] font-bold text-[#231E1A] block truncate">{sub.shortName}</span>
+                                <span className="text-[9px] text-[#8C827A] block truncate">{sub.landmark}</span>
+                              </div>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                {isSubOrigin && (
+                                  <span className="w-3.5 h-3.5 rounded-full bg-[#2D6A4F] text-white text-[8px] font-black flex items-center justify-center">A</span>
+                                )}
+                                {!isSubOrigin && isSubDest && (
+                                  <span className="w-3.5 h-3.5 rounded-full bg-[#9E2A2B] text-white text-[8px] font-black flex items-center justify-center">B</span>
+                                )}
+                                <span className="text-[8px] font-mono text-[#8C827A]">
+                                  {sub.lat.toFixed(3)}, {sub.lon.toFixed(3)}
+                                </span>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* DEDICATED AUTOCOMPLETE SUGGESTIONS CONTAINER (NON-COLLIDING) */}
@@ -1293,7 +1374,7 @@ export default function TrafficMap2D({
                     <div className="px-2.5 py-2 bg-[#FAF8F5] text-[10px] font-bold text-[#64564B] uppercase tracking-wider flex justify-between items-center sticky top-0 z-10 border-b border-[#E8E2D9]/60">
                       <span className="flex items-center gap-1.5 text-[#2D6A4F]">
                         <span className="w-4 h-4 rounded-full bg-[#2D6A4F] text-white text-[9px] font-black flex items-center justify-center">A</span>
-                        {originInput.trim() ? 'Matching Origins' : 'Select Starting Corridor'}
+                        {originInput.trim() ? 'Matching Origins' : 'Select Starting Point'}
                       </span>
                       <button type="button" onClick={() => setOriginSuggestions([])} className="text-[#8C827A] hover:text-[#231E1A] p-0.5 cursor-pointer">
                         <X className="w-3.5 h-3.5" />
@@ -1306,9 +1387,18 @@ export default function TrafficMap2D({
                         onClick={() => handleSelectOrigin(place)}
                         className="w-full px-2.5 py-2 text-left hover:bg-[#FAF8F5] transition-colors flex items-center justify-between gap-2 group cursor-pointer"
                       >
-                        <div className="min-w-0">
-                          <span className="text-xs font-bold text-[#231E1A] group-hover:text-[#A86032] block truncate">{place.name}</span>
-                          <span className="text-[10px] text-[#64564B] block truncate">{place.address}</span>
+                        <div className="min-w-0 flex items-center gap-2">
+                          {place.isSubLocation && (
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#2D6A4F] shrink-0" />
+                          )}
+                          <div className="min-w-0">
+                            <span className="text-xs font-bold text-[#231E1A] group-hover:text-[#A86032] block truncate">
+                              {place.shortName ? `${place.shortName} (${place.name})` : place.name}
+                            </span>
+                            <span className="text-[10px] text-[#64564B] block truncate">
+                              {place.landmark ? `${place.landmark} • ${place.parentCorridor || ''} (${place.code})` : place.address}
+                            </span>
+                          </div>
                         </div>
                         {place.code && (
                           <span className="shrink-0 text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#EAF2EC] text-[#2D6A4F]">
@@ -1325,7 +1415,7 @@ export default function TrafficMap2D({
                     <div className="px-2.5 py-2 bg-[#FAF8F5] text-[10px] font-bold text-[#64564B] uppercase tracking-wider flex justify-between items-center sticky top-0 z-10 border-b border-[#E8E2D9]/60">
                       <span className="flex items-center gap-1.5 text-[#9E2A2B]">
                         <span className="w-4 h-4 rounded-full bg-[#9E2A2B] text-white text-[9px] font-black flex items-center justify-center">B</span>
-                        {destInput.trim() ? 'Matching Destinations' : 'Select Destination Corridor'}
+                        {destInput.trim() ? 'Matching Destinations' : 'Select Destination Point'}
                       </span>
                       <button type="button" onClick={() => setDestSuggestions([])} className="text-[#8C827A] hover:text-[#231E1A] p-0.5 cursor-pointer">
                         <X className="w-3.5 h-3.5" />
@@ -1338,9 +1428,18 @@ export default function TrafficMap2D({
                         onClick={() => handleSelectDest(place)}
                         className="w-full px-2.5 py-2 text-left hover:bg-[#FAF8F5] transition-colors flex items-center justify-between gap-2 group cursor-pointer"
                       >
-                        <div className="min-w-0">
-                          <span className="text-xs font-bold text-[#231E1A] group-hover:text-[#A86032] block truncate">{place.name}</span>
-                          <span className="text-[10px] text-[#64564B] block truncate">{place.address}</span>
+                        <div className="min-w-0 flex items-center gap-2">
+                          {place.isSubLocation && (
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#9E2A2B] shrink-0" />
+                          )}
+                          <div className="min-w-0">
+                            <span className="text-xs font-bold text-[#231E1A] group-hover:text-[#A86032] block truncate">
+                              {place.shortName ? `${place.shortName} (${place.name})` : place.name}
+                            </span>
+                            <span className="text-[10px] text-[#64564B] block truncate">
+                              {place.landmark ? `${place.landmark} • ${place.parentCorridor || ''} (${place.code})` : place.address}
+                            </span>
+                          </div>
                         </div>
                         {place.code && (
                           <span className="shrink-0 text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#EAF2EC] text-[#2D6A4F]">
