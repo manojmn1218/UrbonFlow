@@ -33,6 +33,48 @@ import { searchLocations, getLocationTraffic, calculateRoutes } from '../service
 import { generateLocationTelemetry } from '../services/trafficGenerator';
 import { TRAINED_LOCATIONS, ALL_LOCATIONS, filterTrainedLocations, getSubLocations } from '../services/trainedLocations';
 
+// Dynamically assign accurate route badges based on real numbers
+const ensureAccurateBadges = (routesList) => {
+  if (!routesList || routesList.length === 0) return routesList;
+  const minDur = Math.min(...routesList.map(r => r.duration_min || 99999));
+  const minDist = Math.min(...routesList.map(r => r.distance_km || 99999));
+  const minDelay = Math.min(...routesList.map(r => r.delay_min ?? 999));
+  let fastestClaimed = false;
+  let shortestClaimed = false;
+
+  return routesList.map((r, idx) => {
+    const isFastest = r.duration_min === minDur && !fastestClaimed;
+    const isShortest = r.distance_km === minDist && !shortestClaimed;
+    let badge = r.badge || 'Alternative Route';
+    let color = r.color || '#64748B';
+
+    if (isFastest && isShortest) {
+      badge = 'Fastest & Shortest';
+      color = '#2563EB';
+      fastestClaimed = true;
+      shortestClaimed = true;
+    } else if (isFastest) {
+      badge = 'Fastest Route';
+      color = '#2563EB';
+      fastestClaimed = true;
+    } else if (isShortest) {
+      badge = 'Shortest Distance';
+      color = '#0D9488';
+      shortestClaimed = true;
+    } else if (r.delay_min === minDelay && r.delay_min === 0) {
+      badge = 'Lowest Delay';
+      color = '#059669';
+    } else if (idx === 1) {
+      badge = 'Alternative Arterial';
+      color = '#0D9488';
+    } else {
+      badge = 'Alternative Route';
+      color = '#7C3AED';
+    }
+    return { ...r, badge, color };
+  });
+};
+
 export default function TrafficMap2D({ 
   currentLocation, 
   onLocationChange,
@@ -333,10 +375,12 @@ export default function TrafficMap2D({
       );
 
       if (data && data.routes && data.routes.length > 0) {
-        setRoutesData(data);
-        const defaultRoute = data.routes[0];
+        const validatedRoutes = ensureAccurateBadges(data.routes);
+        const accurateData = { ...data, routes: validatedRoutes };
+        setRoutesData(accurateData);
+        const defaultRoute = validatedRoutes[0];
         setSelectedRouteId(defaultRoute.id);
-        drawRoutesOnMap(data, defaultRoute.id);
+        drawRoutesOnMap(accurateData, defaultRoute.id);
       }
     } catch (err) {
       console.warn('Error calculating routes:', err);
@@ -636,10 +680,11 @@ export default function TrafficMap2D({
       return;
     }
     const sorted = [...routesData.routes].sort(
-      (a, b) => (a.duration_min - b.duration_min) || ((a.delay_min || 0) - (b.delay_min || 0))
+      (a, b) => (a.duration_min - b.duration_min) || ((a.delay_min || 0) - (b.delay_min || 0)) || ((a.distance_km || 0) - (b.distance_km || 0))
     );
-    const best = sorted[0];
-    const updatedData = { ...routesData, routes: sorted };
+    const validatedRoutes = ensureAccurateBadges(sorted);
+    const best = validatedRoutes[0];
+    const updatedData = { ...routesData, routes: validatedRoutes };
     setRoutesData(updatedData);
     setSelectedRouteId(best.id);
     drawRoutesOnMap(updatedData, best.id);

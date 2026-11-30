@@ -143,6 +143,57 @@ def search_locations_google(query: str):
 
     return results
 
+def assign_accurate_route_badges(routes):
+    """
+    Dynamically assign accurate route badges based on actual travel time and distance.
+    Guarantees 'Shortest Distance' is ONLY assigned to the route with the minimum distance.
+    """
+    if not routes:
+        return routes
+
+    routes.sort(key=lambda r: (r.get("duration_min", 9999), r.get("delay_min", 9999), r.get("distance_km", 9999)))
+
+    min_duration = min(r.get("duration_min", 9999) for r in routes)
+    min_distance = min(r.get("distance_km", 9999) for r in routes)
+    min_delay = min(r.get("delay_min", 9999) for r in routes)
+
+    fastest_claimed = False
+    shortest_claimed = False
+
+    for idx, r in enumerate(routes):
+        dur = r.get("duration_min", 9999)
+        dist = r.get("distance_km", 9999)
+        delay = r.get("delay_min", 0)
+
+        is_fastest = (dur == min_duration) and not fastest_claimed
+        is_shortest = (dist == min_distance) and not shortest_claimed
+
+        if is_fastest and is_shortest:
+            r["badge"] = "Fastest & Shortest"
+            r["color"] = "#2563EB"
+            fastest_claimed = True
+            shortest_claimed = True
+        elif is_fastest:
+            r["badge"] = "Fastest Route"
+            r["color"] = "#2563EB"
+            fastest_claimed = True
+        elif is_shortest:
+            r["badge"] = "Shortest Distance"
+            r["color"] = "#0D9488"
+            shortest_claimed = True
+        elif delay == min_delay and delay == 0:
+            r["badge"] = "Lowest Delay"
+            r["color"] = "#059669"
+        elif idx == 1:
+            r["badge"] = "Alternative Arterial"
+            r["color"] = "#0D9488"
+        else:
+            r["badge"] = f"Alternative {idx + 1}"
+            r["color"] = "#7C3AED"
+
+    return routes
+
+
 def calculate_routes_google(origin_lat: float, origin_lon: float, dest_lat: float, dest_lon: float, origin_name: str, dest_name: str):
     """
     Calculate and compare travel routes between Point A and Point B using Google Directions API.
@@ -174,11 +225,7 @@ def calculate_routes_google(origin_lat: float, origin_lon: float, dest_lat: floa
         if not raw_routes:
             return None
 
-        route_meta = [
-            {"name": "Via Fastest Arterial", "badge": "Fastest Route", "color": "#2563EB"},
-            {"name": "Via Secondary Corridor", "badge": "Shortest Distance", "color": "#0D9488"},
-            {"name": "Via Ring Road / Bypass", "badge": "Alternative Route", "color": "#7C3AED"}
-        ]
+        route_colors = ["#2563EB", "#0D9488", "#7C3AED"]
 
         routes = []
         for idx, r in enumerate(raw_routes[:3]):
@@ -205,11 +252,7 @@ def calculate_routes_google(origin_lat: float, origin_lon: float, dest_lat: floa
             if overview_polyline:
                 points = decode_google_polyline(overview_polyline)
 
-            meta = route_meta[idx] if idx < len(route_meta) else {
-                "name": route_name,
-                "badge": "Alternate",
-                "color": "#64748B"
-            }
+            color = route_colors[idx] if idx < len(route_colors) else "#64748B"
 
             traffic_status = "Optimal Flow"
             if delay_min > 5:
@@ -219,17 +262,18 @@ def calculate_routes_google(origin_lat: float, origin_lon: float, dest_lat: floa
 
             routes.append({
                 "id": f"route_{idx + 1}",
-                "name": meta.get("name") or route_name,
-                "badge": meta.get("badge") or ("Fastest Route" if idx == 0 else "Alternate"),
+                "name": route_name,
+                "badge": "Alternative Route",
                 "distance_km": dist_km,
                 "duration_min": duration_min,
                 "delay_min": delay_min,
                 "traffic_status": traffic_status,
-                "color": meta["color"],
+                "color": color,
                 "coordinates": points
             })
 
         if routes:
+            routes = assign_accurate_route_badges(routes)
             return {
                 "origin": {"name": origin_name, "lat": origin_lat, "lon": origin_lon},
                 "destination": {"name": dest_name, "lat": dest_lat, "lon": dest_lon},

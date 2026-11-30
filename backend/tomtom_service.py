@@ -387,6 +387,58 @@ def _compute_stgnn_corridor_context(origin_lat: float, origin_lon: float, dest_l
     }
 
 
+def assign_accurate_route_badges(routes):
+    """
+    Dynamically assign accurate route badges based on actual travel time and distance.
+    Guarantees 'Shortest Distance' is ONLY assigned to the route with the minimum distance.
+    """
+    if not routes:
+        return routes
+
+    # Sort primarily by duration (fastest first), then delay, then distance
+    routes.sort(key=lambda r: (r.get("duration_min", 9999), r.get("delay_min", 9999), r.get("distance_km", 9999)))
+
+    min_duration = min(r.get("duration_min", 9999) for r in routes)
+    min_distance = min(r.get("distance_km", 9999) for r in routes)
+    min_delay = min(r.get("delay_min", 9999) for r in routes)
+
+    fastest_claimed = False
+    shortest_claimed = False
+
+    for idx, r in enumerate(routes):
+        dur = r.get("duration_min", 9999)
+        dist = r.get("distance_km", 9999)
+        delay = r.get("delay_min", 0)
+
+        is_fastest = (dur == min_duration) and not fastest_claimed
+        is_shortest = (dist == min_distance) and not shortest_claimed
+
+        if is_fastest and is_shortest:
+            r["badge"] = "Fastest & Shortest"
+            r["color"] = "#2563EB"
+            fastest_claimed = True
+            shortest_claimed = True
+        elif is_fastest:
+            r["badge"] = "Fastest Route"
+            r["color"] = "#2563EB"
+            fastest_claimed = True
+        elif is_shortest:
+            r["badge"] = "Shortest Distance"
+            r["color"] = "#0D9488"
+            shortest_claimed = True
+        elif delay == min_delay and delay == 0:
+            r["badge"] = "Lowest Delay"
+            r["color"] = "#059669"
+        elif idx == 1:
+            r["badge"] = "Alternative Arterial"
+            r["color"] = "#0D9488"
+        else:
+            r["badge"] = f"Alternative {idx + 1}"
+            r["color"] = "#7C3AED"
+
+    return routes
+
+
 def calculate_routes(
     origin_lat: float, origin_lon: float,
     dest_lat: float, dest_lon: float,
@@ -436,8 +488,8 @@ def calculate_routes(
                 raw_routes = data.get("routes", [])
                 
                 route_meta = [
-                    {"name": "Via Expressway / Main Arterial", "badge": "Fastest Route", "color": "#2563EB"},
-                    {"name": "Via Commercial Corridor", "badge": "Shortest Distance", "color": "#0D9488"},
+                    {"name": "Via Expressway / Main Arterial", "badge": "Alternative Route", "color": "#2563EB"},
+                    {"name": "Via Secondary Arterial", "badge": "Alternative Route", "color": "#0D9488"},
                     {"name": "Via Ring Road / Parkway", "badge": "Alternative Route", "color": "#7C3AED"}
                 ]
 
@@ -486,8 +538,8 @@ def calculate_routes(
                         # Option 2: Shortest Distance via Urban Grid (shorter km, but lower avg speed due to intersections)
                         routes.append({
                             "id": "route_2",
-                            "name": "Via Central Urban Grid (Shortest Path)",
-                            "badge": "Shortest Distance",
+                            "name": "Via Central Urban Grid",
+                            "badge": "Alternative Route",
                             "distance_km": round(max(0.5, base_d * 0.88), 1),
                             "duration_min": max(3, int(round(base_t * 1.22))),
                             "delay_min": base_delay + 4,
@@ -520,8 +572,8 @@ def calculate_routes(
                 data = res.json()
                 raw_routes = data.get("routes", [])
                 route_meta = [
-                    {"name": "Via Expressway / Main Arterial", "badge": "Fastest Route", "color": "#2563EB", "delay": 2},
-                    {"name": "Via Commercial Corridor", "badge": "Shortest Distance", "color": "#0D9488", "delay": 5},
+                    {"name": "Via Expressway / Main Arterial", "badge": "Alternative Route", "color": "#2563EB", "delay": 2},
+                    {"name": "Via Secondary Arterial", "badge": "Alternative Route", "color": "#0D9488", "delay": 5},
                     {"name": "Via Ring Road / Parkway", "badge": "Alternative Route", "color": "#7C3AED", "delay": 1}
                 ]
                 for idx, r in enumerate(raw_routes[:3]):
@@ -577,7 +629,7 @@ def calculate_routes(
             {
                 "id": "route_1",
                 "name": "Via Expressway / Main Arterial",
-                "badge": "Fastest Route",
+                "badge": "Alternative Route",
                 "distance_km": dist_1,
                 "duration_min": dur_1,
                 "delay_min": delay_1,
@@ -587,8 +639,8 @@ def calculate_routes(
             },
             {
                 "id": "route_2",
-                "name": "Via Central Commercial Street",
-                "badge": "Shortest Distance",
+                "name": "Via City Arterial",
+                "badge": "Alternative Route",
                 "distance_km": dist_2,
                 "duration_min": dur_2,
                 "delay_min": delay_2,
@@ -620,7 +672,8 @@ def calculate_routes(
         if corridor_label:
             r["corridor_forecast"] = corridor_label
 
-    routes.sort(key=lambda r: (r.get("duration_min", 9999), r.get("delay_min", 9999)))
+    # Dynamically assign accurate badges based on actual travel time and distance
+    routes = assign_accurate_route_badges(routes)
 
     return {
         "origin": {
