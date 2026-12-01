@@ -178,15 +178,15 @@ export default function OverviewCommandDeck({
             </span>
           </div>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-2xl font-extrabold text-[#231E1A] tracking-tight">
-              {kpis.predictedTraffic?.value || "Moderate"}
+            <span className="text-xl sm:text-2xl font-extrabold text-[#231E1A] tracking-tight truncate">
+              {currentLocation?.predictions?.[activeHorizon]?.speed ? `${currentLocation.predictions[activeHorizon].speed} km/h` : (kpis.predictedTraffic?.value || "Moderate")}
             </span>
             <span className="text-xs font-semibold text-[#A86032] font-mono">
-              {kpis.predictedTraffic?.confidence || "95.4%"}
+              {currentLocation?.predictions?.[activeHorizon]?.confidence ? `${currentLocation.predictions[activeHorizon].confidence}%` : (kpis.predictedTraffic?.confidence || "95.4%")}
             </span>
           </div>
           <span className="text-[10px] text-[#8C827A] block mt-0.5 truncate">
-            {kpis.predictedTraffic?.description || "ST-GNN forecast profile"}
+            {currentLocation?.predictions?.[activeHorizon]?.risk || kpis.predictedTraffic?.description || "ST-GNN forecast profile"}
           </span>
         </div>
       </div>
@@ -304,6 +304,8 @@ export default function OverviewCommandDeck({
                           fill="#FFFFFF"
                           stroke="#B91C1C"
                           strokeWidth="2"
+                          onMouseEnter={() => setHoveredTrendHour(i)}
+                          onMouseLeave={() => setHoveredTrendHour(null)}
                           className="cursor-pointer"
                         />
                       ))}
@@ -443,8 +445,8 @@ export default function OverviewCommandDeck({
           </span>
           <span className="text-[10px] font-mono text-[#8C827A]">Congestion Relative Index</span>
         </div>
-        <div className="grid grid-cols-5 sm:grid-cols-10 gap-2">
-          {peakHours.slice(0, 10).map((hour, idx) => (
+        <div className="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-[repeat(15,minmax(0,1fr))] gap-1.5 sm:gap-2">
+          {peakHours.map((hour, idx) => (
             <div key={idx} className="bg-[#FAF8F5]/80 p-2 rounded-xl border border-[#E8E2D9] text-center">
               <span className="text-[10px] font-mono text-[#64564B] block truncate">{hour.hour}</span>
               <span className={`text-xs font-mono font-bold block mt-0.5 ${

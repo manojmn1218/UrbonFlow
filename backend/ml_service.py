@@ -39,6 +39,11 @@ def invalidate_cache() -> None:
     _CACHE["metrics"] = None
 
 
+def is_model_ready() -> bool:
+    """Public check/loader ensuring trained ST-GNN weights are loaded in memory."""
+    return _ensure_loaded()
+
+
 def _ensure_loaded() -> bool:
     if _CACHE["loaded"] and _CACHE["model"] is not None:
         return True
@@ -144,18 +149,21 @@ def _build_node_feature_vector(
 
 
 def predict_traffic(
-    lat: float,
-    lon: float,
+    lat: Optional[float] = None,
+    lon: Optional[float] = None,
     speed_kmph: Optional[float] = None,
     volume_15m: Optional[float] = None,
     horizon: str = "15m",
     when: Optional[datetime] = None,
     weather_sev: float = 0.0,
     incident_flag: float = 0.0,
+    area: Optional[str] = None,
+    timestamp_str: Optional[str] = None,
 ) -> Optional[Dict[str, Any]]:
     """
     Run trained PyTorch ST-GNN inference to predict next-interval corridor volume & speed.
-    Supports horizons '15m', '30m', and '60m' using iterative graph rollout over learned dynamics.
+    Supports specifying either (lat, lon) coordinates or an area code (e.g. 'IND', 'KOR'),
+    plus horizons '15m', '30m', and '60m' via iterative graph rollout.
     """
     if not _ensure_loaded():
         return None
@@ -172,11 +180,26 @@ def predict_traffic(
     y_std = np.asarray(ckpt["y_std"]).reshape(1, 1, 2)
     recent_tail = ckpt["recent_context_grid"].copy()  # [seq_len - 1, num_nodes, F]
 
-    target_area, dist_km = map_coords_to_area(lat, lon)
+    if area and area.upper() in AREA_META:
+        target_area = area.upper()
+        dist_km = 0.0
+    elif lat is not None and lon is not None:
+        target_area, dist_km = map_coords_to_area(lat, lon)
+    else:
+        target_area = "IND"
+        dist_km = 0.0
+
     target_idx = areas.index(target_area)
     meta = AREA_META[target_area]
 
-    now = when or datetime.now()
+    now = when
+    if now is None and timestamp_str:
+        try:
+            now = datetime.fromisoformat(timestamp_str.strip())
+        except ValueError:
+            now = None
+    if now is None:
+        now = datetime.now()
     obs_speed = float(speed_kmph) if speed_kmph is not None else round(meta["free_flow_speed"] * 0.58, 1)
     obs_vol = float(volume_15m) if volume_15m is not None else estimate_volume_from_speed(target_area, obs_speed)
 

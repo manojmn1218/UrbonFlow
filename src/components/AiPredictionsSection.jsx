@@ -32,6 +32,7 @@ export default function AiPredictionsSection({
 }) {
   const [isSimulating, setIsSimulating] = useState(false);
   const [simulationSuccess, setSimulationSuccess] = useState(false);
+  const [policyOverrideActive, setPolicyOverrideActive] = useState(false);
   const [latencyMs, setLatencyMs] = useState('16.4ms');
   const [activePolicies, setActivePolicies] = useState({
     greenWave: true,
@@ -39,6 +40,17 @@ export default function AiPredictionsSection({
     rampMetering: false,
     corridorDiversion: true,
   });
+
+  const handleExecuteOverride = () => {
+    setPolicyOverrideActive(true);
+    setActivePolicies({
+      greenWave: true,
+      vsl: true,
+      rampMetering: true,
+      corridorDiversion: true,
+    });
+    setTimeout(() => setPolicyOverrideActive(false), 4000);
+  };
 
   const togglePolicy = (policyKey) => {
     setActivePolicies(prev => ({ ...prev, [policyKey]: !prev[policyKey] }));
@@ -58,22 +70,27 @@ export default function AiPredictionsSection({
   };
 
   const influences = currentLocation?.influences || [
-    { factor: "Real-Time TomTom Road Segment Flow", weight: 46 },
+    { factor: "Real-Time Road Segment Flow", weight: 46 },
     { factor: "Upstream Vehicle Inflow (t-15)", weight: 26 },
     { factor: "Spatial Intersection Topology", weight: 18 },
-    { factor: "Rush-Hour Commuter Distribution", weight: 12 },
+    { factor: "Rush-Hour Commuter Distribution", weight: 10 },
   ];
+
+  const speed30 = currentLocation?.predictions?.['30m']?.speed || Math.round(currentSpeed * 0.91 * 10) / 10;
+  const speed60 = currentLocation?.predictions?.['60m']?.speed || Math.round(currentSpeed * 1.05 * 10) / 10;
+  const cong30 = currentLocation?.predictions?.['30m']?.congestion || congestion + 5;
+  const cong60 = currentLocation?.predictions?.['60m']?.congestion || Math.max(10, congestion - 8);
 
   const forecastTimeline = [
     { time: 'Now', speed: currentSpeed, congestion: congestion },
     { time: '+15m', speed: currentLocation?.predictions?.['15m']?.speed || Math.round(currentSpeed * 0.96 * 10) / 10, congestion: currentLocation?.predictions?.['15m']?.congestion || congestion },
-    { time: '+30m', speed: currentLocation?.predictions?.['30m']?.speed || Math.round(currentSpeed * 0.91 * 10) / 10, congestion: currentLocation?.predictions?.['30m']?.congestion || congestion + 5 },
+    { time: '+30m', speed: speed30, congestion: cong30 },
     { 
       time: '+45m', 
-      speed: Math.round(((currentSpeed * 0.98)) * 10) / 10, 
-      congestion: Math.max(10, congestion - 2) 
+      speed: Math.round(((speed30 + speed60) / 2) * 10) / 10, 
+      congestion: Math.round((cong30 + cong60) / 2) 
     },
-    { time: '+60m', speed: currentLocation?.predictions?.['60m']?.speed || Math.round(currentSpeed * 1.05 * 10) / 10, congestion: currentLocation?.predictions?.['60m']?.congestion || Math.max(10, congestion - 8) },
+    { time: '+60m', speed: speed60, congestion: cong60 },
   ];
 
   const handleRunSimulation = async () => {
@@ -246,8 +263,16 @@ export default function AiPredictionsSection({
               <p className="text-xs font-medium text-[#231E1A] mt-0.5">"{pred.action}"</p>
             </div>
           </div>
-          <button className="px-3 py-1.5 rounded-lg bg-[#FFFFFF] hover:bg-[#FAF8F5] border border-[#E8E2D9] text-[#A86032] text-xs font-semibold shadow-sm transition-all whitespace-nowrap self-start sm:self-auto">
-            Execute Policy Override
+          <button
+            type="button"
+            onClick={handleExecuteOverride}
+            className={`px-3 py-1.5 rounded-lg border text-xs font-semibold shadow-sm transition-all whitespace-nowrap self-start sm:self-auto cursor-pointer ${
+              policyOverrideActive
+                ? 'bg-[#2D6A4F] border-[#2D6A4F] text-white'
+                : 'bg-[#FFFFFF] hover:bg-[#FAF8F5] border-[#E8E2D9] text-[#A86032]'
+            }`}
+          >
+            {policyOverrideActive ? 'Override Engaged (4/4 Active)' : 'Execute Policy Override'}
           </button>
         </div>
 

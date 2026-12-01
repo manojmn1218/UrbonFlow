@@ -129,9 +129,14 @@ export default function App() {
     },
   ];
 
-  // Keyboard Left / Right arrow navigation and number shortcuts
+  // Keyboard Ctrl+K / Cmd+K for Command Palette + Left/Right arrow & number shortcuts
   useEffect(() => {
     const handleKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsCommandPaletteOpen((prev) => !prev);
+        return;
+      }
       if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
       if (e.key === 'ArrowLeft') handleSelectTab(Math.max(0, currentWindowIndex - 1));
       if (e.key === 'ArrowRight') handleSelectTab(Math.min(windows.length - 1, currentWindowIndex + 1));

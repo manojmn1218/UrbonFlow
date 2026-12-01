@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { searchLocations, getLocationTraffic } from '../services/api';
 import { generateLocationTelemetry } from '../services/trafficGenerator';
+import { filterTrainedLocations, mergeSearchResults } from '../services/trainedLocations';
 
 export default function CommandPaletteModal({ 
   isOpen, 
@@ -35,19 +36,24 @@ export default function CommandPaletteModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  // Debounced search for global places
+  // Debounced search for global places + instant trained node/sub-location matching
   useEffect(() => {
     if (!query || query.trim().length < 2) {
       setSearchResults([]);
       return;
     }
 
+    const localMatches = filterTrainedLocations(query);
+    if (localMatches.length > 0) {
+      setSearchResults(localMatches);
+    }
+
     const timer = setTimeout(async () => {
       setIsSearching(true);
       const res = await searchLocations(query.trim());
-      setSearchResults(res || []);
+      setSearchResults(mergeSearchResults(localMatches, res));
       setIsSearching(false);
-    }, 300);
+    }, 240);
 
     return () => clearTimeout(timer);
   }, [query]);
@@ -66,7 +72,10 @@ export default function CommandPaletteModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#231E1A]/40 backdrop-blur-sm flex items-start justify-center pt-24 px-4 animate-in fade-in duration-200">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 bg-[#231E1A]/40 backdrop-blur-sm flex items-start justify-center pt-24 px-4 animate-in fade-in duration-200"
+    >
       <div 
         className="w-full max-w-xl bg-[#FFFFFF]/95 backdrop-blur-2xl rounded-3xl border border-[#E8E2D9] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 text-[#231E1A]"
         onClick={(e) => e.stopPropagation()}

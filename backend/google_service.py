@@ -6,6 +6,8 @@ from dotenv import load_dotenv, set_key
 ENV_PATH = os.path.join(os.path.dirname(__file__), ".env")
 load_dotenv(ENV_PATH)
 
+_DENIED_GOOGLE_KEYS = set()
+
 def get_google_api_key() -> str:
     """
     Retrieve Google Maps / Location API key from environment.
@@ -22,6 +24,7 @@ def set_google_api_key(new_key: str):
     Save or update Google API Key dynamically in backend/.env.
     """
     new_key = new_key.strip()
+    _DENIED_GOOGLE_KEYS.clear()
     os.environ["GOOGLE_MAPS_API_KEY"] = new_key
     try:
         set_key(ENV_PATH, "GOOGLE_MAPS_API_KEY", new_key)
@@ -79,7 +82,7 @@ def search_locations_google(query: str):
         return []
 
     api_key = get_google_api_key()
-    if not api_key:
+    if not api_key or api_key in _DENIED_GOOGLE_KEYS:
         return []
 
     results = []
@@ -88,9 +91,12 @@ def search_locations_google(query: str):
     try:
         url = "https://maps.googleapis.com/maps/api/place/textsearch/json"
         params = {"query": query, "key": api_key}
-        res = requests.get(url, params=params, timeout=5)
+        res = requests.get(url, params=params, timeout=3)
         if res.status_code == 200:
             data = res.json()
+            if data.get("status") == "REQUEST_DENIED":
+                _DENIED_GOOGLE_KEYS.add(api_key)
+                return []
             for item in data.get("results", [])[:5]:
                 loc = item.get("geometry", {}).get("location", {})
                 lat = loc.get("lat")
@@ -114,13 +120,19 @@ def search_locations_google(query: str):
     except Exception as e:
         print(f"Google Places search error: {e}")
 
+    if api_key in _DENIED_GOOGLE_KEYS:
+        return []
+
     # 2. Google Geocoding API Fallback
     try:
         url = "https://maps.googleapis.com/maps/api/geocode/json"
         params = {"address": query, "key": api_key}
-        res = requests.get(url, params=params, timeout=5)
+        res = requests.get(url, params=params, timeout=3)
         if res.status_code == 200:
             data = res.json()
+            if data.get("status") == "REQUEST_DENIED":
+                _DENIED_GOOGLE_KEYS.add(api_key)
+                return []
             for item in data.get("results", [])[:5]:
                 loc = item.get("geometry", {}).get("location", {})
                 lat = loc.get("lat")
@@ -200,7 +212,7 @@ def calculate_routes_google(origin_lat: float, origin_lon: float, dest_lat: floa
     Extracts travel times, live traffic delay, distance, and polyline coordinates.
     """
     api_key = get_google_api_key()
-    if not api_key:
+    if not api_key or api_key in _DENIED_GOOGLE_KEYS:
         return None
 
     try:
@@ -213,11 +225,14 @@ def calculate_routes_google(origin_lat: float, origin_lon: float, dest_lat: floa
             "traffic_model": "best_guess",
             "key": api_key
         }
-        res = requests.get(url, params=params, timeout=6)
+        res = requests.get(url, params=params, timeout=4)
         if res.status_code != 200:
             return None
 
         data = res.json()
+        if data.get("status") == "REQUEST_DENIED":
+            _DENIED_GOOGLE_KEYS.add(api_key)
+            return None
         if data.get("status") != "OK":
             return None
 

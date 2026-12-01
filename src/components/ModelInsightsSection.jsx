@@ -116,7 +116,7 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
           onClick={handleRetrain}
           disabled={isRetraining}
           className="px-3 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-[#F3ECE4] border border-[#E8E2D9] text-[#A86032] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-60 shrink-0"
-          title="Retrain PyTorch ST-GNN on Bengaluru 4-corridor dataset (IND, KOR, WHI, HEB)"
+          title="Retrain PyTorch ST-GNN on 8-corridor Bengaluru dataset (HEB, IND, KOR, WHI, BEL, HSR, JAY, KRP)"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${isRetraining ? 'animate-spin' : ''}`} />
           <span>{isRetraining ? 'Training ST-GNN...' : 'Retrain ST-GNN'}</span>
@@ -226,9 +226,9 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
               {actualVsPredicted[hoveredPoint].time} — Actual: <strong className="text-[#A86032]">{actualVsPredicted[hoveredPoint].actual} km/h</strong> | Predicted: <strong className="text-[#2D6A4F]">{actualVsPredicted[hoveredPoint].predicted} km/h</strong> (Delta: {Math.abs(Math.round((actualVsPredicted[hoveredPoint].actual - actualVsPredicted[hoveredPoint].predicted) * 10) / 10)} km/h)
             </span>
           ) : (
-            <span>{backendReport?.dataset ? `Held-out 2025 test trajectory (${backendReport.dataset.split?.test_snapshots || 329} snapshots, averaged across HEB/IND/KOR/WHI)` : 'Hover over nodes to inspect prediction delta & variance'}</span>
+            <span>{backendReport?.dataset ? `Held-out test trajectory (${backendReport.dataset.split?.test_rows || '2,632'} test rows across 8 Bengaluru corridors)` : 'Hover over nodes to inspect prediction delta & variance'}</span>
           )}
-          <span className="font-mono text-[11px] text-[#8C827A]">R² = {modelMetrics.r2Score?.value || "0.758"}</span>
+          <span className="font-mono text-[11px] text-[#8C827A]">R² = {modelMetrics.r2Score?.value || "0.902"}</span>
         </div>
       </div>
 
@@ -400,7 +400,7 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
             <div className="mt-3 p-2.5 rounded-xl bg-[#FAF8F5]/50 border border-[#E8E2D9]/60 flex items-center justify-between text-xs">
               <div>
                 <span className="font-semibold text-[#231E1A] block">15m Volume Forecast Error (MAPE)</span>
-                <span className="text-[10px] text-[#64564B]">Measured across HEB, IND, KOR, WHI test nodes</span>
+                <span className="text-[10px] text-[#64564B]">Measured across all 8 trained Bengaluru test nodes</span>
               </div>
               <div className="text-right">
                 <span className="font-mono font-bold text-[#2D6A4F] text-xs">{backendReport?.evaluation?.volume?.mape_pct?.toFixed(2) || '4.92'}% MAPE</span>

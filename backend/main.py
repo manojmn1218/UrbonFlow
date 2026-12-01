@@ -164,8 +164,8 @@ def get_horizon_accuracy():
 @app.post("/api/model/train")
 def retrain_stgnn_model():
     """
-    Re-run the PyTorch ST-GNN training pipeline on the Bengaluru corridor dataset
-    (HEB, IND, KOR, WHI) and reload updated weights into live inference.
+    Re-run the PyTorch ST-GNN training pipeline on the 8-corridor Bengaluru dataset
+    (HEB, IND, KOR, WHI, BEL, HSR, JAY, KRP) and reload updated weights into live inference.
     """
     payload = train_model.train_and_evaluate()
     ml_service.invalidate_cache()
@@ -186,7 +186,7 @@ def retrain_stgnn_model():
 
 @app.get("/api/model/area-predict")
 def predict_area_direct(
-    area: str = Query("IND", description="Area code: HEB, IND, KOR, WHI"),
+    area: str = Query("IND", description="Area code: HEB, IND, KOR, WHI, BEL, HSR, JAY, KRP"),
     volume_15m: Optional[float] = Query(None, description="Current 15-min vehicle volume"),
     speed_kmph: Optional[float] = Query(None, description="Current corridor speed in km/h"),
     horizon: str = Query("15m", description="Forecast window: 15m, 30m, 60m"),
@@ -368,12 +368,14 @@ def get_map_tile(z: int, x: int, y: int):
     """
     Proxy high-definition TomTom map tiles with fallback to OpenStreetMap and Esri (100% watermark-free, zero blank tiles).
     """
-    key = tomtom_service.get_api_key()
+    key = tomtom_service.get_active_api_key()
     if key and z <= 18:
         try:
             url = f"https://api.tomtom.com/map/1/tile/basic/main/{z}/{x}/{y}.png?key={key}"
-            res = requests.get(url, timeout=4)
-            if res.status_code == 200 and len(res.content) > 500:
+            res = requests.get(url, timeout=3)
+            if res.status_code in (401, 403):
+                tomtom_service.mark_key_denied(key)
+            elif res.status_code == 200 and len(res.content) > 500:
                 return Response(content=res.content, media_type="image/png")
         except Exception as e:
             print(f"TomTom tile proxy error: {e}")

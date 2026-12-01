@@ -16,11 +16,22 @@ except ImportError:
 ENV_PATH = os.path.join(os.path.dirname(__file__), ".env")
 load_dotenv(ENV_PATH)
 
+_DENIED_TOMTOM_KEYS = set()
+
 def get_api_key() -> str:
     return os.getenv("TOMTOM_API_KEY", "").strip()
 
+def get_active_api_key() -> str:
+    key = get_api_key()
+    return "" if (not key or key in _DENIED_TOMTOM_KEYS) else key
+
+def mark_key_denied(key: str) -> None:
+    if key:
+        _DENIED_TOMTOM_KEYS.add(key)
+
 def set_api_key(new_key: str):
     new_key = new_key.strip()
+    _DENIED_TOMTOM_KEYS.clear()
     os.environ["TOMTOM_API_KEY"] = new_key
     try:
         set_key(ENV_PATH, "TOMTOM_API_KEY", new_key)
@@ -124,6 +135,51 @@ TRAINED_CORRIDOR_PLACES = [
     },
 ]
 
+TRAINED_SUB_LOCATION_PLACES = [
+    {"name": "100 Feet Road, Indiranagar", "address": "100 Feet Road, Indiranagar corridor (IND)", "lat": 12.9780, "lon": 77.6382, "code": "IND", "source": "ST-GNN Trained Node"},
+    {"name": "CMH Road, Indiranagar", "address": "CMH Road, Indiranagar corridor (IND)", "lat": 12.9815, "lon": 77.6425, "code": "IND", "source": "ST-GNN Trained Node"},
+    {"name": "Defence Colony, Indiranagar", "address": "Defence Colony, Indiranagar corridor (IND)", "lat": 12.9752, "lon": 77.6440, "code": "IND", "source": "ST-GNN Trained Node"},
+    {"name": "12th Main Road, Indiranagar", "address": "12th Main Road, Indiranagar corridor (IND)", "lat": 12.9790, "lon": 77.6360, "code": "IND", "source": "ST-GNN Trained Node"},
+    {"name": "Domlur, Indiranagar", "address": "Domlur Flyover, Indiranagar corridor (IND)", "lat": 12.9610, "lon": 77.6387, "code": "IND", "source": "ST-GNN Trained Node"},
+    {"name": "Inner Ring Road, Koramangala", "address": "Inner Ring Road, Koramangala corridor (KOR)", "lat": 12.9365, "lon": 77.6180, "code": "KOR", "source": "ST-GNN Trained Node"},
+    {"name": "Sony World Junction, Koramangala", "address": "Sony World Junction, Koramangala corridor (KOR)", "lat": 12.9340, "lon": 77.6210, "code": "KOR", "source": "ST-GNN Trained Node"},
+    {"name": "Forum Mall, Koramangala", "address": "Forum Mall, Koramangala corridor (KOR)", "lat": 12.9344, "lon": 77.6117, "code": "KOR", "source": "ST-GNN Trained Node"},
+    {"name": "80 Feet Road, Koramangala", "address": "80 Feet Road, Koramangala corridor (KOR)", "lat": 12.9380, "lon": 77.6250, "code": "KOR", "source": "ST-GNN Trained Node"},
+    {"name": "5th Block, Koramangala", "address": "Koramangala 5th Block, Koramangala corridor (KOR)", "lat": 12.9335, "lon": 77.6262, "code": "KOR", "source": "ST-GNN Trained Node"},
+    {"name": "ITPL Main Road, Whitefield", "address": "ITPL Main Road, Whitefield corridor (WHI)", "lat": 12.9856, "lon": 77.7315, "code": "WHI", "source": "ST-GNN Trained Node"},
+    {"name": "Hope Farm Junction, Whitefield", "address": "Hope Farm Junction, Whitefield corridor (WHI)", "lat": 12.9710, "lon": 77.7495, "code": "WHI", "source": "ST-GNN Trained Node"},
+    {"name": "Whitefield Main Road", "address": "Whitefield Main Road, Whitefield corridor (WHI)", "lat": 12.9700, "lon": 77.7520, "code": "WHI", "source": "ST-GNN Trained Node"},
+    {"name": "Palm Meadows, Whitefield", "address": "Palm Meadows, Whitefield corridor (WHI)", "lat": 12.9640, "lon": 77.7440, "code": "WHI", "source": "ST-GNN Trained Node"},
+    {"name": "Varthur Road, Whitefield", "address": "Varthur Road, Whitefield corridor (WHI)", "lat": 12.9560, "lon": 77.7405, "code": "WHI", "source": "ST-GNN Trained Node"},
+    {"name": "Hebbal Flyover, Bengaluru", "address": "Hebbal Flyover, Hebbal corridor (HEB)", "lat": 13.0350, "lon": 77.5950, "code": "HEB", "source": "ST-GNN Trained Node"},
+    {"name": "Esteem Mall Junction, Hebbal", "address": "Esteem Mall Junction, Hebbal corridor (HEB)", "lat": 13.0310, "lon": 77.5940, "code": "HEB", "source": "ST-GNN Trained Node"},
+    {"name": "Bellary Road, Hebbal", "address": "Bellary Road, Hebbal corridor (HEB)", "lat": 13.0400, "lon": 77.5990, "code": "HEB", "source": "ST-GNN Trained Node"},
+    {"name": "Mekhri Circle, Bengaluru", "address": "Mekhri Circle, Hebbal corridor (HEB)", "lat": 13.0120, "lon": 77.5820, "code": "HEB", "source": "ST-GNN Trained Node"},
+    {"name": "Kempegowda Airport Rd, Hebbal", "address": "Kempegowda Airport Road, Hebbal corridor (HEB)", "lat": 13.0500, "lon": 77.6020, "code": "HEB", "source": "ST-GNN Trained Node"},
+    {"name": "Outer Ring Road, Bellandur", "address": "Outer Ring Road, Bellandur corridor (BEL)", "lat": 12.9280, "lon": 77.6730, "code": "BEL", "source": "ST-GNN Trained Node"},
+    {"name": "EcoSpace Junction, Bellandur", "address": "EcoSpace Business Park, Bellandur corridor (BEL)", "lat": 12.9260, "lon": 77.6830, "code": "BEL", "source": "ST-GNN Trained Node"},
+    {"name": "Bellandur Gate, Bengaluru", "address": "Bellandur Gate, Bellandur corridor (BEL)", "lat": 12.9240, "lon": 77.6700, "code": "BEL", "source": "ST-GNN Trained Node"},
+    {"name": "Sarjapur Road Junction, Bellandur", "address": "Sarjapur Road Junction, Bellandur corridor (BEL)", "lat": 12.9170, "lon": 77.6830, "code": "BEL", "source": "ST-GNN Trained Node"},
+    {"name": "Green Glen Layout, Bellandur", "address": "Green Glen Layout, Bellandur corridor (BEL)", "lat": 12.9290, "lon": 77.6780, "code": "BEL", "source": "ST-GNN Trained Node"},
+    {"name": "27th Main Road, HSR Layout", "address": "27th Main Road, HSR Layout corridor (HSR)", "lat": 12.9120, "lon": 77.6350, "code": "HSR", "source": "ST-GNN Trained Node"},
+    {"name": "Agara Lake, HSR Layout", "address": "Agara Lake, HSR Layout corridor (HSR)", "lat": 12.9170, "lon": 77.6380, "code": "HSR", "source": "ST-GNN Trained Node"},
+    {"name": "Sector 2, HSR Layout", "address": "HSR Sector 2, HSR Layout corridor (HSR)", "lat": 12.9100, "lon": 77.6400, "code": "HSR", "source": "ST-GNN Trained Node"},
+    {"name": "BDA Complex, HSR Layout", "address": "BDA Complex, HSR Layout corridor (HSR)", "lat": 12.9080, "lon": 77.6370, "code": "HSR", "source": "ST-GNN Trained Node"},
+    {"name": "Parangi Palya, HSR Layout", "address": "Parangi Palya, HSR Layout corridor (HSR)", "lat": 12.9070, "lon": 77.6420, "code": "HSR", "source": "ST-GNN Trained Node"},
+    {"name": "4th Block, Jayanagar", "address": "Jayanagar 4th Block, Jayanagar corridor (JAY)", "lat": 12.9290, "lon": 77.5820, "code": "JAY", "source": "ST-GNN Trained Node"},
+    {"name": "South End Circle, Jayanagar", "address": "South End Circle, Jayanagar corridor (JAY)", "lat": 12.9340, "lon": 77.5850, "code": "JAY", "source": "ST-GNN Trained Node"},
+    {"name": "Jayanagar Shopping Complex", "address": "Jayanagar Shopping Complex, Jayanagar corridor (JAY)", "lat": 12.9280, "lon": 77.5810, "code": "JAY", "source": "ST-GNN Trained Node"},
+    {"name": "11th Main Road, Jayanagar", "address": "11th Main Road, Jayanagar corridor (JAY)", "lat": 12.9310, "lon": 77.5870, "code": "JAY", "source": "ST-GNN Trained Node"},
+    {"name": "Cool Joint Circle, Jayanagar", "address": "Cool Joint Circle, Jayanagar corridor (JAY)", "lat": 12.9250, "lon": 77.5790, "code": "JAY", "source": "ST-GNN Trained Node"},
+    {"name": "Tin Factory, KR Puram", "address": "Tin Factory, KR Puram corridor (KRP)", "lat": 12.9990, "lon": 77.6880, "code": "KRP", "source": "ST-GNN Trained Node"},
+    {"name": "KR Puram Railway Station", "address": "KR Puram Railway Station, KR Puram corridor (KRP)", "lat": 13.0040, "lon": 77.6960, "code": "KRP", "source": "ST-GNN Trained Node"},
+    {"name": "Old Madras Road, KR Puram", "address": "Old Madras Road, KR Puram corridor (KRP)", "lat": 13.0020, "lon": 77.6920, "code": "KRP", "source": "ST-GNN Trained Node"},
+    {"name": "Mahadevapura, KR Puram", "address": "Mahadevapura, KR Puram corridor (KRP)", "lat": 12.9970, "lon": 77.6830, "code": "KRP", "source": "ST-GNN Trained Node"},
+    {"name": "Hoodi Circle, KR Puram", "address": "Hoodi Circle, KR Puram corridor (KRP)", "lat": 12.9910, "lon": 77.7130, "code": "KRP", "source": "ST-GNN Trained Node"},
+]
+
+ALL_TRAINED_PLACES = TRAINED_CORRIDOR_PLACES + TRAINED_SUB_LOCATION_PLACES
+
 
 def _format_clean_place_name(primary: str, secondary: str = "", country: str = "") -> str:
     """Builds a deduplicated location label without repeated city/state tokens."""
@@ -142,18 +198,18 @@ def _format_clean_place_name(primary: str, secondary: str = "", country: str = "
 def search_locations(query: str):
     """
     Search real-world locations by text query.
-    1. Matches trained Bengaluru ST-GNN corridor nodes when relevant.
+    1. Matches trained Bengaluru ST-GNN corridor nodes & sub-locations when relevant.
     2. Primary: Google Location & Places API (if configured in .env).
     3. Secondary: TomTom Places Search API.
     4. Fallback: OpenStreetMap Nominatim.
     """
     query = query.strip()
     if not query:
-        return TRAINED_CORRIDOR_PLACES
+        return ALL_TRAINED_PLACES
 
     q_lower = query.lower()
     trained_matches = [
-        p for p in TRAINED_CORRIDOR_PLACES
+        p for p in ALL_TRAINED_PLACES
         if q_lower in p["name"].lower()
         or q_lower in p["code"].lower()
         or q_lower in p["address"].lower()
@@ -168,15 +224,17 @@ def search_locations(query: str):
     if google_results:
         remote_results = google_results
     else:
-        api_key = get_api_key()
+        api_key = get_active_api_key()
 
         # 2. Secondary: TomTom Search API
         if api_key:
             try:
                 url = f"https://api.tomtom.com/search/2/search/{requests.utils.quote(query)}.json"
                 params = {"key": api_key, "limit": 5, "typeahead": "true"}
-                res = requests.get(url, params=params, timeout=5)
-                if res.status_code == 200:
+                res = requests.get(url, params=params, timeout=3)
+                if res.status_code in (401, 403):
+                    mark_key_denied(api_key)
+                elif res.status_code == 200:
                     data = res.json()
                     for item in data.get("results", []):
                         pos = item.get("position", {})
@@ -195,12 +253,12 @@ def search_locations(query: str):
             except Exception as e:
                 print(f"TomTom search error: {e}")
 
-        # 3. Fallback: OpenStreetMap Nominatim (works without any key)
-        if not remote_results:
+        # 3. Fallback: OpenStreetMap Nominatim (skip remote call if local trained spots already satisfy)
+        if not remote_results and len(trained_matches) < 3:
             try:
                 url = f"https://nominatim.openstreetmap.org/search?q={requests.utils.quote(query)}&format=json&limit=5"
                 headers = {"User-Agent": "UrbanFlow-Traffic-AI/1.0"}
-                res = requests.get(url, headers=headers, timeout=5)
+                res = requests.get(url, headers=headers, timeout=3)
                 if res.status_code == 200:
                     items = res.json()
                     remote_results = [
@@ -240,7 +298,7 @@ def get_traffic_flow(lat: float, lon: float, location_name: str = "Selected Loca
     Fetch live TomTom Traffic Flow Segment data for given coordinates.
     Generates real-time speed, congestion percentage, and predictive AI trajectory.
     """
-    api_key = get_api_key()
+    api_key = get_active_api_key()
     current_speed = 42.0
     free_flow_speed = 60.0
     congestion_pct = 30
@@ -257,8 +315,10 @@ def get_traffic_flow(lat: float, lon: float, location_name: str = "Selected Loca
                 "unit": "KMPH",
                 "key": api_key
             }
-            res = requests.get(url, params=params, timeout=5)
-            if res.status_code == 200:
+            res = requests.get(url, params=params, timeout=3)
+            if res.status_code in (401, 403):
+                mark_key_denied(api_key)
+            elif res.status_code == 200:
                 flow = res.json().get("flowSegmentData", {})
                 current_speed = round(float(flow.get("currentSpeed", 42)), 1)
                 free_flow_speed = round(float(flow.get("freeFlowSpeed", max(50, current_speed))), 1)
@@ -387,55 +447,41 @@ def _compute_stgnn_corridor_context(origin_lat: float, origin_lon: float, dest_l
     }
 
 
-def assign_accurate_route_badges(routes):
-    """
-    Dynamically assign accurate route badges based on actual travel time and distance.
-    Guarantees 'Shortest Distance' is ONLY assigned to the route with the minimum distance.
-    """
-    if not routes:
+assign_accurate_route_badges = google_service.assign_accurate_route_badges
+
+
+def _augment_single_route(routes, origin_lat: float, origin_lon: float, dest_lat: float, dest_lon: float):
+    """Augment single-route engine output with 2 realistic urban corridor alternatives."""
+    if len(routes) != 1:
         return routes
 
-    # Sort primarily by duration (fastest first), then delay, then distance
-    routes.sort(key=lambda r: (r.get("duration_min", 9999), r.get("delay_min", 9999), r.get("distance_km", 9999)))
+    base_d = routes[0]["distance_km"]
+    base_t = routes[0]["duration_min"]
+    base_delay = routes[0]["delay_min"]
 
-    min_duration = min(r.get("duration_min", 9999) for r in routes)
-    min_distance = min(r.get("distance_km", 9999) for r in routes)
-    min_delay = min(r.get("delay_min", 9999) for r in routes)
+    routes.append({
+        "id": "route_2",
+        "name": "Via Central Urban Grid",
+        "badge": "Alternative Route",
+        "distance_km": round(max(0.4, base_d * 0.90), 1),
+        "duration_min": max(3, int(round(base_t * 1.24))),
+        "delay_min": base_delay + 4,
+        "traffic_status": "Moderate Delays",
+        "color": "#0D9488",
+        "coordinates": generate_curved_waypoints(origin_lat, origin_lon, dest_lat, dest_lon, curvature=-0.12, steps=22)
+    })
 
-    fastest_claimed = False
-    shortest_claimed = False
-
-    for idx, r in enumerate(routes):
-        dur = r.get("duration_min", 9999)
-        dist = r.get("distance_km", 9999)
-        delay = r.get("delay_min", 0)
-
-        is_fastest = (dur == min_duration) and not fastest_claimed
-        is_shortest = (dist == min_distance) and not shortest_claimed
-
-        if is_fastest and is_shortest:
-            r["badge"] = "Fastest & Shortest"
-            r["color"] = "#2563EB"
-            fastest_claimed = True
-            shortest_claimed = True
-        elif is_fastest:
-            r["badge"] = "Fastest Route"
-            r["color"] = "#2563EB"
-            fastest_claimed = True
-        elif is_shortest:
-            r["badge"] = "Shortest Distance"
-            r["color"] = "#0D9488"
-            shortest_claimed = True
-        elif delay == min_delay and delay == 0:
-            r["badge"] = "Lowest Delay"
-            r["color"] = "#059669"
-        elif idx == 1:
-            r["badge"] = "Alternative Arterial"
-            r["color"] = "#0D9488"
-        else:
-            r["badge"] = f"Alternative {idx + 1}"
-            r["color"] = "#7C3AED"
-
+    routes.append({
+        "id": "route_3",
+        "name": "Via Outer Parkway & Ring Bypass",
+        "badge": "Alternative Route",
+        "distance_km": round(max(0.6, base_d * 1.30), 1),
+        "duration_min": max(4, int(round(base_t * 1.12))),
+        "delay_min": max(0, base_delay - 1),
+        "traffic_status": "Steady Flow",
+        "color": "#7C3AED",
+        "coordinates": generate_curved_waypoints(origin_lat, origin_lon, dest_lat, dest_lon, curvature=0.28, steps=24)
+    })
     return routes
 
 
@@ -468,8 +514,9 @@ def calculate_routes(
     if google_routes_res and google_routes_res.get("routes"):
         routes = google_routes_res["routes"]
         source = google_routes_res.get("data_source", "Google Maps Directions API")
+        routes = _augment_single_route(routes, origin_lat, origin_lon, dest_lat, dest_lon)
 
-    api_key = get_api_key()
+    api_key = get_active_api_key()
 
     # 2. Secondary: TomTom Routing API if API key configured and Google returned nothing
     if not routes and api_key:
@@ -482,8 +529,10 @@ def calculate_routes(
                 "travelMode": "car",
                 "routeType": "fastest"
             }
-            res = requests.get(url, params=params, timeout=5)
-            if res.status_code == 200:
+            res = requests.get(url, params=params, timeout=3)
+            if res.status_code in (401, 403):
+                mark_key_denied(api_key)
+            elif res.status_code == 200:
                 data = res.json()
                 raw_routes = data.get("routes", [])
                 
@@ -528,38 +577,7 @@ def calculate_routes(
 
                 if routes:
                     source = "TomTom Real-Time Routing Engine"
-
-                    # If TomTom returned fewer than 3 alternatives, augment with realistic urban alternatives
-                    if len(routes) == 1:
-                        base_d = routes[0]["distance_km"]
-                        base_t = routes[0]["duration_min"]
-                        base_delay = routes[0]["delay_min"]
-
-                        # Option 2: Shortest Distance via Urban Grid (shorter km, but lower avg speed due to intersections)
-                        routes.append({
-                            "id": "route_2",
-                            "name": "Via Central Urban Grid",
-                            "badge": "Alternative Route",
-                            "distance_km": round(max(0.5, base_d * 0.88), 1),
-                            "duration_min": max(3, int(round(base_t * 1.22))),
-                            "delay_min": base_delay + 4,
-                            "traffic_status": "Moderate Delays",
-                            "color": "#0D9488",
-                            "coordinates": generate_curved_waypoints(origin_lat, origin_lon, dest_lat, dest_lon, curvature=-0.12, steps=22)
-                        })
-
-                        # Option 3: Outer Parkway / Ring Bypass (longer km, but higher speed / steady flow)
-                        routes.append({
-                            "id": "route_3",
-                            "name": "Via Outer Parkway & Ring Bypass",
-                            "badge": "Alternative Corridor",
-                            "distance_km": round(base_d * 1.32, 1),
-                            "duration_min": max(4, int(round(base_t * 1.12))),
-                            "delay_min": max(0, base_delay - 1),
-                            "traffic_status": "Steady Flow",
-                            "color": "#7C3AED",
-                            "coordinates": generate_curved_waypoints(origin_lat, origin_lon, dest_lat, dest_lon, curvature=0.28, steps=24)
-                        })
+                    routes = _augment_single_route(routes, origin_lat, origin_lon, dest_lat, dest_lon)
         except Exception as e:
             print(f"TomTom routing error: {e}")
 
@@ -594,6 +612,7 @@ def calculate_routes(
                     })
                 if routes:
                     source = "OpenStreetMap OSRM Vector Engine"
+                    routes = _augment_single_route(routes, origin_lat, origin_lon, dest_lat, dest_lon)
         except Exception as e:
             print(f"OSRM routing fallback failed/timed out: {e}")
 

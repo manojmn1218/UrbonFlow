@@ -23,8 +23,22 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
   const [hoveredHour, setHoveredHour] = useState(null);
   const [activeRange, setActiveRange] = useState('24h');
 
-  const hourlyTrend = currentLocation?.hourlyTrend || [];
-  const peakHours = currentLocation?.peakHours || [];
+  const rangeMultipliers = {
+    '24h': { speed: 1.0, cong: 1.0, peakDesc: 'Peak delay: ~18:00' },
+    '7d': { speed: 1.04, cong: 0.94, peakDesc: '7-Day mean peak: ~18:00' },
+    'weekend': { speed: 1.18, cong: 0.72, peakDesc: 'Weekend peak: ~17:00' },
+  };
+  const rangeCfg = rangeMultipliers[activeRange] || rangeMultipliers['24h'];
+
+  const hourlyTrend = (currentLocation?.hourlyTrend || []).map((d) => ({
+    ...d,
+    speed: Math.min(80, Math.round((d.speed || 40) * rangeCfg.speed * 10) / 10),
+    congestion: Math.min(98, Math.max(5, Math.round((d.congestion || 35) * rangeCfg.cong))),
+  }));
+  const peakHours = (currentLocation?.peakHours || []).map((h) => ({
+    ...h,
+    count: Math.min(99, Math.max(5, Math.round((h.count || 30) * rangeCfg.cong))),
+  }));
   const hotspots = currentLocation?.hotspots || [];
   const shortName = currentLocation?.shortName || "Selected Area";
 
@@ -150,6 +164,8 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
                     fill="#FFFFFF"
                     stroke="#9E2A2B"
                     strokeWidth="2"
+                    onMouseEnter={() => setHoveredHour(i)}
+                    onMouseLeave={() => setHoveredHour(null)}
                     className="cursor-pointer"
                   />
                 ))}
@@ -174,7 +190,7 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
             ) : (
               <span>Hover over markers along the trajectory for precise velocity & volume</span>
             )}
-            <span className="font-mono text-[11px] text-[#8C827A]">Peak delay: ~18:00</span>
+            <span className="font-mono text-[11px] text-[#8C827A]">{rangeCfg.peakDesc}</span>
           </div>
         </div>
 
@@ -224,7 +240,7 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
           </div>
           <span className="text-xs text-[#64564B]">Relative Load Index (%)</span>
         </div>
-        <div className="grid grid-cols-5 sm:grid-cols-10 lg:grid-cols-15 gap-2">
+        <div className="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-[repeat(15,minmax(0,1fr))] gap-1.5 sm:gap-2">
           {peakHours.map((hour, idx) => (
             <div key={idx} className="bg-[#FAF8F5]/60 p-2.5 rounded-xl border border-[#E8E2D9]/70 text-center">
               <span className="text-[10px] font-mono text-[#64564B] block truncate">{hour.hour}</span>

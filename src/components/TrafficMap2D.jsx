@@ -31,7 +31,7 @@ import {
 } from 'lucide-react';
 import { searchLocations, getLocationTraffic, calculateRoutes } from '../services/api';
 import { generateLocationTelemetry } from '../services/trafficGenerator';
-import { TRAINED_LOCATIONS, ALL_LOCATIONS, filterTrainedLocations, getSubLocations } from '../services/trainedLocations';
+import { TRAINED_LOCATIONS, ALL_LOCATIONS, filterTrainedLocations, getSubLocations, mergeSearchResults } from '../services/trainedLocations';
 
 // Dynamically assign accurate route badges based on real numbers
 const ensureAccurateBadges = (routesList) => {
@@ -741,7 +741,7 @@ export default function TrafficMap2D({
     originTimerRef.current = setTimeout(async () => {
       setIsSearchingOrigin(true);
       const results = await searchLocations(val);
-      setOriginSuggestions(results && results.length > 0 ? results : localMatches);
+      setOriginSuggestions(mergeSearchResults(localMatches, results));
       setIsSearchingOrigin(false);
     }, 220);
   };
@@ -769,7 +769,7 @@ export default function TrafficMap2D({
     destTimerRef.current = setTimeout(async () => {
       setIsSearchingDest(true);
       const results = await searchLocations(val);
-      setDestSuggestions(results && results.length > 0 ? results : localMatches);
+      setDestSuggestions(mergeSearchResults(localMatches, results));
       setIsSearchingDest(false);
     }, 220);
   };
@@ -845,9 +845,10 @@ export default function TrafficMap2D({
   const handleSingleSearchSubmit = async (e) => {
     e.preventDefault();
     if (!searchQuery.trim()) return;
+    const localMatches = filterTrainedLocations(searchQuery);
     setIsSearching(true);
     const results = await searchLocations(searchQuery);
-    setSearchResults(results || []);
+    setSearchResults(mergeSearchResults(localMatches, results));
     setIsSearching(false);
   };
 
@@ -1170,7 +1171,7 @@ export default function TrafficMap2D({
         {/* REDESIGNED 2-LOCATION TRIP & ROUTE PLANNER DOCK PANEL    */}
         {/* ======================================================== */}
         {mapMode === 'planner' && (
-          <div ref={plannerDockRef} className="absolute top-3 left-3 z-[400] w-[332px] sm:w-[376px] max-h-[calc(100%-24px)] overflow-y-auto bg-white/95 backdrop-blur-2xl rounded-2xl border border-[#E8E2D9] shadow-xl p-3.5 flex flex-col gap-2.5 animate-in fade-in slide-in-from-left-4">
+          <div ref={plannerDockRef} className="absolute top-3 left-3 z-[400] w-[calc(100%-24px)] sm:w-[376px] max-h-[calc(100%-24px)] overflow-y-auto bg-white/95 backdrop-blur-2xl rounded-2xl border border-[#E8E2D9] shadow-xl p-3.5 flex flex-col gap-2.5 animate-in fade-in slide-in-from-left-4">
             {/* Header toggle for minimizing panel */}
             <div className="flex items-center justify-between pb-2 border-b border-[#E8E2D9]/70">
               <div className="flex items-center gap-2">
@@ -1303,8 +1304,13 @@ export default function TrafficMap2D({
                   </div>
                   <div className="grid grid-cols-2 gap-1">
                     {TRAINED_LOCATIONS.map((loc) => {
-                      const isOrigin = origin?.name?.toLowerCase().includes(loc.shortLabel.toLowerCase());
-                      const isDest = destination?.name?.toLowerCase().includes(loc.shortLabel.toLowerCase());
+                      const origName = origin?.name?.toLowerCase() || '';
+                      const destName = destination?.name?.toLowerCase() || '';
+                      const matchesCorridor = (n) =>
+                        n.includes(loc.shortLabel.toLowerCase()) ||
+                        (loc.subLocations || []).some((s) => s.name.toLowerCase() === n);
+                      const isOrigin = matchesCorridor(origName);
+                      const isDest = matchesCorridor(destName);
                       const isExpanded = plannerExpandedCorridor === loc.code;
                       return (
                         <div
@@ -1329,11 +1335,11 @@ export default function TrafficMap2D({
                               <span className="text-[11px] font-bold block truncate leading-tight">{loc.shortLabel}</span>
                               <span className="text-[9px] font-mono text-[#64564B]">{loc.code}</span>
                             </button>
-                            <div className="flex items-center gap-1 shrink-0">
+                            <div className="flex items-center gap-0.5 shrink-0">
                               {isOrigin && (
                                 <span className="w-4 h-4 rounded-full bg-[#2D6A4F] text-white text-[9px] font-black flex items-center justify-center">A</span>
                               )}
-                              {!isOrigin && isDest && (
+                              {isDest && (
                                 <span className="w-4 h-4 rounded-full bg-[#9E2A2B] text-white text-[9px] font-black flex items-center justify-center">B</span>
                               )}
                               <button
@@ -1374,8 +1380,8 @@ export default function TrafficMap2D({
                       </div>
                       <div className="grid grid-cols-1 gap-1">
                         {getSubLocations(plannerExpandedCorridor).map((sub) => {
-                          const isSubOrigin = origin?.name?.toLowerCase().includes(sub.shortName?.toLowerCase());
-                          const isSubDest = destination?.name?.toLowerCase().includes(sub.shortName?.toLowerCase());
+                          const isSubOrigin = origin?.name?.toLowerCase() === sub.name.toLowerCase();
+                          const isSubDest = destination?.name?.toLowerCase() === sub.name.toLowerCase();
                           return (
                             <button
                               key={sub.name}
@@ -1688,13 +1694,13 @@ export default function TrafficMap2D({
         )}
 
         {/* Floating Route Legend on Bottom Right */}
-        <div className="hidden sm:flex absolute bottom-4 right-4 z-[400] bg-[#FFFFFF]/80 backdrop-blur-md rounded-2xl border border-[#E8E2D9]/70 shadow-lg px-3 py-2 items-center gap-3 text-xs font-semibold">
+        <div className="hidden sm:flex absolute bottom-4 right-4 z-[400] bg-[#FFFFFF]/85 backdrop-blur-md rounded-2xl border border-[#E8E2D9]/70 shadow-lg px-3 py-2 items-center gap-3 text-xs font-semibold">
           <div className="flex items-center gap-1.5">
-            <span className="w-3.5 h-2 rounded-full bg-[#A86032] shadow-sm shadow-[#A86032]/40"></span>
+            <span className="w-4 h-1.5 rounded-full bg-[#2563EB] shadow-sm shadow-[#2563EB]/40"></span>
             <span className="text-[#231E1A] text-[11px] font-bold">Selected Route</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-3.5 h-1.5 rounded-full bg-[#C49A80]"></span>
+            <span className="w-4 border-t-2 border-dashed border-[#64748B]"></span>
             <span className="text-[#64564B] text-[11px]">Alternative Path</span>
           </div>
           <div className="flex items-center gap-1.5">

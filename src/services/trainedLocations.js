@@ -194,6 +194,23 @@ export function filterTrainedLocations(query = '') {
 }
 
 /**
+ * Merge instant local trained-location/sub-location matches with remote geocoding results,
+ * preserving local trained items first and deduplicating by normalized place name.
+ */
+export function mergeSearchResults(localMatches = [], remoteMatches = []) {
+  const merged = [...localMatches];
+  const seen = new Set(localMatches.map((m) => (m.name || '').trim().toLowerCase()));
+  for (const item of remoteMatches || []) {
+    const key = (item?.name || '').trim().toLowerCase();
+    if (key && !seen.has(key)) {
+      merged.push(item);
+      seen.add(key);
+    }
+  }
+  return merged;
+}
+
+/**
  * Get sub-locations for a given corridor code.
  */
 export function getSubLocations(corridorCode) {

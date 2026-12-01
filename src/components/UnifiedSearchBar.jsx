@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Search, MapPin, Loader2, X, Sparkles, ChevronRight, ChevronDown } from 'lucide-react';
 import { searchLocations, getLocationTraffic } from '../services/api';
 import { generateLocationTelemetry } from '../services/trafficGenerator';
-import { TRAINED_LOCATIONS, ALL_LOCATIONS, filterTrainedLocations, getSubLocations } from '../services/trainedLocations';
+import { TRAINED_LOCATIONS, ALL_LOCATIONS, filterTrainedLocations, getSubLocations, mergeSearchResults } from '../services/trainedLocations';
 
 export default function UnifiedSearchBar({ 
   currentLocation, 
@@ -46,7 +46,7 @@ export default function UnifiedSearchBar({
     debounceRef.current = setTimeout(async () => {
       setIsSearching(true);
       const data = await searchLocations(val.trim());
-      setSearchResults(data && data.length > 0 ? data : instantMatches);
+      setSearchResults(mergeSearchResults(instantMatches, data));
       setIsSearching(false);
     }, 240);
   };
@@ -58,9 +58,10 @@ export default function UnifiedSearchBar({
       setIsDropdownOpen(true);
       return;
     }
+    const instantMatches = filterTrainedLocations(query);
     setIsSearching(true);
     const data = await searchLocations(query.trim());
-    setSearchResults(data || filterTrainedLocations(query));
+    setSearchResults(mergeSearchResults(instantMatches, data));
     setIsDropdownOpen(true);
     setIsSearching(false);
   };
@@ -151,14 +152,15 @@ export default function UnifiedSearchBar({
               Trained Nodes ({ALL_LOCATIONS.length}):
             </span>
             {TRAINED_LOCATIONS.map((loc) => {
-              const isActive = currentLocation?.name?.toLowerCase().includes(loc.shortLabel.toLowerCase());
+              const curName = currentLocation?.name?.toLowerCase() || '';
+              const isActive =
+                curName.includes(loc.shortLabel.toLowerCase()) ||
+                (loc.subLocations || []).some((s) => s.name.toLowerCase() === curName);
               const isExpanded = expandedCorridor === loc.code;
               return (
-                <button
+                <div
                   key={loc.code}
-                  type="button"
-                  onClick={() => handleSelect(loc)}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer flex items-center gap-1.5 border ${
+                  className={`rounded-lg text-[11px] font-semibold transition-all flex items-center border ${
                     isActive
                       ? 'bg-[#A86032] text-white border-[#A86032] shadow-xs'
                       : isExpanded
@@ -166,22 +168,30 @@ export default function UnifiedSearchBar({
                         : 'bg-[#FAF8F5] text-[#231E1A] border-[#E8E2D9] hover:border-[#A86032] hover:bg-white'
                   }`}
                 >
-                  <span className={`font-mono text-[10px] font-bold ${isActive ? 'text-[#FBECE2]' : 'text-[#A86032]'}`}>
-                    {loc.code}
-                  </span>
-                  <span>{loc.shortLabel}</span>
+                  <button
+                    type="button"
+                    onClick={() => handleSelect(loc)}
+                    className="pl-2.5 pr-1 py-1 flex items-center gap-1.5 cursor-pointer text-left"
+                  >
+                    <span className={`font-mono text-[10px] font-bold ${isActive ? 'text-[#FBECE2]' : 'text-[#A86032]'}`}>
+                      {loc.code}
+                    </span>
+                    <span>{loc.shortLabel}</span>
+                  </button>
                   {/* Expand toggle for sub-locations */}
-                  <span
+                  <button
+                    type="button"
                     onClick={(e) => toggleCorridorExpand(loc.code, e)}
-                    className={`ml-0.5 p-0.5 rounded transition-all hover:bg-black/5 ${isActive ? 'text-white/70 hover:text-white' : 'text-[#8C827A] hover:text-[#A86032]'}`}
-                    title="Show sub-locations"
+                    className={`pr-2 pl-0.5 py-1 rounded-r-lg transition-all cursor-pointer ${isActive ? 'text-white/80 hover:text-white hover:bg-white/10' : 'text-[#8C827A] hover:text-[#A86032] hover:bg-black/5'}`}
+                    title={`Show ${loc.shortLabel} sub-locations`}
+                    aria-label={`Show ${loc.shortLabel} sub-locations`}
                   >
                     {isExpanded
                       ? <ChevronDown className="w-3 h-3" />
                       : <ChevronRight className="w-3 h-3" />
                     }
-                  </span>
-                </button>
+                  </button>
+                </div>
               );
             })}
           </div>
@@ -194,7 +204,7 @@ export default function UnifiedSearchBar({
                 {TRAINED_LOCATIONS.find(c => c.code === expandedCorridor)?.shortLabel} sub-locations:
               </span>
               {getSubLocations(expandedCorridor).map((sub) => {
-                const isActive = currentLocation?.name?.toLowerCase().includes(sub.shortName?.toLowerCase());
+                const isActive = currentLocation?.name?.toLowerCase() === sub.name.toLowerCase();
                 return (
                   <button
                     key={sub.name}
