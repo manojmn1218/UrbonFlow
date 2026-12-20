@@ -7,73 +7,81 @@ export default {
   theme: {
     extend: {
       colors: {
-        chocolate: {
-          50: '#FAF8F5',
-          100: '#F4EFE9',
-          200: '#E5DCD3',
-          300: '#CBBFB4',
-          400: '#A7978A',
-          500: '#837367',
-          600: '#64564B',
-          700: '#4C4138',
-          800: '#362E28',
-          900: '#231E1A',
-          950: '#181512',
+        emeraldLuxe: {
+          50: '#EEF5F2',
+          100: '#D8E8E1',
+          200: '#B5D3C7',
+          300: '#84B4A2',
+          400: '#4F8B75',
+          500: '#2E6A54',
+          600: '#1C503E',
+          700: '#143A2F',
+          800: '#102820',
+          900: '#0B1D17',
+          950: '#07130F',
         },
-        cream: {
+        ivory: {
           50: '#FFFFFF',
-          100: '#FCFBF9',
-          200: '#F9F7F4',
-          300: '#F3EFE9',
-          400: '#E8E2D9',
-          500: '#D5CCC0',
-          600: '#B8ADA0',
+          100: '#FCFBF8',
+          200: '#F8F6F1',
+          300: '#F4F1EA',
+          400: '#E2DDD2',
+          500: '#CFC7B6',
+          600: '#B0A58F',
         },
-        caramel: {
-          400: '#C87A46',
-          500: '#A86032',
-          600: '#8E4F28',
-          700: '#723E1E',
+        brass: {
+          300: '#D9C08B',
+          400: '#C4A05A',
+          500: '#A47E3B',
+          600: '#8E6B2D',
+          700: '#7C5C22',
+        },
+        bordeaux: {
+          50: '#F9ECEE',
+          200: '#E6C2C8',
+          600: '#8B1E2E',
+          700: '#701624',
         },
         brand: {
-          50: '#FAF8F5',
-          100: '#F4EFE9',
-          200: '#E5DCD3',
-          300: '#CBBFB4',
-          400: '#A7978A',
-          500: '#837367',
-          600: '#64564B',
-          700: '#4C4138',
-          800: '#362E28',
-          900: '#231E1A',
-          950: '#181512',
+          50: '#F4F1EA',
+          100: '#ECE7DC',
+          200: '#E2DDD2',
+          300: '#CFC7B6',
+          400: '#8A9690',
+          500: '#5D6E67',
+          600: '#4A5A53',
+          700: '#35443E',
+          800: '#143A2F',
+          900: '#102820',
+          950: '#0B1612',
         },
         traffic: {
-          free: '#2D6A4F',      // Clean Forest Sage
-          moderate: '#A86032',  // Refined Amber Mocha
-          heavy: '#C25E2E',     // Soft Warm Ochre
-          severe: '#B91C1C',    // Crisp Crimson
+          free: '#1C5E44',      // Royal Emerald
+          moderate: '#8E6B2D',  // Antique Brass
+          heavy: '#A8522E',     // Burnished Terracotta
+          severe: '#8B1E2E',    // Bordeaux Crimson
         },
         surface: {
-          bg: '#F9F8F6',
+          bg: '#F8F6F1',
           card: '#FFFFFF',
           sidebar: '#FFFFFF',
-          border: '#E8E2D9',
-          subtle: '#F3EFE9',
+          border: '#E2DDD2',
+          subtle: '#F4F1EA',
         }
       },
       fontFamily: {
+        serif: ['"Playfair Display"', 'Georgia', 'serif'],
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'monospace'],
       },
       boxShadow: {
-        'subtle': '0 1px 2px rgba(28, 25, 23, 0.04)',
-        'premium': '0 8px 24px -4px rgba(28, 25, 23, 0.05), 0 2px 6px -2px rgba(28, 25, 23, 0.03)',
-        'float': '0 16px 32px -8px rgba(28, 25, 23, 0.08), 0 2px 6px rgba(28, 25, 23, 0.03)',
-        'glow-chocolate': '0 0 20px rgba(54, 46, 40, 0.10)',
-        'glow-caramel': '0 0 20px rgba(168, 96, 50, 0.15)',
-        'glow-blue': '0 0 20px rgba(76, 65, 56, 0.12)',
-        'glow-red': '0 0 20px rgba(185, 28, 28, 0.15)',
+        'subtle': '0 1px 2px rgba(16, 40, 32, 0.05)',
+        'premium': '0 8px 24px -4px rgba(16, 40, 32, 0.07), 0 2px 6px -2px rgba(16, 40, 32, 0.04)',
+        'float': '0 16px 34px -8px rgba(16, 40, 32, 0.12), 0 2px 6px rgba(164, 126, 59, 0.08)',
+        'glow-emerald': '0 0 20px rgba(16, 40, 32, 0.14)',
+        'glow-brass': '0 0 20px rgba(164, 126, 59, 0.18)',
+        'glow-blue': '0 0 20px rgba(20, 58, 47, 0.12)',
+        'glow-red': '0 0 20px rgba(139, 30, 46, 0.15)',
       },
       animation: {
         'pulse-subtle': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',

@@ -128,16 +128,16 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
       />
 
       {/* Header */}
-      <div className="bg-[#FFFFFF]/90 backdrop-blur-2xl p-3 sm:px-4 sm:py-2.5 rounded-2xl border border-[#E8E2D9] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-[#FFFFFF]/90 backdrop-blur-2xl p-3 sm:px-4 sm:py-2.5 rounded-2xl border border-[#E2DDD2] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-xl bg-[#FAF8F5] text-[#A86032] border border-[#E8E2D9]">
+          <div className="p-1.5 rounded-xl bg-[#F4F1EA] text-[#7C5C22] border border-[#E2DDD2]">
             <Network className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-[#231E1A] tracking-tight">
+            <h2 className="font-serif text-base font-bold text-[#102820] tracking-tight">
               Model Evaluation & Empirical Verification — {shortName}
             </h2>
-            <p className="text-[11px] text-[#64564B]">
+            <p className="text-[11px] text-[#4A5A53]">
               Spatial-Temporal Graph Neural Network (ST-GNN-v4) calibrated for {currentLocation?.name}
             </p>
           </div>
@@ -146,8 +146,8 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
           <div
             className={`px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold flex items-center gap-1.5 ${
               dbStatus?.connected
-                ? 'bg-[#EAF2EC] border-[#C4DFC8] text-[#1E5631]'
-                : 'bg-[#FAF8F5] border-[#E8E2D9] text-[#5C5047]'
+                ? 'bg-[#E8F3EE] border-[#BDD9CC] text-[#144A35]'
+                : 'bg-[#F4F1EA] border-[#E2DDD2] text-[#4A5A53]'
             }`}
             title={
               dbStatus?.connected
@@ -166,7 +166,7 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
             type="button"
             onClick={handleRetrain}
             disabled={isRetraining}
-            className="px-3 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-[#F3ECE4] border border-[#E8E2D9] text-[#A86032] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-60 shrink-0"
+            className="px-3 py-1.5 rounded-xl bg-[#F4F1EA] hover:bg-[#ECE7DC] border border-[#E2DDD2] text-[#7C5C22] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-60 shrink-0"
             title="Retrain PyTorch ST-GNN on 8-corridor Bengaluru dataset (HEB, IND, KOR, WHI, BEL, HSR, JAY, KRP)"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isRetraining ? 'animate-spin' : ''}`} />
@@ -176,7 +176,7 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
       </div>
 
       {retrainError && (
-        <div className="p-3 rounded-xl bg-[#FBEAEA] border border-[#F4C7C7] text-[#9E2A2B] text-xs flex items-center gap-2">
+        <div className="p-3 rounded-xl bg-[#F9ECEE] border border-[#E6C2C8] text-[#8B1E2E] text-xs flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{retrainError}</span>
         </div>
@@ -189,20 +189,20 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
           const Icon = card.icon;
           const TrendIcon = card.trendIcon;
           return (
-            <div key={card.key} className="bg-[#FFFFFF]/90 backdrop-blur-2xl p-3.5 rounded-2xl border border-[#E8E2D9] shadow-sm hover:shadow-md transition-all">
-              <div className="flex items-center justify-between text-xs text-[#64564B] mb-1.5">
+            <div key={card.key} className="bg-[#FFFFFF]/90 backdrop-blur-2xl p-3.5 rounded-2xl border border-[#E2DDD2] shadow-sm hover:shadow-md transition-all">
+              <div className="flex items-center justify-between text-xs text-[#4A5A53] mb-1.5">
                 <span className="font-semibold uppercase tracking-wider text-[10px]">{card.label}</span>
-                <Icon className={`w-3.5 h-3.5 ${card.iconColor === 'text-blue-600' ? 'text-[#A86032]' : card.iconColor === 'text-indigo-600' ? 'text-[#64564B]' : card.iconColor}`} />
+                <Icon className={`w-3.5 h-3.5 ${card.iconColor === 'text-blue-600' ? 'text-[#7C5C22]' : card.iconColor === 'text-indigo-600' ? 'text-[#4A5A53]' : card.iconColor}`} />
               </div>
               <div className="flex items-baseline gap-1.5">
-                <span className="text-2xl font-extrabold font-mono text-[#231E1A] tracking-tight">{m.value}</span>
-                {m.unit && <span className="text-xs font-semibold text-[#64564B]">{m.unit}</span>}
+                <span className="text-2xl font-extrabold font-mono text-[#121C18] tracking-tight">{m.value}</span>
+                {m.unit && <span className="text-xs font-semibold text-[#4A5A53]">{m.unit}</span>}
               </div>
-              <div className="mt-1.5 text-xs font-medium text-[#2D6A4F] flex items-center gap-1">
+              <div className="mt-1.5 text-xs font-medium text-[#1C5E44] flex items-center gap-1">
                 <TrendIcon className="w-3.5 h-3.5" />
                 <span className="text-[11px]">{m.improvement}</span>
               </div>
-              <p className="text-[10px] text-[#64564B] mt-1.5 border-t border-[#E8E2D9]/60 pt-1.5 leading-relaxed">
+              <p className="text-[10px] text-[#4A5A53] mt-1.5 border-t border-[#E2DDD2]/60 pt-1.5 leading-relaxed">
                 {m.definition}
               </p>
             </div>
@@ -211,32 +211,32 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
       </div>
 
       {/* Actual vs Predicted Curve */}
-      <div className="bg-[#FFFFFF]/90 backdrop-blur-2xl p-4 sm:p-5 rounded-2xl border border-[#E8E2D9] shadow-sm">
+      <div className="bg-[#FFFFFF]/90 backdrop-blur-2xl p-4 sm:p-5 rounded-2xl border border-[#E2DDD2] shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
-            <h3 className="text-sm font-bold text-[#231E1A]">Actual vs Predicted Velocity Trajectory ({shortName})</h3>
-            <p className="text-xs text-[#64564B]">Validation against real-time probe telemetry across diurnal cycle</p>
+            <h3 className="text-sm font-bold text-[#121C18]">Actual vs Predicted Velocity Trajectory ({shortName})</h3>
+            <p className="text-xs text-[#4A5A53]">Validation against real-time probe telemetry across diurnal cycle</p>
           </div>
           <div className="flex items-center gap-3 text-xs">
-            <span className="flex items-center gap-1.5 text-[#231E1A] font-medium"><span className="w-2.5 h-2.5 rounded-full bg-[#A86032]"></span>Ground Truth</span>
-            <span className="flex items-center gap-1.5 text-[#231E1A] font-medium"><span className="w-2.5 h-2.5 rounded-full bg-[#2D6A4F]"></span>ST-GNN Prediction</span>
+            <span className="flex items-center gap-1.5 text-[#121C18] font-medium"><span className="w-2.5 h-2.5 rounded-full bg-[#143A2F]"></span>Ground Truth</span>
+            <span className="flex items-center gap-1.5 text-[#121C18] font-medium"><span className="w-2.5 h-2.5 rounded-full bg-[#1C5E44]"></span>ST-GNN Prediction</span>
           </div>
         </div>
 
         <div className="relative w-full h-48 mt-1">
           <svg viewBox="0 0 680 220" className="w-full h-full overflow-visible">
-            <line x1="40" y1="20" x2="650" y2="20" stroke="#E8E2D9" strokeDasharray="3 3" />
-            <line x1="40" y1="75" x2="650" y2="75" stroke="#E8E2D9" strokeDasharray="3 3" />
-            <line x1="40" y1="130" x2="650" y2="130" stroke="#E8E2D9" strokeDasharray="3 3" />
-            <line x1="40" y1="190" x2="650" y2="190" stroke="#C49A80" />
+            <line x1="40" y1="20" x2="650" y2="20" stroke="#E2DDD2" strokeDasharray="3 3" />
+            <line x1="40" y1="75" x2="650" y2="75" stroke="#E2DDD2" strokeDasharray="3 3" />
+            <line x1="40" y1="130" x2="650" y2="130" stroke="#E2DDD2" strokeDasharray="3 3" />
+            <line x1="40" y1="190" x2="650" y2="190" stroke="#D2C299" />
 
-            <text x="32" y="24" fill="#64564B" fontSize="10" textAnchor="end" fontFamily="monospace">80</text>
-            <text x="32" y="79" fill="#64564B" fontSize="10" textAnchor="end" fontFamily="monospace">50</text>
-            <text x="32" y="134" fill="#64564B" fontSize="10" textAnchor="end" fontFamily="monospace">25</text>
-            <text x="32" y="194" fill="#64564B" fontSize="10" textAnchor="end" fontFamily="monospace">0</text>
+            <text x="32" y="24" fill="#4A5A53" fontSize="10" textAnchor="end" fontFamily="monospace">80</text>
+            <text x="32" y="79" fill="#4A5A53" fontSize="10" textAnchor="end" fontFamily="monospace">50</text>
+            <text x="32" y="134" fill="#4A5A53" fontSize="10" textAnchor="end" fontFamily="monospace">25</text>
+            <text x="32" y="194" fill="#4A5A53" fontSize="10" textAnchor="end" fontFamily="monospace">0</text>
 
-            <path d={actualLine} fill="none" stroke="#A86032" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-            <path d={predLine} fill="none" stroke="#2D6A4F" strokeWidth="2" strokeDasharray="4 4" strokeLinecap="round" strokeLinejoin="round" />
+            <path d={actualLine} fill="none" stroke="#A47E3B" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path d={predLine} fill="none" stroke="#1C5E44" strokeWidth="2" strokeDasharray="4 4" strokeLinecap="round" strokeLinejoin="round" />
 
             {actualPoints.map((p, i) => (
               <circle
@@ -245,7 +245,7 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
                 cy={p.y}
                 r="3.5"
                 fill="#FFFFFF"
-                stroke="#A86032"
+                stroke="#A47E3B"
                 strokeWidth="2.5"
                 onMouseEnter={() => setHoveredPoint(i)}
                 onMouseLeave={() => setHoveredPoint(null)}
@@ -260,7 +260,7 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
                 cy={p.y}
                 r="3"
                 fill="#FFFFFF"
-                stroke="#2D6A4F"
+                stroke="#1C5E44"
                 strokeWidth="2"
                 className="cursor-pointer"
               />
@@ -271,7 +271,7 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
               if (i % stride !== 0 && i !== actualVsPredicted.length - 1) return null;
               const x = 50 + i * stepX;
               return (
-                <text key={i} x={x} y="210" fill="#64564B" fontSize="9.5" textAnchor="middle" fontFamily="monospace">
+                <text key={i} x={x} y="210" fill="#4A5A53" fontSize="9.5" textAnchor="middle" fontFamily="monospace">
                   {d.time}
                 </text>
               );
@@ -279,55 +279,55 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
           </svg>
         </div>
 
-        <div className="mt-3 pt-2.5 border-t border-[#E8E2D9]/50 flex items-center justify-between text-xs text-[#64564B]">
+        <div className="mt-3 pt-2.5 border-t border-[#E2DDD2]/50 flex items-center justify-between text-xs text-[#4A5A53]">
           {hoveredPoint !== null && actualVsPredicted[hoveredPoint] ? (
-            <span className="font-semibold text-[#231E1A]">
-              {actualVsPredicted[hoveredPoint].time} — Actual: <strong className="text-[#A86032]">{actualVsPredicted[hoveredPoint].actual} km/h</strong> | Predicted: <strong className="text-[#2D6A4F]">{actualVsPredicted[hoveredPoint].predicted} km/h</strong> (Delta: {Math.abs(Math.round((actualVsPredicted[hoveredPoint].actual - actualVsPredicted[hoveredPoint].predicted) * 10) / 10)} km/h)
+            <span className="font-semibold text-[#121C18]">
+              {actualVsPredicted[hoveredPoint].time} — Actual: <strong className="text-[#7C5C22]">{actualVsPredicted[hoveredPoint].actual} km/h</strong> | Predicted: <strong className="text-[#1C5E44]">{actualVsPredicted[hoveredPoint].predicted} km/h</strong> (Delta: {Math.abs(Math.round((actualVsPredicted[hoveredPoint].actual - actualVsPredicted[hoveredPoint].predicted) * 10) / 10)} km/h)
             </span>
           ) : (
             <span>{backendReport?.dataset ? `Held-out test trajectory (${backendReport.dataset.split?.test_rows || '2,632'} test rows across 8 Bengaluru corridors)` : 'Hover over nodes to inspect prediction delta & variance'}</span>
           )}
-          <span className="font-mono text-[11px] text-[#64564B]">R² = {modelMetrics.r2Score?.value || "0.902"}</span>
+          <span className="font-mono text-[11px] text-[#4A5A53]">R² = {modelMetrics.r2Score?.value || "0.902"}</span>
         </div>
       </div>
 
       {/* DENSE LOWER VIEWPORT SECTION: GRAPH TOPOLOGY & MODEL BENCHMARKS */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
         {/* Card 1: Spatial-Temporal Graph Topology & Dataset */}
-        <div className="bg-[#FFFFFF]/90 backdrop-blur-2xl p-4 sm:p-5 rounded-2xl border border-[#E8E2D9] shadow-sm flex flex-col justify-between">
+        <div className="bg-[#FFFFFF]/90 backdrop-blur-2xl p-4 sm:p-5 rounded-2xl border border-[#E2DDD2] shadow-sm flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-[#E8E2D9]/50">
+            <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-[#E2DDD2]/50">
               <div className="flex items-center gap-2">
-                <div className="p-1.5 rounded-lg bg-[#A86032] text-[#FFFFFF]">
-                  <GitFork className="w-4 h-4 text-[#D5CCC0]" />
+                <div className="p-1.5 rounded-lg bg-[#143A2F] text-[#FFFFFF]">
+                  <GitFork className="w-4 h-4 text-[#CFC7B6]" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-[#231E1A]">Trained ST-GNN Architecture & Dataset</h3>
-                  <p className="text-[11px] text-[#64564B]">{backendReport?.model_name || 'PyTorch GRU + Spatial Graph Diffusion (8 Bengaluru Corridors 2023–2026)'}</p>
+                  <h3 className="text-sm font-bold text-[#121C18]">Trained ST-GNN Architecture & Dataset</h3>
+                  <p className="text-[11px] text-[#4A5A53]">{backendReport?.model_name || 'PyTorch GRU + Spatial Graph Diffusion (8 Bengaluru Corridors 2023–2026)'}</p>
                 </div>
               </div>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
-              <div className="p-2.5 rounded-xl bg-[#FAF8F5]/60 border border-[#E8E2D9]/60">
-                <span className="text-[10px] uppercase font-semibold text-[#64564B] block">Graph Nodes</span>
-                <span className="text-lg font-mono font-extrabold text-[#231E1A] block mt-0.5">{backendReport?.architecture?.num_nodes || 8}</span>
-                <span className="text-[10px] text-[#2D6A4F] font-medium">8 Bengaluru Zones</span>
+              <div className="p-2.5 rounded-xl bg-[#F4F1EA]/60 border border-[#E2DDD2]/60">
+                <span className="text-[10px] uppercase font-semibold text-[#4A5A53] block">Graph Nodes</span>
+                <span className="text-lg font-mono font-extrabold text-[#121C18] block mt-0.5">{backendReport?.architecture?.num_nodes || 8}</span>
+                <span className="text-[10px] text-[#1C5E44] font-medium">8 Bengaluru Zones</span>
               </div>
-              <div className="p-2.5 rounded-xl bg-[#FAF8F5]/60 border border-[#E8E2D9]/60">
-                <span className="text-[10px] uppercase font-semibold text-[#64564B] block">Dataset Rows</span>
-                <span className="text-lg font-mono font-extrabold text-[#231E1A] block mt-0.5">{backendReport?.dataset?.total_rows?.toLocaleString() || '17,536'}</span>
-                <span className="text-[10px] text-[#A86032] font-medium">70 / 15 / 15 Split</span>
+              <div className="p-2.5 rounded-xl bg-[#F4F1EA]/60 border border-[#E2DDD2]/60">
+                <span className="text-[10px] uppercase font-semibold text-[#4A5A53] block">Dataset Rows</span>
+                <span className="text-lg font-mono font-extrabold text-[#121C18] block mt-0.5">{backendReport?.dataset?.total_rows?.toLocaleString() || '17,536'}</span>
+                <span className="text-[10px] text-[#7C5C22] font-medium">70 / 15 / 15 Split</span>
               </div>
-              <div className="p-2.5 rounded-xl bg-[#FAF8F5]/60 border border-[#E8E2D9]/60">
-                <span className="text-[10px] uppercase font-semibold text-[#64564B] block">Seq Window</span>
-                <span className="text-lg font-mono font-extrabold text-[#231E1A] block mt-0.5">{backendReport?.architecture?.seq_len || 6} steps</span>
-                <span className="text-[10px] text-[#64564B] font-medium">{backendReport?.architecture?.num_features || 26} Features</span>
+              <div className="p-2.5 rounded-xl bg-[#F4F1EA]/60 border border-[#E2DDD2]/60">
+                <span className="text-[10px] uppercase font-semibold text-[#4A5A53] block">Seq Window</span>
+                <span className="text-lg font-mono font-extrabold text-[#121C18] block mt-0.5">{backendReport?.architecture?.seq_len || 6} steps</span>
+                <span className="text-[10px] text-[#4A5A53] font-medium">{backendReport?.architecture?.num_features || 26} Features</span>
               </div>
-              <div className="p-2.5 rounded-xl bg-[#FAF8F5]/60 border border-[#E8E2D9]/60">
-                <span className="text-[10px] uppercase font-semibold text-[#64564B] block">Parameters</span>
-                <span className="text-lg font-mono font-extrabold text-[#231E1A] block mt-0.5">{backendReport?.architecture?.parameters ? `${(backendReport.architecture.parameters / 1000).toFixed(1)}k` : '85.5k'}</span>
-                <span className="text-[10px] text-[#2D6A4F] font-medium">PyTorch Weights</span>
+              <div className="p-2.5 rounded-xl bg-[#F4F1EA]/60 border border-[#E2DDD2]/60">
+                <span className="text-[10px] uppercase font-semibold text-[#4A5A53] block">Parameters</span>
+                <span className="text-lg font-mono font-extrabold text-[#121C18] block mt-0.5">{backendReport?.architecture?.parameters ? `${(backendReport.architecture.parameters / 1000).toFixed(1)}k` : '85.5k'}</span>
+                <span className="text-[10px] text-[#1C5E44] font-medium">PyTorch Weights</span>
               </div>
             </div>
 
@@ -345,15 +345,15 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
               ]).map((node) => {
                 const areaStat = backendReport?.evaluation?.per_area?.[node.code];
                 return (
-                  <div key={node.code} className="p-2 rounded-xl bg-[#FAF8F5]/80 border border-[#E8E2D9]/70 text-[10px]">
-                    <div className="flex items-center justify-between font-bold text-[#231E1A]">
+                  <div key={node.code} className="p-2 rounded-xl bg-[#F4F1EA]/80 border border-[#E2DDD2]/70 text-[10px]">
+                    <div className="flex items-center justify-between font-bold text-[#121C18]">
                       <span>{node.name}</span>
-                      <span className="font-mono text-[#2D6A4F]">{node.code}</span>
+                      <span className="font-mono text-[#1C5E44]">{node.code}</span>
                     </div>
-                    <div className="text-[#64564B] font-mono mt-0.5">
+                    <div className="text-[#4A5A53] font-mono mt-0.5">
                       {node.lat.toFixed(3)}, {node.lon.toFixed(3)}
                     </div>
-                    <div className="text-[#A86032] font-medium mt-0.5">
+                    <div className="text-[#7C5C22] font-medium mt-0.5">
                       {areaStat ? `MAE ${areaStat.speed.mae.toFixed(2)} km/h` : `FF ${node.free_flow_speed} km/h`}
                     </div>
                   </div>
@@ -363,53 +363,53 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
 
             {/* Topology Layer Architecture Flow */}
             <div className="space-y-2">
-              <div className="p-2.5 rounded-xl bg-[#FAF8F5]/40 border border-[#E8E2D9]/50 flex items-center justify-between text-xs">
+              <div className="p-2.5 rounded-xl bg-[#F4F1EA]/40 border border-[#E2DDD2]/50 flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#A86032]"></span>
-                  <span className="font-semibold text-[#231E1A]">Spatial Diffusion Graph Convolution</span>
+                  <span className="w-2 h-2 rounded-full bg-[#143A2F]"></span>
+                  <span className="font-semibold text-[#121C18]">Spatial Diffusion Graph Convolution</span>
                 </div>
-                <span className="font-mono text-[11px] text-[#64564B]">Gaussian Haversine + Adaptive Adjacency</span>
+                <span className="font-mono text-[11px] text-[#4A5A53]">Gaussian Haversine + Adaptive Adjacency</span>
               </div>
-              <div className="p-2.5 rounded-xl bg-[#FAF8F5]/40 border border-[#E8E2D9]/50 flex items-center justify-between text-xs">
+              <div className="p-2.5 rounded-xl bg-[#F4F1EA]/40 border border-[#E2DDD2]/50 flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#C47D3B]"></span>
-                  <span className="font-semibold text-[#231E1A]">2-Layer Temporal GRU Encoder</span>
+                  <span className="w-2 h-2 rounded-full bg-[#A47E3B]"></span>
+                  <span className="font-semibold text-[#121C18]">2-Layer Temporal GRU Encoder</span>
                 </div>
-                <span className="font-mono text-[11px] text-[#64564B]">64 Hidden Channels • Direct Skip</span>
+                <span className="font-mono text-[11px] text-[#4A5A53]">64 Hidden Channels • Direct Skip</span>
               </div>
-              <div className="p-2.5 rounded-xl bg-[#FAF8F5]/40 border border-[#E8E2D9]/50 flex items-center justify-between text-xs">
+              <div className="p-2.5 rounded-xl bg-[#F4F1EA]/40 border border-[#E2DDD2]/50 flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#2D6A4F]"></span>
-                  <span className="font-semibold text-[#231E1A]">Joint Volume + Speed Regression Head</span>
+                  <span className="w-2 h-2 rounded-full bg-[#1C5E44]"></span>
+                  <span className="font-semibold text-[#121C18]">Joint Volume + Speed Regression Head</span>
                 </div>
-                <span className="font-mono text-[11px] text-[#64564B]">Vol R²: {backendReport?.evaluation?.volume?.r2?.toFixed(3) || '0.967'}</span>
+                <span className="font-mono text-[11px] text-[#4A5A53]">Vol R²: {backendReport?.evaluation?.volume?.r2?.toFixed(3) || '0.967'}</span>
               </div>
             </div>
           </div>
 
-          <div className="mt-3.5 pt-2.5 border-t border-[#E8E2D9]/50 flex items-center justify-between text-xs text-[#64564B]">
-            <span className="flex items-center gap-1.5 text-[#231E1A]">
-              <Radio className="w-3.5 h-3.5 text-[#2D6A4F]" />
+          <div className="mt-3.5 pt-2.5 border-t border-[#E2DDD2]/50 flex items-center justify-between text-xs text-[#4A5A53]">
+            <span className="flex items-center gap-1.5 text-[#121C18]">
+              <Radio className="w-3.5 h-3.5 text-[#1C5E44]" />
               Trained at: {backendReport?.trained_at || 'Saved Checkpoint Active'}
             </span>
-            <span className="font-mono text-[11px] text-[#64564B]">{backendReport?.dataset?.date_range || '2023–2026'}</span>
+            <span className="font-mono text-[11px] text-[#4A5A53]">{backendReport?.dataset?.date_range || '2023–2026'}</span>
           </div>
         </div>
 
         {/* Card 2: Empirical Baseline Comparison & Test Metrics */}
-        <div className="bg-[#FFFFFF]/90 backdrop-blur-2xl p-4 sm:p-5 rounded-2xl border border-[#E8E2D9] shadow-sm flex flex-col justify-between">
+        <div className="bg-[#FFFFFF]/90 backdrop-blur-2xl p-4 sm:p-5 rounded-2xl border border-[#E2DDD2] shadow-sm flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-[#E8E2D9]/50">
+            <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-[#E2DDD2]/50">
               <div className="flex items-center gap-2">
-                <div className="p-1.5 rounded-lg bg-[#A86032] text-[#FFFFFF]">
-                  <Gauge className="w-4 h-4 text-[#D5CCC0]" />
+                <div className="p-1.5 rounded-lg bg-[#143A2F] text-[#FFFFFF]">
+                  <Gauge className="w-4 h-4 text-[#CFC7B6]" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-[#231E1A]">Held-Out Test Split Benchmarks</h3>
-                  <p className="text-[11px] text-[#64564B]">Empirical comparison across {backendReport?.dataset?.split?.test_rows?.toLocaleString() || '2,632'} unseen corridor test samples</p>
+                  <h3 className="text-sm font-bold text-[#121C18]">Held-Out Test Split Benchmarks</h3>
+                  <p className="text-[11px] text-[#4A5A53]">Empirical comparison across {backendReport?.dataset?.split?.test_rows?.toLocaleString() || '2,632'} unseen corridor test samples</p>
                 </div>
               </div>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-md font-semibold bg-[#E8E2D9] text-[#4C4138]">
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-md font-semibold bg-[#E2DDD2] text-[#35443E]">
                 Chronological Split
               </span>
             </div>
@@ -418,7 +418,7 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#E8E2D9]/60 text-[10px] font-semibold uppercase text-[#64564B]">
+                  <tr className="border-b border-[#E2DDD2]/60 text-[10px] font-semibold uppercase text-[#4A5A53]">
                     <th className="pb-1.5 font-bold">Model</th>
                     <th className="pb-1.5 font-bold">Spd MAE</th>
                     <th className="pb-1.5 font-bold">Vol MAE</th>
@@ -426,76 +426,76 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
                     <th className="pb-1.5 font-bold text-right">MAPE</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E8E2D9]/40 font-mono text-[11px]">
-                  <tr className="text-[#64564B]">
-                    <td className="py-2 font-sans font-medium text-[#231E1A]">Random Forest</td>
+                <tbody className="divide-y divide-[#E2DDD2]/40 font-mono text-[11px]">
+                  <tr className="text-[#4A5A53]">
+                    <td className="py-2 font-sans font-medium text-[#121C18]">Random Forest</td>
                     <td className="py-2">{backendReport?.baselines?.random_forest?.speed?.mae?.toFixed(2) || '2.31'} km/h</td>
                     <td className="py-2">{backendReport?.baselines?.random_forest?.volume?.mae?.toFixed(1) || '45.2'}</td>
                     <td className="py-2">{backendReport?.baselines?.random_forest?.volume?.r2?.toFixed(3) || '0.963'}</td>
-                    <td className="py-2 text-right font-bold text-[#231E1A]">{backendReport?.baselines?.random_forest?.speed?.mape_pct?.toFixed(2) || '8.97'}%</td>
+                    <td className="py-2 text-right font-bold text-[#121C18]">{backendReport?.baselines?.random_forest?.speed?.mape_pct?.toFixed(2) || '8.97'}%</td>
                   </tr>
-                  <tr className="text-[#64564B]">
-                    <td className="py-2 font-sans font-medium text-[#231E1A]">Ridge Linear</td>
+                  <tr className="text-[#4A5A53]">
+                    <td className="py-2 font-sans font-medium text-[#121C18]">Ridge Linear</td>
                     <td className="py-2">{backendReport?.baselines?.ridge_linear?.speed?.mae?.toFixed(2) || '2.42'} km/h</td>
                     <td className="py-2">{backendReport?.baselines?.ridge_linear?.volume?.mae?.toFixed(1) || '52.5'}</td>
                     <td className="py-2">{backendReport?.baselines?.ridge_linear?.volume?.r2?.toFixed(3) || '0.956'}</td>
-                    <td className="py-2 text-right font-bold text-[#231E1A]">{backendReport?.baselines?.ridge_linear?.speed?.mape_pct?.toFixed(2) || '9.64'}%</td>
+                    <td className="py-2 text-right font-bold text-[#121C18]">{backendReport?.baselines?.ridge_linear?.speed?.mape_pct?.toFixed(2) || '9.64'}%</td>
                   </tr>
-                  <tr className="bg-[#EAF2EC]/60 text-[#2D6A4F] font-bold rounded-lg">
-                    <td className="py-2 px-1 font-sans font-bold text-[#231E1A] flex items-center gap-1">
-                      <CheckCircle2 className="w-3 h-3 text-[#2D6A4F]" />
+                  <tr className="bg-[#E8F3EE]/60 text-[#1C5E44] font-bold rounded-lg">
+                    <td className="py-2 px-1 font-sans font-bold text-[#121C18] flex items-center gap-1">
+                      <CheckCircle2 className="w-3 h-3 text-[#1C5E44]" />
                       PyTorch ST-GNN
                     </td>
-                    <td className="py-2 font-bold text-[#2D6A4F]">{backendReport?.evaluation?.speed?.mae?.toFixed(2) || '2.11'} km/h</td>
-                    <td className="py-2 font-bold text-[#2D6A4F]">{backendReport?.evaluation?.volume?.mae?.toFixed(1) || '44.7'}</td>
-                    <td className="py-2 font-bold text-[#2D6A4F]">{backendReport?.evaluation?.volume?.r2?.toFixed(3) || '0.967'}</td>
-                    <td className="py-2 px-1 text-right font-bold text-[#2D6A4F]">{backendReport?.evaluation?.speed?.mape_pct?.toFixed(2) || '7.98'}%</td>
+                    <td className="py-2 font-bold text-[#1C5E44]">{backendReport?.evaluation?.speed?.mae?.toFixed(2) || '2.11'} km/h</td>
+                    <td className="py-2 font-bold text-[#1C5E44]">{backendReport?.evaluation?.volume?.mae?.toFixed(1) || '44.7'}</td>
+                    <td className="py-2 font-bold text-[#1C5E44]">{backendReport?.evaluation?.volume?.r2?.toFixed(3) || '0.967'}</td>
+                    <td className="py-2 px-1 text-right font-bold text-[#1C5E44]">{backendReport?.evaluation?.speed?.mape_pct?.toFixed(2) || '7.98'}%</td>
                   </tr>
                 </tbody>
               </table>
             </div>
 
             {/* Model Volume MAPE & Test Info Strip */}
-            <div className="mt-3 p-2.5 rounded-xl bg-[#FAF8F5]/50 border border-[#E8E2D9]/60 flex items-center justify-between text-xs">
+            <div className="mt-3 p-2.5 rounded-xl bg-[#F4F1EA]/50 border border-[#E2DDD2]/60 flex items-center justify-between text-xs">
               <div>
-                <span className="font-semibold text-[#231E1A] block">15m Volume Forecast Error (MAPE)</span>
-                <span className="text-[10px] text-[#64564B]">Measured across all 8 trained Bengaluru test nodes</span>
+                <span className="font-semibold text-[#121C18] block">15m Volume Forecast Error (MAPE)</span>
+                <span className="text-[10px] text-[#4A5A53]">Measured across all 8 trained Bengaluru test nodes</span>
               </div>
               <div className="text-right">
-                <span className="font-mono font-bold text-[#2D6A4F] text-xs">{backendReport?.evaluation?.volume?.mape_pct?.toFixed(2) || '4.92'}% MAPE</span>
-                <span className="text-[10px] text-[#64564B] block">RMSE: {backendReport?.evaluation?.volume?.rmse?.toFixed(1) || '70.4'} veh/15m</span>
+                <span className="font-mono font-bold text-[#1C5E44] text-xs">{backendReport?.evaluation?.volume?.mape_pct?.toFixed(2) || '4.92'}% MAPE</span>
+                <span className="text-[10px] text-[#4A5A53] block">RMSE: {backendReport?.evaluation?.volume?.rmse?.toFixed(1) || '70.4'} veh/15m</span>
               </div>
             </div>
           </div>
 
-          <div className="mt-3.5 pt-2.5 border-t border-[#E8E2D9]/50 flex items-center justify-between text-xs text-[#64564B]">
-            <span className="flex items-center gap-1 text-[#231E1A]">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#2D6A4F]" />
+          <div className="mt-3.5 pt-2.5 border-t border-[#E2DDD2]/50 flex items-center justify-between text-xs text-[#4A5A53]">
+            <span className="flex items-center gap-1 text-[#121C18]">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#1C5E44]" />
               Trained on {backendReport?.dataset?.split?.train_rows?.toLocaleString() || '6,120'} rows ({backendReport?.training_duration_sec || '30.4'}s)
             </span>
-            <span className="font-mono text-[11px] text-[#64564B]">PyTorch CPU Runtime</span>
+            <span className="font-mono text-[11px] text-[#4A5A53]">PyTorch CPU Runtime</span>
           </div>
         </div>
       </div>
 
       {/* Per-Corridor Test Accuracy Table (all 8 trained nodes) */}
       {backendReport?.evaluation?.per_area && Object.keys(backendReport.evaluation.per_area).length > 0 && (
-        <div className="bg-[#FFFFFF]/90 backdrop-blur-2xl p-4 sm:p-5 rounded-2xl border border-[#E8E2D9] shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b border-[#E8E2D9]/50">
+        <div className="bg-[#FFFFFF]/90 backdrop-blur-2xl p-4 sm:p-5 rounded-2xl border border-[#E2DDD2] shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b border-[#E2DDD2]/50">
             <div>
-              <h3 className="text-sm font-bold text-[#231E1A]">Per-Corridor ST-GNN Accuracy Breakdown</h3>
-              <p className="text-[11px] text-[#5C5047]">
+              <h3 className="text-sm font-bold text-[#121C18]">Per-Corridor ST-GNN Accuracy Breakdown</h3>
+              <p className="text-[11px] text-[#4A5A53]">
                 Held-out test split metrics for every trained Bengaluru corridor node (speed & 15-min volume)
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-md font-semibold bg-[#EAF2EC] text-[#1E5631] border border-[#C4DFC8]">
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-md font-semibold bg-[#E8F3EE] text-[#144A35] border border-[#BDD9CC]">
                 {Object.keys(backendReport.evaluation.per_area).length} Nodes Verified
               </span>
               <button
                 type="button"
                 onClick={handleExportMetricsCsv}
-                className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#FAF8F5] hover:bg-white border border-[#E8E2D9] text-[#4C4138] hover:text-[#231E1A] flex items-center gap-1 cursor-pointer transition-colors"
+                className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#F4F1EA] hover:bg-white border border-[#E2DDD2] text-[#35443E] hover:text-[#121C18] flex items-center gap-1 cursor-pointer transition-colors"
               >
                 <Download className="w-3 h-3" />
                 Export CSV
@@ -505,7 +505,7 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#E8E2D9]/70 text-[10px] font-bold uppercase tracking-wider text-[#5C5047]">
+                <tr className="border-b border-[#E2DDD2]/70 text-[10px] font-bold uppercase tracking-wider text-[#4A5A53]">
                   <th className="pb-2">Corridor</th>
                   <th className="pb-2 text-right">Speed MAE</th>
                   <th className="pb-2 text-right">Speed RMSE</th>
@@ -515,26 +515,26 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
                   <th className="pb-2 text-right">Test Samples</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E8E2D9]/40 font-mono text-[11px]">
+              <tbody className="divide-y divide-[#E2DDD2]/40 font-mono text-[11px]">
                 {Object.entries(backendReport.evaluation.per_area).map(([code, stat]) => {
                   const meta = (backendReport?.dataset?.trained_locations || []).find((n) => n.code === code);
                   const speedR2 = stat?.speed?.r2 ?? 0;
                   return (
-                    <tr key={code} className="hover:bg-[#FAF8F5]/70 transition-colors">
-                      <td className="py-2 font-sans font-semibold text-[#231E1A]">
-                        <span className="inline-block font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#FAF8F5] border border-[#E8E2D9] mr-2">
+                    <tr key={code} className="hover:bg-[#F4F1EA]/70 transition-colors">
+                      <td className="py-2 font-sans font-semibold text-[#121C18]">
+                        <span className="inline-block font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#F4F1EA] border border-[#E2DDD2] mr-2">
                           {code}
                         </span>
                         {meta?.name || code}
                       </td>
-                      <td className="py-2 text-right text-[#231E1A]">{Number(stat?.speed?.mae ?? 0).toFixed(2)} km/h</td>
-                      <td className="py-2 text-right text-[#5C5047]">{Number(stat?.speed?.rmse ?? 0).toFixed(2)} km/h</td>
-                      <td className={`py-2 text-right font-bold ${speedR2 >= 0.88 ? 'text-[#1E5631]' : 'text-[#A86032]'}`}>
+                      <td className="py-2 text-right text-[#121C18]">{Number(stat?.speed?.mae ?? 0).toFixed(2)} km/h</td>
+                      <td className="py-2 text-right text-[#4A5A53]">{Number(stat?.speed?.rmse ?? 0).toFixed(2)} km/h</td>
+                      <td className={`py-2 text-right font-bold ${speedR2 >= 0.88 ? 'text-[#144A35]' : 'text-[#7C5C22]'}`}>
                         {Number(speedR2).toFixed(3)}
                       </td>
-                      <td className="py-2 text-right text-[#231E1A]">{Number(stat?.volume?.mae ?? 0).toFixed(1)}</td>
-                      <td className="py-2 text-right font-bold text-[#1E5631]">{Number(stat?.volume?.r2 ?? 0).toFixed(3)}</td>
-                      <td className="py-2 text-right text-[#5C5047]">{stat?.samples ?? stat?.speed?.n ?? '—'}</td>
+                      <td className="py-2 text-right text-[#121C18]">{Number(stat?.volume?.mae ?? 0).toFixed(1)}</td>
+                      <td className="py-2 text-right font-bold text-[#144A35]">{Number(stat?.volume?.r2 ?? 0).toFixed(3)}</td>
+                      <td className="py-2 text-right text-[#4A5A53]">{stat?.samples ?? stat?.speed?.n ?? '—'}</td>
                     </tr>
                   );
                 })}

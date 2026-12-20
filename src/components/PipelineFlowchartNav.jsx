@@ -51,17 +51,17 @@ export default function PipelineFlowchartNav({
   const [isCollapsed, setIsCollapsed] = React.useState(false);
 
   return (
-    <div className="w-full bg-white/80 backdrop-blur-xl border-b border-[#E8E2D9] shadow-2xs z-20 transition-all select-none">
+    <div className="w-full bg-white/80 backdrop-blur-xl border-b border-[#E2DDD2] shadow-2xs z-20 transition-all select-none">
       {/* Top Flowchart Header Bar */}
       <div className="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="p-1 rounded-lg bg-[#FAF8F5] text-[#4C4138] border border-[#E8E2D9]">
-            <Workflow className="w-3.5 h-3.5 text-[#A86032]" />
+          <div className="p-1 rounded-lg bg-[#F4F1EA] text-[#35443E] border border-[#E2DDD2]">
+            <Workflow className="w-3.5 h-3.5 text-[#7C5C22]" />
           </div>
-          <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#231E1A]">
+          <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#121C18]">
             AI Traffic Engineering Pipeline
           </span>
-          <span className="text-[10px] text-[#64564B] font-mono hidden md:inline">
+          <span className="text-[10px] text-[#4A5A53] font-mono hidden md:inline">
             • 3-Stage Workflow: City Ingestion ➔ Spatial GIS Routing ➔ AI Intelligence & Analytics
           </span>
         </div>
@@ -73,20 +73,20 @@ export default function PipelineFlowchartNav({
               type="button"
               onClick={() => onSelectIndex(Math.max(0, currentIndex - 1))}
               disabled={currentIndex === 0}
-              className="p-1 rounded-lg text-[#64564B] hover:text-[#231E1A] hover:bg-[#FAF8F5] disabled:opacity-25 disabled:pointer-events-none transition-all cursor-pointer"
+              className="p-1 rounded-lg text-[#4A5A53] hover:text-[#121C18] hover:bg-[#F4F1EA] disabled:opacity-25 disabled:pointer-events-none transition-all cursor-pointer"
               title="Previous Pipeline Stage (←)"
               aria-label="Previous Pipeline Stage"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <span className="text-xs font-semibold text-[#362E28] px-1">
+            <span className="text-xs font-semibold text-[#102820] px-1">
               Stage {currentIndex + 1} of 3: {PIPELINE_STEPS[currentIndex]?.title}
             </span>
             <button
               type="button"
               onClick={() => onSelectIndex(Math.min(PIPELINE_STEPS.length - 1, currentIndex + 1))}
               disabled={currentIndex === PIPELINE_STEPS.length - 1}
-              className="p-1 rounded-lg text-[#64564B] hover:text-[#231E1A] hover:bg-[#FAF8F5] disabled:opacity-25 disabled:pointer-events-none transition-all cursor-pointer"
+              className="p-1 rounded-lg text-[#4A5A53] hover:text-[#121C18] hover:bg-[#F4F1EA] disabled:opacity-25 disabled:pointer-events-none transition-all cursor-pointer"
               title="Next Pipeline Stage (→)"
               aria-label="Next Pipeline Stage"
             >
@@ -97,7 +97,7 @@ export default function PipelineFlowchartNav({
           <button
             type="button"
             onClick={() => setIsCollapsed(!isCollapsed)}
-            className="p-1 rounded-lg text-[#64564B] hover:text-[#231E1A] hover:bg-[#FAF8F5] transition-colors cursor-pointer"
+            className="p-1 rounded-lg text-[#4A5A53] hover:text-[#121C18] hover:bg-[#F4F1EA] transition-colors cursor-pointer"
             title={isCollapsed ? "Expand Flowchart" : "Collapse Flowchart"}
             aria-label={isCollapsed ? "Expand Flowchart" : "Collapse Flowchart"}
             aria-expanded={!isCollapsed}
@@ -108,9 +108,9 @@ export default function PipelineFlowchartNav({
       </div>
 
       {/* Visual Pipeline Progress Bar Connecting All Stages */}
-      <div className="w-full bg-[#E8E2D9]/50 h-1 relative overflow-hidden">
+      <div className="w-full bg-[#E2DDD2]/60 h-1 relative overflow-hidden">
         <div 
-          className="h-full bg-gradient-to-r from-[#A86032] via-[#4C4138] to-[#2D6A4F] transition-all duration-500 ease-out"
+          className="h-full bg-gradient-to-r from-[#A47E3B] via-[#1C5E44] to-[#102820] transition-all duration-500 ease-out"
           style={{ width: `${((currentIndex + 1) / PIPELINE_STEPS.length) * 100}%` }}
         />
       </div>
@@ -135,17 +135,17 @@ export default function PipelineFlowchartNav({
                     className={`
                       group relative flex-1 text-left p-2.5 sm:p-3 rounded-2xl border transition-all duration-300 cursor-pointer
                       ${isActive 
-                        ? 'bg-white text-[#231E1A] border-[#A86032] shadow-sm ring-2 ring-[#A86032]/25 scale-[1.01] backdrop-blur-md' 
+                        ? 'bg-white text-[#121C18] border-[#A47E3B] shadow-sm ring-2 ring-[#A47E3B]/25 scale-[1.01] backdrop-blur-md' 
                         : isCompleted
-                          ? 'bg-[#F0F7F2]/80 hover:bg-[#EAF5EE] border-[#C8E4D1] text-[#1E5631] backdrop-blur-md'
-                          : 'bg-white/60 hover:bg-white border-[#E8E2D9] text-[#64564B] hover:text-[#231E1A] hover:border-[#D5CCC0] backdrop-blur-md shadow-2xs'
+                          ? 'bg-[#EFF7F3]/80 hover:bg-[#E4F0EA] border-[#BDD9CC] text-[#144A35] backdrop-blur-md'
+                          : 'bg-white/60 hover:bg-white border-[#E2DDD2] text-[#4A5A53] hover:text-[#121C18] hover:border-[#CFC7B6] backdrop-blur-md shadow-2xs'
                       }
                     `}
                   >
                     {/* Top Phase Ribbon */}
                     <div className="flex items-center justify-between mb-1">
                       <span className={`text-[9px] font-mono font-bold tracking-wider uppercase ${
-                        isActive ? 'text-[#A86032]' : isCompleted ? 'text-[#2D6A4F]' : 'text-[#64564B]'
+                        isActive ? 'text-[#7C5C22]' : isCompleted ? 'text-[#1C5E44]' : 'text-[#4A5A53]'
                       }`}>
                         STEP {step.number} • {step.phase}
                       </span>
@@ -155,19 +155,19 @@ export default function PipelineFlowchartNav({
                     <div className="flex items-center gap-2">
                       <div className={`p-1.5 rounded-xl shrink-0 transition-all ${
                         isActive 
-                          ? 'bg-[#FEF6F0] text-[#A86032] border border-[#F2D7C4]' 
+                          ? 'bg-[#F8F3E6] text-[#7C5C22] border border-[#E2D4B0]' 
                           : isCompleted 
-                            ? 'bg-[#D8EADB] text-[#2D6A4F]' 
-                            : 'bg-[#FAF8F5] text-[#64564B] group-hover:bg-[#F3EFE9] group-hover:text-[#231E1A]'
+                            ? 'bg-[#D3E7DD] text-[#1C5E44]' 
+                            : 'bg-[#F4F1EA] text-[#4A5A53] group-hover:bg-[#ECE7DC] group-hover:text-[#121C18]'
                       }`}>
                         <Icon className="w-4 h-4" />
                       </div>
                       <div className="min-w-0">
-                        <h4 className="text-xs font-black truncate leading-tight text-[#231E1A]">
+                        <h4 className="text-xs font-black truncate leading-tight text-[#121C18]">
                           {step.title}
                         </h4>
                         <p className={`text-[10px] truncate leading-tight ${
-                          isActive ? 'text-[#5C5047]' : 'text-[#64564B]'
+                          isActive ? 'text-[#4A5A53]' : 'text-[#4A5A53]'
                         }`}>
                           {step.subtitle}
                         </p>
@@ -180,13 +180,13 @@ export default function PipelineFlowchartNav({
                     <div className="shrink-0 flex items-center justify-center px-0.5">
                       <div className={`flex items-center transition-all ${
                         isCompleted 
-                          ? 'text-[#2D6A4F]' 
+                          ? 'text-[#1C5E44]' 
                           : isActive 
-                            ? 'text-[#A86032]' 
-                            : 'text-[#D5CCC0]'
+                            ? 'text-[#7C5C22]' 
+                            : 'text-[#CFC7B6]'
                       }`}>
                         <div className={`hidden lg:block w-3 sm:w-4 h-0.5 ${
-                          isCompleted ? 'bg-[#2D6A4F]' : isActive ? 'bg-[#A86032]' : 'bg-[#E8E2D9]'
+                          isCompleted ? 'bg-[#1C5E44]' : isActive ? 'bg-[#143A2F]' : 'bg-[#E2DDD2]'
                         }`} />
                         <ArrowRight className="w-3.5 h-3.5" />
                       </div>

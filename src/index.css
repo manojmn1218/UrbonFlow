@@ -5,15 +5,15 @@
 @layer base {
   html, body {
     overflow-x: hidden;
-    @apply bg-[#F9F8F6] text-[#231E1A] font-sans tracking-tight;
+    @apply bg-[#F8F6F1] text-[#121C18] font-sans tracking-tight;
   }
 
   button, a, [role="button"] {
-    transition-duration: 150ms;
+    transition-duration: 180ms;
   }
 
   :focus-visible {
-    outline: 2px solid #A86032;
+    outline: 2px solid #A47E3B;
     outline-offset: 2px;
   }
 }
@@ -27,7 +27,7 @@
   }
 }
 
-/* Custom scrollbars in warm cream & soft mocha - hide horizontal scrollbars completely */
+/* Custom scrollbars in Royal Emerald & Ivory */
 ::-webkit-scrollbar {
   width: 6px;
   height: 0px;
@@ -37,14 +37,14 @@
   display: none;
 }
 ::-webkit-scrollbar-track {
-  background: #F9F8F6;
+  background: #F8F6F1;
 }
 ::-webkit-scrollbar-thumb {
-  background: #E5DCD3;
+  background: #CFC7B6;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #A7978A;
+  background: #A47E3B;
 }
 
 /* No scrollbar utility */
@@ -56,20 +56,21 @@
   scrollbar-width: none;
 }
 
-/* Glassmorphic light card styling with transparent cream & soft mocha */
+/* Luxury Ivory Glassmorphic Card Surfaces */
 .glass-panel {
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.90);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(232, 226, 217, 0.85);
+  border: 1px solid rgba(226, 221, 210, 0.9);
+  box-shadow: 0 2px 10px -4px rgba(16, 40, 32, 0.06);
 }
 
 .glass-floating {
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(232, 226, 217, 0.9);
-  box-shadow: 0 12px 28px -10px rgba(35, 30, 26, 0.05), 0 0 1px 1px rgba(232, 226, 217, 0.5);
+  border: 1px solid rgba(207, 199, 182, 0.85);
+  box-shadow: 0 14px 32px -10px rgba(16, 40, 32, 0.12), 0 0 0 1px rgba(164, 126, 59, 0.10);
 }
 
 /* Pulse radar effect */

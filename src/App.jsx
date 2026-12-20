@@ -174,25 +174,25 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [currentWindowIndex, windows.length, handleSelectTab]);
 
-  // Dynamic atmospheric opacity & filter calibration in Refined Warm Porcelain & Soft Mocha
+  // Dynamic atmospheric opacity & filter calibration in Royal Emerald & Warm Ivory
   const bgConfigs = {
     subtle: {
       opacity: 0.08,
       filter: 'brightness(1.05) contrast(0.95) saturate(0.8)',
       label: 'Subtle',
-      scrim: 'bg-gradient-to-b from-[#F9F8F6]/95 via-[#F9F8F6]/90 to-[#F4EFE9]/95',
+      scrim: 'bg-gradient-to-b from-[#F8F6F1]/95 via-[#F8F6F1]/90 to-[#ECE7DC]/95',
     },
     standard: {
       opacity: 0.14,
       filter: 'brightness(1.04) contrast(0.98) saturate(0.9)',
       label: 'Balanced',
-      scrim: 'bg-gradient-to-b from-[#F9F8F6]/90 via-[#F9F8F6]/80 to-[#F4EFE9]/90',
+      scrim: 'bg-gradient-to-b from-[#F8F6F1]/90 via-[#F8F6F1]/80 to-[#ECE7DC]/90',
     },
     vivid: {
       opacity: 0.22,
       filter: 'brightness(1.02) contrast(1.02) saturate(1.0)',
       label: 'Atmospheric',
-      scrim: 'bg-gradient-to-b from-[#F9F8F6]/80 via-[#F9F8F6]/65 to-[#F4EFE9]/85',
+      scrim: 'bg-gradient-to-b from-[#F8F6F1]/80 via-[#F8F6F1]/65 to-[#ECE7DC]/85',
     },
   };
   const activeBg = bgConfigs[bgIntensity] || bgConfigs.standard;
@@ -202,7 +202,7 @@ export default function App() {
 
   return (
     <ErrorBoundary>
-      <div className="h-screen w-full bg-[#F9F8F6] text-[#231E1A] font-sans antialiased selection:bg-[#4C4138] selection:text-white flex flex-col relative overflow-hidden">
+      <div className="h-screen w-full bg-[#F8F6F1] text-[#121C18] font-sans antialiased selection:bg-[#102820] selection:text-[#F8F6F1] flex flex-col relative overflow-hidden">
         {/* Ambient Smart City Infrastructure Background Layer */}
         <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none">
           <picture>
@@ -218,24 +218,24 @@ export default function App() {
             />
           </picture>
 
-          {/* Architectural Gradient Scrim in Warm Cream */}
+          {/* Architectural Gradient Scrim in Warm Ivory */}
           <div className={`absolute inset-0 ${activeBg.scrim} backdrop-blur-[1px] transition-all duration-700`} />
 
-          {/* Subtle Ambient Radial Lighting */}
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#C87A46]/5 via-transparent to-[#362E28]/6 pointer-events-none" />
+          {/* Subtle Ambient Radial Lighting (Antique Brass & British Racing Green) */}
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#A47E3B]/7 via-transparent to-[#102820]/8 pointer-events-none" />
         </div>
 
-        {/* Enterprise Brand Header */}
-        <header className="w-full bg-white/90 backdrop-blur-xl border-b border-[#E8E2D9] px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2 z-30 shrink-0 shadow-xs">
+        {/* Luxury Royal Emerald & Ivory Brand Header */}
+        <header className="w-full bg-white/92 backdrop-blur-xl border-b border-[#E2DDD2] px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2 z-30 shrink-0 shadow-[0_1px_0_0_rgba(164,126,59,0.22),0_4px_16px_-6px_rgba(16,40,32,0.08)]">
           <div className="flex items-center gap-3 min-w-0">
             <div className="relative shrink-0">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#362E28] via-[#4C4138] to-[#64564B] flex items-center justify-center text-white shadow-xs">
+              <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-[#0B1D17] via-[#143A2F] to-[#1F5645] flex items-center justify-center text-[#F8F6F1] shadow-sm ring-1 ring-[#A47E3B]/50">
                 <svg
                   className="w-4 h-4"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="2.4"
+                  strokeWidth="2.1"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   aria-hidden="true"
@@ -243,28 +243,28 @@ export default function App() {
                   <circle cx="12" cy="12" r="10" />
                   <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
                   <path d="M2 12h20" />
-                  <circle cx="12" cy="12" r="2.5" fill="#FFFFFF" />
+                  <circle cx="12" cy="12" r="2.6" fill="#C4A05A" stroke="#C4A05A" />
                 </svg>
               </div>
               <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5" aria-hidden="true">
                 <span
                   className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
-                    isBackendOnline ? 'bg-emerald-400' : 'bg-amber-400'
+                    isBackendOnline ? 'bg-emerald-500' : 'bg-amber-400'
                   }`}
                 ></span>
                 <span
                   className={`relative inline-flex rounded-full h-2.5 w-2.5 border border-white ${
-                    isBackendOnline ? 'bg-[#2D6A4F]' : 'bg-[#A86032]'
+                    isBackendOnline ? 'bg-[#1C5E44]' : 'bg-[#A47E3B]'
                   }`}
                 ></span>
               </span>
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 leading-none">
-                <span className="font-extrabold text-[#231E1A] text-sm tracking-tight">UrbanFlow</span>
-                <span className="text-[10px] font-mono font-bold bg-[#362E28] text-white px-1.5 py-0.5 rounded-md">AI</span>
+              <div className="flex items-center gap-2 leading-none">
+                <span className="font-serif font-bold text-[#102820] text-base tracking-tight">UrbanFlow</span>
+                <span className="text-[9px] font-mono font-bold bg-[#102820] text-[#E6D5A8] border border-[#A47E3B]/50 px-1.5 py-0.5 rounded-md tracking-wider">AI</span>
               </div>
-              <span className="text-[10px] text-[#5C5047] font-medium block truncate">
+              <span className="text-[10px] text-[#4A5A53] font-medium block truncate mt-0.5 tracking-wide">
                 Metropolitan Traffic Intelligence
               </span>
             </div>
@@ -278,10 +278,10 @@ export default function App() {
               onClick={() => setIsDiagnosticsOpen(true)}
               className={`hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-[11px] font-semibold transition-all cursor-pointer hover:shadow-xs ${
                 isSupabaseLive
-                  ? 'bg-[#EAF2EC] border-[#C4DFC8] text-[#1E5631] hover:bg-[#DCEBE0]'
+                  ? 'bg-[#E8F3EE] border-[#BDD9CC] text-[#144A35] hover:bg-[#D3E7DD]'
                   : isBackendOnline
-                    ? 'bg-[#FAF8F5] border-[#E8E2D9] text-[#4C4138] hover:bg-white'
-                    : 'bg-[#FDF2E9] border-[#E8D5C3] text-[#8E4F28] hover:bg-[#F9E7D7]'
+                    ? 'bg-[#F4F1EA] border-[#E2DDD2] text-[#35443E] hover:bg-white'
+                    : 'bg-[#F8F3E6] border-[#E2D4B0] text-[#7C5C22] hover:bg-[#F2E7CC]'
               }`}
               title={
                 isSupabaseLive
@@ -303,10 +303,10 @@ export default function App() {
                   prev === 'standard' ? 'vivid' : prev === 'vivid' ? 'subtle' : 'standard'
                 )
               }
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#FAF8F5] hover:bg-white text-[#4C4138] hover:text-[#231E1A] text-xs font-semibold transition-all border border-[#E8E2D9] shadow-2xs cursor-pointer"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#F4F1EA] hover:bg-white text-[#35443E] hover:text-[#121C18] text-xs font-semibold transition-all border border-[#E2DDD2] shadow-2xs cursor-pointer"
               title={`Cycle background backdrop atmosphere (${activeBg.label})`}
             >
-              <Layers className="w-3.5 h-3.5 text-[#A86032] shrink-0" />
+              <Layers className="w-3.5 h-3.5 text-[#7C5C22] shrink-0" />
               <span className="text-[11px] font-bold hidden sm:inline">{activeBg.label} Backdrop</span>
               <span className="text-[11px] font-bold sm:hidden">{activeBg.label}</span>
             </button>
@@ -314,12 +314,12 @@ export default function App() {
             <button
               type="button"
               onClick={() => setIsCommandPaletteOpen(true)}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#FAF8F5] hover:bg-white text-[#4C4138] hover:text-[#231E1A] text-xs font-semibold transition-colors border border-[#E8E2D9] cursor-pointer"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#F4F1EA] hover:bg-white text-[#35443E] hover:text-[#121C18] text-xs font-semibold transition-colors border border-[#E2DDD2] cursor-pointer"
               title="Open Command Palette (Ctrl+K)"
             >
-              <Search className="w-3.5 h-3.5 text-[#64564B] sm:hidden" />
+              <Search className="w-3.5 h-3.5 text-[#4A5A53] sm:hidden" />
               <span className="hidden sm:inline">Search</span>
-              <kbd className="hidden sm:inline font-mono text-[9px] bg-white px-1 py-0.5 rounded border border-[#E8E2D9] text-[#5C5047]">
+              <kbd className="hidden sm:inline font-mono text-[9px] bg-white px-1 py-0.5 rounded border border-[#E2DDD2] text-[#4A5A53]">
                 Ctrl K
               </kbd>
             </button>

@@ -39,15 +39,15 @@ export default function PolicyImpactSimulator({ currentLocation }) {
   };
 
   return (
-    <div className="bg-[#FFFFFF]/90 backdrop-blur-2xl p-4 sm:p-5 rounded-2xl border border-[#E8E2D9] shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-[#E8E2D9]/60">
+    <div className="bg-[#FFFFFF]/90 backdrop-blur-2xl p-4 sm:p-5 rounded-2xl border border-[#E2DDD2] shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-[#E2DDD2]/60">
         <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-lg bg-[#EAF2EC] text-[#1E5631] border border-[#C4DFC8]">
+          <div className="p-1.5 rounded-lg bg-[#E8F3EE] text-[#144A35] border border-[#BDD9CC]">
             <Leaf className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-[#231E1A]">Signal Pacing & CO₂ Policy Impact Simulator</h3>
-            <p className="text-[11px] text-[#5C5047]">
+            <h3 className="text-sm font-bold text-[#121C18]">Signal Pacing & CO₂ Policy Impact Simulator</h3>
+            <p className="text-[11px] text-[#4A5A53]">
               Model how signal coordination, freight shifting, and transit priority affect {shortName}
             </p>
           </div>
@@ -56,7 +56,7 @@ export default function PolicyImpactSimulator({ currentLocation }) {
           <button
             type="button"
             onClick={handleOptimalPreset}
-            className="px-2.5 py-1 rounded-lg bg-[#2D6A4F] hover:bg-[#1E5631] text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors"
+            className="px-2.5 py-1 rounded-lg bg-[#1C5E44] hover:bg-[#144A35] text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors"
           >
             <Sparkles className="w-3 h-3" />
             Optimal Mix
@@ -64,7 +64,7 @@ export default function PolicyImpactSimulator({ currentLocation }) {
           <button
             type="button"
             onClick={handleReset}
-            className="px-2.5 py-1 rounded-lg bg-[#FAF8F5] hover:bg-white border border-[#E8E2D9] text-[#5C5047] hover:text-[#231E1A] text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors"
+            className="px-2.5 py-1 rounded-lg bg-[#F4F1EA] hover:bg-white border border-[#E2DDD2] text-[#4A5A53] hover:text-[#121C18] text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors"
           >
             <RotateCcw className="w-3 h-3" />
             Baseline
@@ -79,13 +79,13 @@ export default function PolicyImpactSimulator({ currentLocation }) {
             { id: 'fr', label: 'Off-Peak Freight Diversion', value: freightShiftPct, set: setFreightShiftPct, desc: 'Shift heavy commercial vehicles outside rush hours' },
             { id: 'tp', label: 'Transit Signal Priority (BMTC)', value: transitPriorityPct, set: setTransitPriorityPct, desc: 'Extend green intervals for approaching buses' },
           ].map((ctrl) => (
-            <div key={ctrl.id} className="p-2.5 rounded-xl bg-[#FAF8F5]/80 border border-[#E8E2D9]">
+            <div key={ctrl.id} className="p-2.5 rounded-xl bg-[#F4F1EA]/80 border border-[#E2DDD2]">
               <div className="flex items-center justify-between text-xs mb-1">
-                <label htmlFor={`policy-${ctrl.id}`} className="font-bold text-[#231E1A] flex items-center gap-1.5">
-                  <Sliders className="w-3 h-3 text-[#A86032]" />
+                <label htmlFor={`policy-${ctrl.id}`} className="font-bold text-[#121C18] flex items-center gap-1.5">
+                  <Sliders className="w-3 h-3 text-[#7C5C22]" />
                   {ctrl.label}
                 </label>
-                <span className="font-mono font-bold text-[#1E5631]">{ctrl.value}%</span>
+                <span className="font-mono font-bold text-[#144A35]">{ctrl.value}%</span>
               </div>
               <input
                 id={`policy-${ctrl.id}`}
@@ -94,55 +94,55 @@ export default function PolicyImpactSimulator({ currentLocation }) {
                 max="100"
                 value={ctrl.value}
                 onChange={(e) => ctrl.set(Number(e.target.value))}
-                className="w-full accent-[#2D6A4F] cursor-pointer"
+                className="w-full accent-[#1C5E44] cursor-pointer"
               />
-              <span className="text-[10px] text-[#5C5047] block">{ctrl.desc}</span>
+              <span className="text-[10px] text-[#4A5A53] block">{ctrl.desc}</span>
             </div>
           ))}
         </div>
 
         <div className="lg:col-span-5 grid grid-cols-2 gap-2.5">
-          <div className="p-3 rounded-xl bg-[#FAF8F5] border border-[#E8E2D9] flex flex-col justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#5C5047]">Projected Speed</span>
+          <div className="p-3 rounded-xl bg-[#F4F1EA] border border-[#E2DDD2] flex flex-col justify-between">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#4A5A53]">Projected Speed</span>
             <div className="mt-1">
-              <span className="text-xl font-mono font-black text-[#231E1A]">{projectedSpeed.toFixed(1)}</span>
-              <span className="text-[10px] font-semibold text-[#5C5047] ml-1">km/h</span>
+              <span className="text-xl font-mono font-black text-[#121C18]">{projectedSpeed.toFixed(1)}</span>
+              <span className="text-[10px] font-semibold text-[#4A5A53] ml-1">km/h</span>
             </div>
-            <span className="text-[10px] font-mono font-bold text-[#1E5631]">
+            <span className="text-[10px] font-mono font-bold text-[#144A35]">
               +{(projectedSpeed - baseSpeed).toFixed(1)} km/h vs baseline
             </span>
           </div>
 
-          <div className="p-3 rounded-xl bg-[#FAF8F5] border border-[#E8E2D9] flex flex-col justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#5C5047]">Congestion Load</span>
+          <div className="p-3 rounded-xl bg-[#F4F1EA] border border-[#E2DDD2] flex flex-col justify-between">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#4A5A53]">Congestion Load</span>
             <div className="mt-1">
-              <span className="text-xl font-mono font-black text-[#231E1A]">{projectedCong}%</span>
+              <span className="text-xl font-mono font-black text-[#121C18]">{projectedCong}%</span>
             </div>
-            <span className="text-[10px] font-mono font-bold text-[#1E5631]">
+            <span className="text-[10px] font-mono font-bold text-[#144A35]">
               -{Math.max(0, Math.round(baseCong - projectedCong))}% load index
             </span>
           </div>
 
-          <div className="p-3 rounded-xl bg-[#EAF2EC]/70 border border-[#C4DFC8] flex flex-col justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#1E5631]">Delay Reduction</span>
+          <div className="p-3 rounded-xl bg-[#E8F3EE]/70 border border-[#BDD9CC] flex flex-col justify-between">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#144A35]">Delay Reduction</span>
             <div className="mt-1">
-              <span className="text-xl font-mono font-black text-[#1E5631]">-{delayReductionPct}%</span>
+              <span className="text-xl font-mono font-black text-[#144A35]">-{delayReductionPct}%</span>
             </div>
-            <span className="text-[10px] text-[#1E5631]">Modeled corridor impact</span>
+            <span className="text-[10px] text-[#144A35]">Modeled corridor impact</span>
           </div>
 
-          <div className="p-3 rounded-xl bg-[#EAF2EC]/70 border border-[#C4DFC8] flex flex-col justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#1E5631]">CO₂ Saved / Day</span>
+          <div className="p-3 rounded-xl bg-[#E8F3EE]/70 border border-[#BDD9CC] flex flex-col justify-between">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#144A35]">CO₂ Saved / Day</span>
             <div className="mt-1">
-              <span className="text-xl font-mono font-black text-[#1E5631]">{dailyCo2SavedKg}</span>
-              <span className="text-[10px] font-semibold text-[#1E5631] ml-1">kg</span>
+              <span className="text-xl font-mono font-black text-[#144A35]">{dailyCo2SavedKg}</span>
+              <span className="text-[10px] font-semibold text-[#144A35] ml-1">kg</span>
             </div>
-            <span className="text-[10px] text-[#1E5631]">Idle-emission estimate</span>
+            <span className="text-[10px] text-[#144A35]">Idle-emission estimate</span>
           </div>
         </div>
       </div>
 
-      <p className="mt-2.5 text-[10px] text-[#5C5047] italic">
+      <p className="mt-2.5 text-[10px] text-[#4A5A53] italic">
         Note: Policy projections are illustrative planning estimates derived from the corridor&apos;s current speed and congestion baseline.
       </p>
     </div>
