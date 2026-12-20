@@ -27,7 +27,7 @@ export default function SlidingWindowControls({
       {currentIndex > 0 && (
         <button
           onClick={onPrev}
-          className="fixed left-3 top-1/2 -translate-y-1/2 z-40 p-2.5 rounded-full bg-white/90 hover:bg-white text-slate-700 shadow-float border border-slate-200/90 backdrop-blur-xl transition-all duration-200 hover:scale-110 group hidden sm:flex items-center justify-center"
+          className="fixed left-3 top-1/2 -translate-y-1/2 z-40 p-2.5 rounded-full bg-[#131823]/95 hover:bg-[#161D2B] text-slate-700 shadow-float border border-slate-200/90 backdrop-blur-xl transition-all duration-200 hover:scale-110 group hidden sm:flex items-center justify-center"
           title="Previous Window (←)"
         >
           <ChevronLeft className="w-5 h-5 group-hover:-translate-x-0.5 transition-transform" />
@@ -37,7 +37,7 @@ export default function SlidingWindowControls({
       {currentIndex < windows.length - 1 && (
         <button
           onClick={onNext}
-          className="fixed right-3 top-1/2 -translate-y-1/2 z-40 p-2.5 rounded-full bg-white/90 hover:bg-white text-slate-700 shadow-float border border-slate-200/90 backdrop-blur-xl transition-all duration-200 hover:scale-110 group hidden sm:flex items-center justify-center"
+          className="fixed right-3 top-1/2 -translate-y-1/2 z-40 p-2.5 rounded-full bg-[#131823]/95 hover:bg-[#161D2B] text-slate-700 shadow-float border border-slate-200/90 backdrop-blur-xl transition-all duration-200 hover:scale-110 group hidden sm:flex items-center justify-center"
           title="Next Window (→)"
         >
           <ChevronRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />
@@ -45,7 +45,7 @@ export default function SlidingWindowControls({
       )}
 
       <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 max-w-[95vw] pointer-events-auto select-none">
-        <div className="bg-white/92 backdrop-blur-2xl border border-slate-200/90 rounded-full px-2.5 py-1.5 shadow-[0_20px_60px_-15px_rgba(15,23,42,0.18),0_0_1px_1px_rgba(15,23,42,0.06)] flex items-center gap-1.5 sm:gap-2">
+        <div className="bg-[#131823]/95 backdrop-blur-2xl border border-slate-200/90 rounded-full px-2.5 py-1.5 shadow-[0_20px_60px_-15px_rgba(15,23,42,0.18),0_0_1px_1px_rgba(15,23,42,0.06)] flex items-center gap-1.5 sm:gap-2">
           <button
             onClick={onPrev}
             disabled={currentIndex === 0}
@@ -71,14 +71,14 @@ export default function SlidingWindowControls({
                         ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30 font-bold scale-[1.02]' 
                         : isPast
                           ? 'bg-emerald-50 text-emerald-800 border border-emerald-200/80 hover:bg-emerald-100/80'
-                          : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
+                          : 'text-slate-600 hover:text-slate-900 hover:bg-[#131823]/95'
                       }
                     `}
                   >
                     <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-white' : isPast ? 'text-emerald-600' : 'text-slate-500'}`} />
                     <span className="hidden sm:inline">{win.label}</span>
                     <span className={`text-[9px] font-mono px-1 py-0.2 rounded ${
-                      isActive ? 'bg-white/20 text-white' : isPast ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200/80 text-slate-500'
+                      isActive ? 'bg-[#161D2B]/20 text-white' : isPast ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200/80 text-slate-500'
                     }`}>
                       0{idx + 1}
                     </span>

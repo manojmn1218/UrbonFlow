@@ -70,9 +70,9 @@ export default function TrafficMap2D({
   const destInputRef = useRef(null);
   const plannerDockRef = useRef(null);
 
-  // Map Modes & High-Clarity Visual Styles
+  // Map Modes & High-Clarity Visual Styles (Midnight Dark default)
   const [mapMode, setMapMode] = useState('planner'); // 'planner' | 'telemetry'
-  const [tileMode, setTileMode] = useState('osm'); // 'osm' | 'satellite' | 'esri_streets' | 'esri_canvas' | 'tomtom'
+  const [tileMode, setTileMode] = useState('dark'); // 'dark' | 'osm' | 'satellite' | 'esri_canvas' | 'tomtom'
   const [isPanelCollapsed, setIsPanelCollapsed] = useState(false);
 
   // Single location search (for Telemetry mode)
@@ -181,13 +181,13 @@ export default function TrafficMap2D({
     const marker = L.marker([targetLat, targetLon], { icon: targetIcon })
       .addTo(map)
       .bindPopup(`
-        <div style="min-width: 200px; font-family: sans-serif; padding: 4px;">
-          <span style="font-size: 10px; font-weight: 700; color: #2563eb; text-transform: uppercase;">Real-Time Monitored Area</span>
-          <div style="font-weight: 700; font-size: 13px; color: #0f172a; margin: 2px 0 6px 0;">${targetName}</div>
-          <div style="font-size: 11px; color: #64748b; margin-bottom: 6px;">${targetLat.toFixed(4)}, ${targetLon.toFixed(4)}</div>
-          <div style="display: flex; justify-content: space-between; font-size: 11px; color: #334155; border-top: 1px solid #e2e8f0; padding-top: 6px;">
-            <span>Speed: <strong>${speed} km/h</strong></span>
-            <span>Congestion: <strong>${cong}%</strong></span>
+        <div style="min-width: 200px; font-family: sans-serif; padding: 4px; color: #F8FAFC;">
+          <span style="font-size: 10px; font-weight: 700; color: #38BDF8; text-transform: uppercase;">Real-Time Monitored Area</span>
+          <div style="font-weight: 700; font-size: 13px; color: #F8FAFC; margin: 2px 0 6px 0;">${targetName}</div>
+          <div style="font-size: 11px; color: #94A3B8; margin-bottom: 6px;">${targetLat.toFixed(4)}, ${targetLon.toFixed(4)}</div>
+          <div style="display: flex; justify-content: space-between; font-size: 11px; color: #CBD5E1; border-top: 1px solid #243045; padding-top: 6px;">
+            <span>Speed: <strong style="color:#F8FAFC;">${speed} km/h</strong></span>
+            <span>Congestion: <strong style="color:#38BDF8;">${cong}%</strong></span>
           </div>
         </div>
       `);
@@ -273,9 +273,9 @@ export default function TrafficMap2D({
       }).addTo(map);
 
       activePolyline.bindTooltip(`
-        <div style="font-family: sans-serif; font-size: 12px; font-weight: bold; color: #0f172a;">
+        <div style="font-family: sans-serif; font-size: 12px; font-weight: bold; color: #0F172A;">
           ${activeRoute.name} (${activeRoute.badge})<br/>
-          <span style="color: #2563eb;">${activeRoute.duration_min} min</span> • ${activeRoute.distance_km} km
+          <span style="color: #0284C7;">${activeRoute.duration_min} min</span> • ${activeRoute.distance_km} km
         </div>
       `, { sticky: true });
 
@@ -316,9 +316,9 @@ export default function TrafficMap2D({
       const originMarker = L.marker([data.origin.lat, data.origin.lon], { icon: originIcon })
         .addTo(map)
         .bindPopup(`
-          <div style="font-family: sans-serif; padding: 4px;">
-            <span style="font-size: 10px; font-weight: 700; color: #059669; text-transform: uppercase;">Origin (Point A)</span>
-            <div style="font-weight: 700; font-size: 13px; color: #0f172a; margin-top: 2px;">${data.origin.name}</div>
+          <div style="font-family: sans-serif; padding: 4px; color: #F8FAFC;">
+            <span style="font-size: 10px; font-weight: 700; color: #34D399; text-transform: uppercase;">Origin (Point A)</span>
+            <div style="font-weight: 700; font-size: 13px; color: #F8FAFC; margin-top: 2px;">${data.origin.name}</div>
           </div>
         `);
       routeMarkersRef.current.push(originMarker);
@@ -343,9 +343,9 @@ export default function TrafficMap2D({
       const destMarker = L.marker([data.destination.lat, data.destination.lon], { icon: destIcon })
         .addTo(map)
         .bindPopup(`
-          <div style="font-family: sans-serif; padding: 4px;">
-            <span style="font-size: 10px; font-weight: 700; color: #e11d48; text-transform: uppercase;">Destination (Point B)</span>
-            <div style="font-weight: 700; font-size: 13px; color: #0f172a; margin-top: 2px;">${data.destination.name}</div>
+          <div style="font-family: sans-serif; padding: 4px; color: #F8FAFC;">
+            <span style="font-size: 10px; font-weight: 700; color: #FB7185; text-transform: uppercase;">Destination (Point B)</span>
+            <div style="font-weight: 700; font-size: 13px; color: #F8FAFC; margin-top: 2px;">${data.destination.name}</div>
           </div>
         `);
       routeMarkersRef.current.push(destMarker);
@@ -440,14 +440,25 @@ export default function TrafficMap2D({
           }
         };
       case 'osm':
-      default:
         return {
           url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
           options: {
             maxZoom: 22,
-            maxNativeZoom: 19, // Deep street/lane/house detail up to 19, upscales smoothly for 20-22
+            maxNativeZoom: 19,
             keepBuffer: 8,
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+          }
+        };
+      case 'dark':
+      default:
+        return {
+          url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+          options: {
+            subdomains: 'abcd',
+            maxZoom: 22,
+            maxNativeZoom: 20,
+            keepBuffer: 8,
+            attribution: '&copy; OpenStreetMap &copy; CARTO',
           }
         };
     }
@@ -626,8 +637,8 @@ export default function TrafficMap2D({
       const pinIcon = L.divIcon({
         className: 'trained-corridor-pin',
         html: `
-          <div style="display:flex;align-items:center;gap:4px;background:rgba(255,255,255,0.94);border:1.5px solid #A47E3B;color:#111318;border-radius:9999px;padding:2px 7px;box-shadow:0 2px 8px rgba(35,30,26,0.18);font-family:ui-monospace,monospace;font-size:10px;font-weight:800;white-space:nowrap;cursor:pointer;">
-            <span style="width:6px;height:6px;border-radius:9999px;background:#15803D;display:inline-block;"></span>
+          <div style="display:flex;align-items:center;gap:4px;background:rgba(255,255,255,0.94);border:1.5px solid #38BDF8;color:#F8FAFC;border-radius:9999px;padding:2px 7px;box-shadow:0 2px 8px rgba(35,30,26,0.18);font-family:ui-monospace,monospace;font-size:10px;font-weight:800;white-space:nowrap;cursor:pointer;">
+            <span style="width:6px;height:6px;border-radius:9999px;background:#10B981;display:inline-block;"></span>
             ${loc.code}
           </div>
         `,
@@ -638,12 +649,12 @@ export default function TrafficMap2D({
       const popupEl = document.createElement('div');
       popupEl.style.cssText = 'font-family:sans-serif;min-width:190px;padding:2px;';
       popupEl.innerHTML = `
-        <div style="font-size:10px;font-weight:700;color:#15803D;text-transform:uppercase;letter-spacing:0.04em;">ST-GNN Node • ${loc.code}</div>
-        <div style="font-size:13px;font-weight:800;color:#111318;margin:2px 0 2px 0;">${loc.shortLabel}</div>
-        <div style="font-size:10px;color:#52525B;margin-bottom:8px;">${loc.lat.toFixed(4)}, ${loc.lon.toFixed(4)} • ${(loc.subLocations || []).length} sub-spots</div>
+        <div style="font-size:10px;font-weight:700;color:#10B981;text-transform:uppercase;letter-spacing:0.04em;">ST-GNN Node • ${loc.code}</div>
+        <div style="font-size:13px;font-weight:800;color:#F8FAFC;margin:2px 0 2px 0;">${loc.shortLabel}</div>
+        <div style="font-size:10px;color:#94A3B8;margin-bottom:8px;">${loc.lat.toFixed(4)}, ${loc.lon.toFixed(4)} • ${(loc.subLocations || []).length} sub-spots</div>
         <div style="display:flex;gap:6px;">
-          <button data-role="set-a" style="flex:1;padding:5px 6px;border-radius:8px;border:none;background:#15803D;color:#fff;font-size:10px;font-weight:700;cursor:pointer;">Set Origin A</button>
-          <button data-role="set-b" style="flex:1;padding:5px 6px;border-radius:8px;border:none;background:#BE123C;color:#fff;font-size:10px;font-weight:700;cursor:pointer;">Set Dest B</button>
+          <button data-role="set-a" style="flex:1;padding:5px 6px;border-radius:8px;border:none;background:#10B981;color:#fff;font-size:10px;font-weight:700;cursor:pointer;">Set Origin A</button>
+          <button data-role="set-b" style="flex:1;padding:5px 6px;border-radius:8px;border:none;background:#FB7185;color:#fff;font-size:10px;font-weight:700;cursor:pointer;">Set Dest B</button>
         </div>
       `;
 
@@ -1075,20 +1086,20 @@ export default function TrafficMap2D({
   };
 
   return (
-    <div className="relative w-full h-full flex-1 min-h-0 rounded-2xl overflow-hidden bg-white border border-[#C9A45C]/40 shadow-[0_14px_34px_-12px_rgba(10,30,23,0.3)] flex flex-col">
-      {/* Luxury Obsidian Velvet GIS Top Bar */}
-      <div className="px-3.5 py-2.5 bg-gradient-to-r from-[#111318] via-[#111318] to-[#1C2029] border-b border-[#C9A45C]/35 flex items-center justify-between gap-2 z-20 shrink-0 text-[#FAFAFC]">
+    <div className="relative w-full h-full flex-1 min-h-0 rounded-2xl overflow-hidden bg-[#161D2B] border border-[#38BDF8]/40 shadow-[0_14px_34px_-12px_rgba(10,30,23,0.3)] flex flex-col">
+      {/* Dark Titanium GIS Top Bar */}
+      <div className="px-3.5 py-2.5 bg-gradient-to-r from-[#0B0E14] via-[#111827] to-[#0F172A] border-b border-[#243045] flex items-center justify-between gap-2 z-20 shrink-0 text-[#F8FAFC]">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="p-1.5 rounded-xl bg-[#C9A45C]/20 text-[#DFBD74] border border-[#C9A45C]/45 shrink-0">
+          <div className="p-1.5 rounded-xl bg-[#38BDF8]/20 text-[#38BDF8] border border-[#38BDF8]/45 shrink-0">
             <Route className="w-4 h-4" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <h3 className="font-serif text-xs sm:text-sm font-bold text-[#FAFAFC] tracking-tight truncate">
+              <h3 className="text-xs sm:text-sm font-bold text-[#F8FAFC] tracking-tight truncate">
                 {mapMode === 'planner' ? 'Point-to-Point Trip Navigation' : 'Live GIS Traffic Grid'}
               </h3>
             </div>
-            <p className="text-[11px] text-[#A1A1AA] truncate max-w-[180px] sm:max-w-xs md:max-w-sm">
+            <p className="text-[11px] text-[#94A3B8] truncate max-w-[180px] sm:max-w-xs md:max-w-sm">
               {mapMode === 'planner' 
                 ? (origin?.name && destination?.name 
                     ? `${origin.name.split(',')[0]} ➔ ${destination.name.split(',')[0]}`
@@ -1119,14 +1130,14 @@ export default function TrafficMap2D({
                       if (matches.length > 0) setSearchResults(matches);
                     }
                   }}
-                  className="w-full bg-[#F4F4F6] hover:bg-white border border-[#E6E6EA] text-[#111318] text-xs font-medium rounded-lg pl-7 pr-2 py-1 focus:outline-none focus:ring-1 focus:ring-[#A47E3B] focus:bg-white transition-all placeholder:text-[#52525B]"
+                  className="w-full bg-[#0F141E] hover:bg-[#161D2B] border border-[#232D42] text-[#F8FAFC] text-xs font-medium rounded-lg pl-7 pr-2 py-1 focus:outline-none focus:ring-1 focus:ring-[#38BDF8] focus:bg-[#161D2B] transition-all placeholder:text-[#94A3B8]"
                 />
-                <Search className="w-3 h-3 text-[#52525B] absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-3 h-3 text-[#94A3B8] absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
               <button
                 type="submit"
                 disabled={isSearching || !searchQuery.trim()}
-                className="px-2.5 py-1 rounded-lg bg-[#111318] hover:bg-[#111318] text-white text-xs font-semibold disabled:opacity-50 transition-colors cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-[#0369A1] hover:bg-[#0284C7] text-white text-xs font-semibold disabled:opacity-50 transition-colors cursor-pointer"
               >
                 {isSearching ? <Loader2 className="w-3 h-3 animate-spin" /> : 'Find'}
               </button>
@@ -1134,24 +1145,24 @@ export default function TrafficMap2D({
 
             {/* Autocomplete Dropdown */}
             {searchResults.length > 0 && (
-              <div className="absolute left-0 right-0 top-full mt-1.5 bg-white/95 backdrop-blur-2xl border border-[#E6E6EA] rounded-xl shadow-xl z-50 max-h-56 overflow-y-auto divide-y divide-[#E6E6EA]/50">
-                <div className="p-2 bg-[#F4F4F6] text-[10px] font-bold uppercase tracking-wider text-[#52525B] flex justify-between items-center">
+              <div className="absolute left-0 right-0 top-full mt-1.5 bg-[#131823]/95 backdrop-blur-2xl border border-[#232D42] rounded-xl shadow-xl z-50 max-h-56 overflow-y-auto divide-y divide-[#232D42]/50">
+                <div className="p-2 bg-[#0F141E] text-[10px] font-bold uppercase tracking-wider text-[#94A3B8] flex justify-between items-center">
                   <span>{searchQuery.trim() ? 'Select Target Coordinates' : 'Trained Corridors'}</span>
-                  <button type="button" onClick={() => setSearchResults([])}><X className="w-3 h-3 text-[#52525B]" /></button>
+                  <button type="button" onClick={() => setSearchResults([])}><X className="w-3 h-3 text-[#94A3B8]" /></button>
                 </div>
                 {searchResults.map((res, i) => (
                   <button
                     key={i}
                     type="button"
                     onClick={() => handleSelectSearchedResult(res)}
-                    className="w-full p-2.5 text-left hover:bg-[#F4F4F6] transition-colors flex items-center justify-between gap-2 cursor-pointer"
+                    className="w-full p-2.5 text-left hover:bg-[#0F141E] transition-colors flex items-center justify-between gap-2 cursor-pointer"
                   >
                     <div className="min-w-0">
-                      <span className="text-xs font-semibold text-[#111318] block truncate">{res.name}</span>
-                      <span className="text-[10px] text-[#52525B] block truncate">{res.address}</span>
+                      <span className="text-xs font-semibold text-[#F8FAFC] block truncate">{res.name}</span>
+                      <span className="text-[10px] text-[#94A3B8] block truncate">{res.address}</span>
                     </div>
                     {res.code && (
-                      <span className="shrink-0 text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#ECFDF5] text-[#15803D]">
+                      <span className="shrink-0 text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#064E3B]/45 text-[#10B981]">
                         {res.code}
                       </span>
                     )}
@@ -1165,14 +1176,14 @@ export default function TrafficMap2D({
         {/* Mode Switcher & HD Basemap Selectors */}
         <div className="flex items-center gap-1.5 shrink-0">
           {/* Planner vs Telemetry toggle */}
-          <div className="flex items-center bg-[#0B0D11]/70 p-0.5 rounded-xl border border-[#C9A45C]/30">
+          <div className="flex items-center bg-[#0F141E]/70 p-0.5 rounded-xl border border-[#38BDF8]/30">
             <button
               type="button"
               onClick={() => handleModeChange('planner')}
               className={`flex items-center gap-1 px-2.5 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                 mapMode === 'planner'
-                  ? 'bg-gradient-to-r from-[#DFBD74] to-[#B89040] text-[#111318] shadow-xs'
-                  : 'text-[#D4D4D8] hover:text-white'
+                  ? 'bg-[#38BDF8] text-[#090C12] shadow-xs'
+                  : 'text-[#CBD5E1] hover:text-white'
               }`}
             >
               <Compass className="w-3 h-3" />
@@ -1183,8 +1194,8 @@ export default function TrafficMap2D({
               onClick={() => handleModeChange('telemetry')}
               className={`flex items-center gap-1 px-2.5 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                 mapMode === 'telemetry'
-                  ? 'bg-gradient-to-r from-[#DFBD74] to-[#B89040] text-[#111318] shadow-xs'
-                  : 'text-[#D4D4D8] hover:text-white'
+                  ? 'bg-[#38BDF8] text-[#090C12] shadow-xs'
+                  : 'text-[#CBD5E1] hover:text-white'
               }`}
             >
               <Navigation className="w-3 h-3" />
@@ -1193,11 +1204,12 @@ export default function TrafficMap2D({
           </div>
 
           {/* Compact Basemap Selector */}
-          <div className="hidden sm:flex items-center bg-[#0B0D11]/70 p-0.5 rounded-xl border border-[#C9A45C]/30">
+          <div className="hidden sm:flex items-center bg-[#0F141E] p-0.5 rounded-xl border border-[#263248]">
             {[
+              { id: 'dark', label: 'Dark' },
               { id: 'osm', label: 'OSM' },
               { id: 'satellite', label: 'Sat' },
-              { id: 'esri_canvas', label: 'Canvas' },
+              { id: 'esri_canvas', label: 'Light' },
               { id: 'tomtom', label: 'TomTom' }
             ].map((b) => (
               <button
@@ -1205,7 +1217,7 @@ export default function TrafficMap2D({
                 type="button"
                 onClick={() => setTileMode(b.id)}
                 className={`px-2 py-1 text-[11px] font-semibold rounded-lg transition-all cursor-pointer ${
-                  tileMode === b.id ? 'bg-white/20 text-[#DFBD74] font-bold shadow-xs' : 'text-[#A1A1AA] hover:text-white'
+                  tileMode === b.id ? 'bg-[#1E293B] text-[#38BDF8] font-bold shadow-xs' : 'text-[#94A3B8] hover:text-white'
                 }`}
               >
                 {b.label}
@@ -1219,8 +1231,8 @@ export default function TrafficMap2D({
             onClick={() => setShowCorridorPins((prev) => !prev)}
             className={`hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-xl border text-[11px] font-semibold transition-all cursor-pointer ${
               showCorridorPins
-                ? 'bg-[#14532D] border-[#58B98D]/50 text-[#D7F5E6]'
-                : 'bg-white/10 border-[#C9A45C]/30 text-[#D4D4D8] hover:text-white'
+                ? 'bg-[#065F46] border-[#34D399]/50 text-[#A7F3D0]'
+                : 'bg-[#161D2B]/10 border-[#38BDF8]/30 text-[#CBD5E1] hover:text-white'
             }`}
             title="Show or hide the 8 trained Bengaluru ST-GNN corridor markers on the map"
           >
@@ -1232,7 +1244,7 @@ export default function TrafficMap2D({
           <button 
             type="button"
             onClick={handleRecenter} 
-            className="p-1.5 rounded-xl bg-white/10 text-[#DFBD74] hover:bg-white/20 border border-[#C9A45C]/35 transition-all shadow-xs cursor-pointer" 
+            className="p-1.5 rounded-xl bg-[#161D2B]/10 text-[#38BDF8] hover:bg-[#161D2B]/20 border border-[#38BDF8]/35 transition-all shadow-xs cursor-pointer" 
             title="Recenter Map"
           >
             <Crosshair className="w-3.5 h-3.5" />
@@ -1249,10 +1261,10 @@ export default function TrafficMap2D({
         />
 
         {/* Floating 4-Way Directional Navigator & Zoom Pad on Map */}
-        <div className="hidden sm:flex absolute top-4 right-4 z-[400] bg-white/95 backdrop-blur-2xl rounded-2xl border border-[#E6E6EA] shadow-lg p-2.5 flex-col items-center select-none">
-          <div className="flex items-center justify-between w-full pb-1 mb-1.5 border-b border-[#E6E6EA]/70">
-            <span className="text-[9px] font-bold uppercase tracking-wider text-[#8A651D] font-mono flex items-center gap-1">
-              <Move className="w-3 h-3 text-[#8A651D]" />
+        <div className="hidden sm:flex absolute top-4 right-4 z-[400] bg-[#131823]/95 backdrop-blur-2xl rounded-2xl border border-[#232D42] shadow-lg p-2.5 flex-col items-center select-none">
+          <div className="flex items-center justify-between w-full pb-1 mb-1.5 border-b border-[#232D42]/70">
+            <span className="text-[9px] font-bold uppercase tracking-wider text-[#38BDF8] font-mono flex items-center gap-1">
+              <Move className="w-3 h-3 text-[#38BDF8]" />
               Move & Zoom
             </span>
           </div>
@@ -1264,7 +1276,7 @@ export default function TrafficMap2D({
               onMouseUp={stopContinuousPan}
               onMouseLeave={stopContinuousPan}
               onClick={() => handlePan(0, -220)}
-              className="absolute top-0 p-1.5 rounded-lg bg-[#F4F4F6] hover:bg-[#111318] hover:text-white text-[#52525B] border border-[#E6E6EA] transition-all active:scale-90 shadow-2xs"
+              className="absolute top-0 p-1.5 rounded-lg bg-[#0F141E] hover:bg-[#1E293B] hover:text-white text-[#94A3B8] border border-[#232D42] transition-all active:scale-90 shadow-2xs"
               title="Move Up (North)"
             >
               <ArrowUp className="w-3.5 h-3.5" />
@@ -1276,7 +1288,7 @@ export default function TrafficMap2D({
               onMouseUp={stopContinuousPan}
               onMouseLeave={stopContinuousPan}
               onClick={() => handlePan(-220, 0)}
-              className="absolute left-0 p-1.5 rounded-lg bg-[#F4F4F6] hover:bg-[#111318] hover:text-white text-[#52525B] border border-[#E6E6EA] transition-all active:scale-90 shadow-2xs"
+              className="absolute left-0 p-1.5 rounded-lg bg-[#0F141E] hover:bg-[#1E293B] hover:text-white text-[#94A3B8] border border-[#232D42] transition-all active:scale-90 shadow-2xs"
               title="Move Left (West)"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
@@ -1285,7 +1297,7 @@ export default function TrafficMap2D({
             {/* Center Recenter Button */}
             <button
               onClick={handleRecenter}
-              className="p-2 rounded-full bg-[#111318] hover:bg-[#111318] text-white transition-all active:scale-90 shadow-xs"
+              className="p-2 rounded-full bg-[#0369A1] hover:bg-[#0284C7] text-white transition-all active:scale-90 shadow-xs"
               title="Recenter on Target"
             >
               <Crosshair className="w-3.5 h-3.5" />
@@ -1297,7 +1309,7 @@ export default function TrafficMap2D({
               onMouseUp={stopContinuousPan}
               onMouseLeave={stopContinuousPan}
               onClick={() => handlePan(220, 0)}
-              className="absolute right-0 p-1.5 rounded-lg bg-[#F4F4F6] hover:bg-[#111318] hover:text-white text-[#52525B] border border-[#E6E6EA] transition-all active:scale-90 shadow-2xs"
+              className="absolute right-0 p-1.5 rounded-lg bg-[#0F141E] hover:bg-[#1E293B] hover:text-white text-[#94A3B8] border border-[#232D42] transition-all active:scale-90 shadow-2xs"
               title="Move Right (East)"
             >
               <ArrowRight className="w-3.5 h-3.5" />
@@ -1309,7 +1321,7 @@ export default function TrafficMap2D({
               onMouseUp={stopContinuousPan}
               onMouseLeave={stopContinuousPan}
               onClick={() => handlePan(0, 220)}
-              className="absolute bottom-0 p-1.5 rounded-lg bg-[#F4F4F6] hover:bg-[#111318] hover:text-white text-[#52525B] border border-[#E6E6EA] transition-all active:scale-90 shadow-2xs"
+              className="absolute bottom-0 p-1.5 rounded-lg bg-[#0F141E] hover:bg-[#1E293B] hover:text-white text-[#94A3B8] border border-[#232D42] transition-all active:scale-90 shadow-2xs"
               title="Move Down (South)"
             >
               <ArrowDown className="w-3.5 h-3.5" />
@@ -1317,10 +1329,10 @@ export default function TrafficMap2D({
           </div>
 
           {/* Dedicated Zoom In & Out Cluster on Pad */}
-          <div className="flex items-center gap-1.5 w-full mt-2 pt-1.5 border-t border-[#E6E6EA]/70">
+          <div className="flex items-center gap-1.5 w-full mt-2 pt-1.5 border-t border-[#232D42]/70">
             <button
               onClick={() => mapInstanceRef.current?.zoomOut(1)}
-              className="flex-1 py-1 px-1.5 rounded-lg bg-[#F4F4F6] hover:bg-[#111318] hover:text-white text-[#52525B] border border-[#E6E6EA] transition-all active:scale-90 flex items-center justify-center gap-1 text-[10px] font-bold shadow-2xs"
+              className="flex-1 py-1 px-1.5 rounded-lg bg-[#0F141E] hover:bg-[#1E293B] hover:text-white text-[#94A3B8] border border-[#232D42] transition-all active:scale-90 flex items-center justify-center gap-1 text-[10px] font-bold shadow-2xs"
               title="Zoom Out (-)"
             >
               <ZoomOut className="w-3 h-3" />
@@ -1328,14 +1340,14 @@ export default function TrafficMap2D({
             </button>
             <button
               onClick={() => mapInstanceRef.current?.zoomIn(1)}
-              className="flex-1 py-1 px-1.5 rounded-lg bg-[#F4F4F6] hover:bg-[#111318] hover:text-white text-[#52525B] border border-[#E6E6EA] transition-all active:scale-90 flex items-center justify-center gap-1 text-[10px] font-bold shadow-2xs"
+              className="flex-1 py-1 px-1.5 rounded-lg bg-[#0F141E] hover:bg-[#1E293B] hover:text-white text-[#94A3B8] border border-[#232D42] transition-all active:scale-90 flex items-center justify-center gap-1 text-[10px] font-bold shadow-2xs"
               title="Zoom In (+)"
             >
               <ZoomIn className="w-3 h-3" />
               <span>In</span>
             </button>
           </div>
-          <span className="text-[8px] font-mono text-[#52525B] mt-1">Pan, Drag or Zoom</span>
+          <span className="text-[8px] font-mono text-[#94A3B8] mt-1">Pan, Drag or Zoom</span>
         </div>
 
         {/* ======================================================== */}
@@ -1344,16 +1356,16 @@ export default function TrafficMap2D({
         {mapMode === 'planner' && (
           <div ref={plannerDockRef} className="absolute top-3 left-3 z-[400] w-[calc(100%-24px)] sm:w-[376px] max-h-[calc(100%-24px)] overflow-y-auto glass-floating rounded-2xl p-3.5 flex flex-col gap-2.5 animate-in fade-in slide-in-from-left-4">
             {/* Obsidian Velvet Cockpit Header for Trip Planner */}
-            <div className="flex items-center justify-between -mx-3.5 -mt-3.5 px-3.5 py-2.5 bg-gradient-to-r from-[#111318] to-[#181B22] border-b border-[#C9A45C]/35 rounded-t-2xl text-[#FAFAFC]">
+            <div className="flex items-center justify-between -mx-3.5 -mt-3.5 px-3.5 py-2.5 bg-gradient-to-r from-[#0F172A] to-[#161F33] border-b border-[#243045] rounded-t-2xl text-[#F8FAFC]">
               <div className="flex items-center gap-2">
-                <span className="p-1.5 rounded-lg bg-[#C9A45C]/20 text-[#DFBD74] border border-[#C9A45C]/45">
+                <span className="p-1.5 rounded-lg bg-[#38BDF8]/20 text-[#38BDF8] border border-[#38BDF8]/45">
                   <Compass className="w-4 h-4" />
                 </span>
                 <div>
-                  <span className="font-serif text-xs font-bold text-[#FAFAFC] tracking-wide block leading-tight">
+                  <span className="text-xs font-bold text-[#F8FAFC] tracking-wide block leading-tight">
                     Trip Route Planner
                   </span>
-                  <span className="text-[10px] text-[#A1A1AA] block">
+                  <span className="text-[10px] text-[#94A3B8] block">
                     Select Origin A &amp; Destination B
                   </span>
                 </div>
@@ -1361,7 +1373,7 @@ export default function TrafficMap2D({
               <button
                 type="button"
                 onClick={() => setIsPanelCollapsed(!isPanelCollapsed)}
-                className="text-[#DFBD74] hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
+                className="text-[#38BDF8] hover:text-white p-1 rounded-lg hover:bg-[#161D2B]/10 transition-colors cursor-pointer"
                 title={isPanelCollapsed ? "Expand Panel" : "Collapse Panel"}
               >
                 {isPanelCollapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
@@ -1371,22 +1383,22 @@ export default function TrafficMap2D({
             {!isPanelCollapsed && (
               <>
                 {/* 2-Location Inputs Stack with Clean Connector Line & Floating Swap */}
-                <div className="relative space-y-2 p-2.5 rounded-2xl bg-[#F4F4F6]/90 border border-[#E6E6EA]">
+                <div className="relative space-y-2 p-2.5 rounded-2xl bg-[#0F141E] border border-[#232D42]">
                   {/* Vertical Route Dotted Connecting Line aligned to badge centers */}
-                  <div className="absolute left-[31px] top-[34px] bottom-[34px] w-0.5 border-l-2 border-dashed border-[#D4D4DC] pointer-events-none z-0" />
+                  <div className="absolute left-[31px] top-[34px] bottom-[34px] w-0.5 border-l-2 border-dashed border-[#334155] pointer-events-none z-0" />
 
                   {/* Origin (A) Field */}
                   <div className="relative z-10">
-                    <div className={`flex items-center gap-2.5 px-2.5 py-2 pr-9 bg-white border rounded-xl transition-all shadow-xs ${
+                    <div className={`flex items-center gap-2.5 px-2.5 py-2 pr-9 bg-[#161D2B] border rounded-xl transition-all shadow-xs ${
                       activeSearchField === 'origin'
-                        ? 'border-[#15803D] ring-2 ring-[#15803D]/20'
-                        : 'border-[#E6E6EA] focus-within:border-[#15803D] focus-within:ring-2 focus-within:ring-[#15803D]/20'
+                        ? 'border-[#10B981] ring-2 ring-[#10B981]/20'
+                        : 'border-[#232D42] focus-within:border-[#10B981] focus-within:ring-2 focus-within:ring-[#10B981]/20'
                     }`}>
-                      <div className="w-6 h-6 rounded-full bg-[#15803D] text-white text-[11px] font-black flex items-center justify-center shrink-0 shadow-xs">
+                      <div className="w-6 h-6 rounded-full bg-[#047857] text-white text-[11px] font-black flex items-center justify-center shrink-0 shadow-xs">
                         A
                       </div>
                       <div className="flex-1 min-w-0">
-                        <span className="block text-[9px] font-bold uppercase tracking-wider text-[#52525B] leading-none mb-0.5">
+                        <span className="block text-[9px] font-bold uppercase tracking-wider text-[#94A3B8] leading-none mb-0.5">
                           Starting Location {origin?.lat ? '• Selected' : ''}
                         </span>
                         <input
@@ -1396,15 +1408,15 @@ export default function TrafficMap2D({
                           onFocus={handleOriginFocus}
                           onChange={(e) => handleOriginInputChange(e.target.value)}
                           onKeyDown={handleOriginKeyDown}
-                          className="w-full bg-transparent text-xs font-semibold text-[#111318] placeholder-[#52525B] focus:outline-none truncate"
+                          className="w-full bg-transparent text-xs font-semibold text-[#F8FAFC] placeholder-[#94A3B8] focus:outline-none truncate"
                         />
                       </div>
-                      {isSearchingOrigin && <Loader2 className="w-3.5 h-3.5 animate-spin text-[#52525B] shrink-0" />}
+                      {isSearchingOrigin && <Loader2 className="w-3.5 h-3.5 animate-spin text-[#94A3B8] shrink-0" />}
                       {originInput && !isSearchingOrigin && (
                         <button
                           type="button"
                           onClick={handleClearOrigin}
-                          className="text-[#52525B] hover:text-[#111318] shrink-0 p-0.5 cursor-pointer"
+                          className="text-[#94A3B8] hover:text-[#F8FAFC] shrink-0 p-0.5 cursor-pointer"
                           title="Clear Origin"
                         >
                           <X className="w-3.5 h-3.5" />
@@ -1417,7 +1429,7 @@ export default function TrafficMap2D({
                   <button
                     type="button"
                     onClick={handleSwapLocations}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 z-20 p-1.5 rounded-full bg-white border border-[#E6E6EA] text-[#8A651D] hover:text-[#111318] hover:border-[#A47E3B] shadow-sm transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 z-20 p-1.5 rounded-full bg-[#161D2B] border border-[#232D42] text-[#38BDF8] hover:text-[#F8FAFC] hover:border-[#38BDF8] shadow-sm transition-all hover:scale-105 active:scale-95 cursor-pointer"
                     title="Swap Origin and Destination"
                   >
                     <ArrowUpDown className="w-3.5 h-3.5" />
@@ -1425,16 +1437,16 @@ export default function TrafficMap2D({
 
                   {/* Destination (B) Field */}
                   <div className="relative z-10">
-                    <div className={`flex items-center gap-2.5 px-2.5 py-2 pr-9 bg-white border rounded-xl transition-all shadow-xs ${
+                    <div className={`flex items-center gap-2.5 px-2.5 py-2 pr-9 bg-[#161D2B] border rounded-xl transition-all shadow-xs ${
                       activeSearchField === 'dest'
-                        ? 'border-[#BE123C] ring-2 ring-[#BE123C]/20'
-                        : 'border-[#E6E6EA] focus-within:border-[#BE123C] focus-within:ring-2 focus-within:ring-[#BE123C]/20'
+                        ? 'border-[#FB7185] ring-2 ring-[#FB7185]/20'
+                        : 'border-[#232D42] focus-within:border-[#FB7185] focus-within:ring-2 focus-within:ring-[#FB7185]/20'
                     }`}>
                       <div className="w-6 h-6 rounded-full bg-[#BE123C] text-white text-[11px] font-black flex items-center justify-center shrink-0 shadow-xs">
                         B
                       </div>
                       <div className="flex-1 min-w-0">
-                        <span className="block text-[9px] font-bold uppercase tracking-wider text-[#52525B] leading-none mb-0.5">
+                        <span className="block text-[9px] font-bold uppercase tracking-wider text-[#94A3B8] leading-none mb-0.5">
                           Destination {destination?.lat ? '• Selected' : ''}
                         </span>
                         <input
@@ -1445,15 +1457,15 @@ export default function TrafficMap2D({
                           onFocus={handleDestFocus}
                           onChange={(e) => handleDestInputChange(e.target.value)}
                           onKeyDown={handleDestKeyDown}
-                          className="w-full bg-transparent text-xs font-semibold text-[#111318] placeholder-[#52525B] focus:outline-none truncate"
+                          className="w-full bg-transparent text-xs font-semibold text-[#F8FAFC] placeholder-[#94A3B8] focus:outline-none truncate"
                         />
                       </div>
-                      {isSearchingDest && <Loader2 className="w-3.5 h-3.5 animate-spin text-[#52525B] shrink-0" />}
+                      {isSearchingDest && <Loader2 className="w-3.5 h-3.5 animate-spin text-[#94A3B8] shrink-0" />}
                       {destInput && !isSearchingDest && (
                         <button
                           type="button"
                           onClick={handleClearDest}
-                          className="text-[#52525B] hover:text-[#111318] shrink-0 p-0.5 cursor-pointer"
+                          className="text-[#94A3B8] hover:text-[#F8FAFC] shrink-0 p-0.5 cursor-pointer"
                           title="Clear Destination"
                         >
                           <X className="w-3.5 h-3.5" />
@@ -1464,13 +1476,13 @@ export default function TrafficMap2D({
                 </div>
 
                 {/* Visible Trained Corridor Locations Quick-Pick Strip with Sub-Locations */}
-                <div className="px-2.5 py-2 rounded-xl bg-[#F4F4F6]/80 border border-[#E6E6EA]/80">
+                <div className="px-2.5 py-2 rounded-xl bg-[#0F141E] border border-[#232D42]/80">
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#52525B] flex items-center gap-1">
-                      <MapPin className="w-3 h-3 text-[#8A651D]" />
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#94A3B8] flex items-center gap-1">
+                      <MapPin className="w-3 h-3 text-[#38BDF8]" />
                       Trained Corridors ({ALL_LOCATIONS.length} spots)
                     </span>
-                    <span className="text-[10px] font-semibold text-[#8A651D]">
+                    <span className="text-[10px] font-semibold text-[#38BDF8]">
                       Sets {activeSearchField === 'dest' || (origin?.lat && !destination?.lat && activeSearchField !== 'origin') ? 'Dest (B)' : 'Origin (A)'}
                     </span>
                   </div>
@@ -1489,12 +1501,12 @@ export default function TrafficMap2D({
                           key={loc.code}
                           className={`rounded-lg border transition-all flex flex-col ${
                             isOrigin
-                              ? 'bg-[#ECFDF5] border-[#15803D]/50 text-[#111318]'
+                              ? 'bg-[#064E3B]/45 border-[#10B981]/50 text-[#F8FAFC]'
                               : isDest
-                                ? 'bg-[#FFF1F2] border-[#BE123C]/40 text-[#111318]'
+                                ? 'bg-[#4C0519]/50 border-[#FB7185]/40 text-[#F8FAFC]'
                                 : isExpanded
-                                  ? 'bg-white border-[#A47E3B] ring-1 ring-[#A47E3B]/20'
-                                  : 'bg-white border-[#E6E6EA] hover:border-[#A47E3B] text-[#111318]'
+                                  ? 'bg-[#161D2B] border-[#38BDF8] ring-1 ring-[#38BDF8]/20'
+                                  : 'bg-[#161D2B] border-[#232D42] hover:border-[#38BDF8] text-[#F8FAFC]'
                           }`}
                         >
                           <div className="px-2 py-1 flex items-center justify-between gap-1">
@@ -1505,11 +1517,11 @@ export default function TrafficMap2D({
                               title={`Select ${loc.shortLabel} main corridor node`}
                             >
                               <span className="text-[11px] font-bold block truncate leading-tight">{loc.shortLabel}</span>
-                              <span className="text-[9px] font-mono text-[#52525B]">{loc.code}</span>
+                              <span className="text-[9px] font-mono text-[#94A3B8]">{loc.code}</span>
                             </button>
                             <div className="flex items-center gap-0.5 shrink-0">
                               {isOrigin && (
-                                <span className="w-4 h-4 rounded-full bg-[#15803D] text-white text-[9px] font-black flex items-center justify-center">A</span>
+                                <span className="w-4 h-4 rounded-full bg-[#047857] text-white text-[9px] font-black flex items-center justify-center">A</span>
                               )}
                               {isDest && (
                                 <span className="w-4 h-4 rounded-full bg-[#BE123C] text-white text-[9px] font-black flex items-center justify-center">B</span>
@@ -1521,7 +1533,7 @@ export default function TrafficMap2D({
                                   setPlannerExpandedCorridor(isExpanded ? null : loc.code);
                                 }}
                                 className={`p-0.5 rounded transition-colors cursor-pointer ${
-                                  isExpanded ? 'text-[#8A651D] bg-[#F4F4F6]' : 'text-[#52525B] hover:text-[#8A651D] hover:bg-black/5'
+                                  isExpanded ? 'text-[#38BDF8] bg-[#0F141E]' : 'text-[#94A3B8] hover:text-[#38BDF8] hover:bg-black/5'
                                 }`}
                                 title={`Show ${loc.shortLabel} sub-locations`}
                               >
@@ -1536,16 +1548,16 @@ export default function TrafficMap2D({
 
                   {/* Expanded Corridor Sub-Locations Strip */}
                   {plannerExpandedCorridor && (
-                    <div className="mt-2 pt-2 border-t border-[#E6E6EA]/80 animate-in fade-in slide-in-from-top-1">
+                    <div className="mt-2 pt-2 border-t border-[#232D42]/80 animate-in fade-in slide-in-from-top-1">
                       <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-[9px] font-bold uppercase tracking-wider text-[#8A651D] flex items-center gap-1">
-                          <MapPin className="w-2.5 h-2.5 text-[#8A651D]" />
+                        <span className="text-[9px] font-bold uppercase tracking-wider text-[#38BDF8] flex items-center gap-1">
+                          <MapPin className="w-2.5 h-2.5 text-[#38BDF8]" />
                           {TRAINED_LOCATIONS.find(c => c.code === plannerExpandedCorridor)?.shortLabel} Sub-Locations:
                         </span>
                         <button
                           type="button"
                           onClick={() => setPlannerExpandedCorridor(null)}
-                          className="text-[9px] font-medium text-[#52525B] hover:text-[#111318] cursor-pointer"
+                          className="text-[9px] font-medium text-[#94A3B8] hover:text-[#F8FAFC] cursor-pointer"
                         >
                           Hide
                         </button>
@@ -1561,25 +1573,25 @@ export default function TrafficMap2D({
                               onClick={() => handleQuickCorridorSelect(sub)}
                               className={`px-2 py-1 rounded-md text-left transition-all cursor-pointer flex items-center justify-between border ${
                                 isSubOrigin
-                                  ? 'bg-[#ECFDF5] border-[#15803D] text-[#111318]'
+                                  ? 'bg-[#064E3B]/45 border-[#10B981] text-[#F8FAFC]'
                                   : isSubDest
-                                    ? 'bg-[#FFF1F2] border-[#BE123C] text-[#111318]'
-                                    : 'bg-white border-[#E6E6EA] hover:border-[#15803D] hover:bg-[#F4F4F6]'
+                                    ? 'bg-[#4C0519]/50 border-[#FB7185] text-[#F8FAFC]'
+                                    : 'bg-[#161D2B] border-[#232D42] hover:border-[#10B981] hover:bg-[#0F141E]'
                               }`}
                               title={`Select ${sub.name}`}
                             >
                               <div className="min-w-0">
-                                <span className="text-[10px] font-bold text-[#111318] block truncate">{sub.shortName}</span>
-                                <span className="text-[9px] text-[#52525B] block truncate">{sub.landmark}</span>
+                                <span className="text-[10px] font-bold text-[#F8FAFC] block truncate">{sub.shortName}</span>
+                                <span className="text-[9px] text-[#94A3B8] block truncate">{sub.landmark}</span>
                               </div>
                               <div className="flex items-center gap-1.5 shrink-0">
                                 {isSubOrigin && (
-                                  <span className="w-3.5 h-3.5 rounded-full bg-[#15803D] text-white text-[8px] font-black flex items-center justify-center">A</span>
+                                  <span className="w-3.5 h-3.5 rounded-full bg-[#047857] text-white text-[8px] font-black flex items-center justify-center">A</span>
                                 )}
                                 {!isSubOrigin && isSubDest && (
                                   <span className="w-3.5 h-3.5 rounded-full bg-[#BE123C] text-white text-[8px] font-black flex items-center justify-center">B</span>
                                 )}
-                                <span className="text-[8px] font-mono text-[#52525B]">
+                                <span className="text-[8px] font-mono text-[#94A3B8]">
                                   {sub.lat.toFixed(3)}, {sub.lon.toFixed(3)}
                                 </span>
                               </div>
@@ -1593,13 +1605,13 @@ export default function TrafficMap2D({
 
                 {/* DEDICATED AUTOCOMPLETE SUGGESTIONS CONTAINER (NON-COLLIDING) */}
                 {activeSearchField === 'origin' && originSuggestions.length > 0 && (
-                  <div className="bg-white rounded-xl border border-[#E6E6EA] shadow-md max-h-52 overflow-y-auto divide-y divide-[#E6E6EA]/60 animate-in fade-in slide-in-from-top-1">
-                    <div className="px-2.5 py-2 bg-[#F4F4F6] text-[10px] font-bold text-[#52525B] uppercase tracking-wider flex justify-between items-center sticky top-0 z-10 border-b border-[#E6E6EA]/60">
-                      <span className="flex items-center gap-1.5 text-[#15803D]">
-                        <span className="w-4 h-4 rounded-full bg-[#15803D] text-white text-[9px] font-black flex items-center justify-center">A</span>
+                  <div className="bg-[#161D2B] rounded-xl border border-[#232D42] shadow-md max-h-52 overflow-y-auto divide-y divide-[#232D42]/60 animate-in fade-in slide-in-from-top-1">
+                    <div className="px-2.5 py-2 bg-[#0F141E] text-[10px] font-bold text-[#94A3B8] uppercase tracking-wider flex justify-between items-center sticky top-0 z-10 border-b border-[#232D42]/60">
+                      <span className="flex items-center gap-1.5 text-[#10B981]">
+                        <span className="w-4 h-4 rounded-full bg-[#047857] text-white text-[9px] font-black flex items-center justify-center">A</span>
                         {originInput.trim() ? 'Matching Origins' : 'Select Starting Point'}
                       </span>
-                      <button type="button" onClick={() => setOriginSuggestions([])} className="text-[#52525B] hover:text-[#111318] p-0.5 cursor-pointer">
+                      <button type="button" onClick={() => setOriginSuggestions([])} className="text-[#94A3B8] hover:text-[#F8FAFC] p-0.5 cursor-pointer">
                         <X className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -1608,23 +1620,23 @@ export default function TrafficMap2D({
                         key={i}
                         type="button"
                         onClick={() => handleSelectOrigin(place)}
-                        className="w-full px-2.5 py-2 text-left hover:bg-[#F4F4F6] transition-colors flex items-center justify-between gap-2 group cursor-pointer"
+                        className="w-full px-2.5 py-2 text-left hover:bg-[#0F141E] transition-colors flex items-center justify-between gap-2 group cursor-pointer"
                       >
                         <div className="min-w-0 flex items-center gap-2">
                           {place.isSubLocation && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#15803D] shrink-0" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] shrink-0" />
                           )}
                           <div className="min-w-0">
-                            <span className="text-xs font-bold text-[#111318] group-hover:text-[#8A651D] block truncate">
+                            <span className="text-xs font-bold text-[#F8FAFC] group-hover:text-[#38BDF8] block truncate">
                               {place.shortName ? `${place.shortName} (${place.name})` : place.name}
                             </span>
-                            <span className="text-[10px] text-[#52525B] block truncate">
+                            <span className="text-[10px] text-[#94A3B8] block truncate">
                               {place.landmark ? `${place.landmark} • ${place.parentCorridor || ''} (${place.code})` : place.address}
                             </span>
                           </div>
                         </div>
                         {place.code && (
-                          <span className="shrink-0 text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#ECFDF5] text-[#15803D]">
+                          <span className="shrink-0 text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#064E3B]/45 text-[#10B981]">
                             {place.code}
                           </span>
                         )}
@@ -1634,13 +1646,13 @@ export default function TrafficMap2D({
                 )}
 
                 {activeSearchField === 'dest' && destSuggestions.length > 0 && (
-                  <div className="bg-white rounded-xl border border-[#E6E6EA] shadow-md max-h-52 overflow-y-auto divide-y divide-[#E6E6EA]/60 animate-in fade-in slide-in-from-top-1">
-                    <div className="px-2.5 py-2 bg-[#F4F4F6] text-[10px] font-bold text-[#52525B] uppercase tracking-wider flex justify-between items-center sticky top-0 z-10 border-b border-[#E6E6EA]/60">
-                      <span className="flex items-center gap-1.5 text-[#BE123C]">
+                  <div className="bg-[#161D2B] rounded-xl border border-[#232D42] shadow-md max-h-52 overflow-y-auto divide-y divide-[#232D42]/60 animate-in fade-in slide-in-from-top-1">
+                    <div className="px-2.5 py-2 bg-[#0F141E] text-[10px] font-bold text-[#94A3B8] uppercase tracking-wider flex justify-between items-center sticky top-0 z-10 border-b border-[#232D42]/60">
+                      <span className="flex items-center gap-1.5 text-[#FB7185]">
                         <span className="w-4 h-4 rounded-full bg-[#BE123C] text-white text-[9px] font-black flex items-center justify-center">B</span>
                         {destInput.trim() ? 'Matching Destinations' : 'Select Destination Point'}
                       </span>
-                      <button type="button" onClick={() => setDestSuggestions([])} className="text-[#52525B] hover:text-[#111318] p-0.5 cursor-pointer">
+                      <button type="button" onClick={() => setDestSuggestions([])} className="text-[#94A3B8] hover:text-[#F8FAFC] p-0.5 cursor-pointer">
                         <X className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -1649,23 +1661,23 @@ export default function TrafficMap2D({
                         key={i}
                         type="button"
                         onClick={() => handleSelectDest(place)}
-                        className="w-full px-2.5 py-2 text-left hover:bg-[#F4F4F6] transition-colors flex items-center justify-between gap-2 group cursor-pointer"
+                        className="w-full px-2.5 py-2 text-left hover:bg-[#0F141E] transition-colors flex items-center justify-between gap-2 group cursor-pointer"
                       >
                         <div className="min-w-0 flex items-center gap-2">
                           {place.isSubLocation && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#BE123C] shrink-0" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#FB7185] shrink-0" />
                           )}
                           <div className="min-w-0">
-                            <span className="text-xs font-bold text-[#111318] group-hover:text-[#8A651D] block truncate">
+                            <span className="text-xs font-bold text-[#F8FAFC] group-hover:text-[#38BDF8] block truncate">
                               {place.shortName ? `${place.shortName} (${place.name})` : place.name}
                             </span>
-                            <span className="text-[10px] text-[#52525B] block truncate">
+                            <span className="text-[10px] text-[#94A3B8] block truncate">
                               {place.landmark ? `${place.landmark} • ${place.parentCorridor || ''} (${place.code})` : place.address}
                             </span>
                           </div>
                         </div>
                         {place.code && (
-                          <span className="shrink-0 text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#ECFDF5] text-[#15803D]">
+                          <span className="shrink-0 text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#064E3B]/45 text-[#10B981]">
                             {place.code}
                           </span>
                         )}
@@ -1676,10 +1688,10 @@ export default function TrafficMap2D({
 
                 {/* Saved Favorite Routes */}
                 {favoriteRoutes.length > 0 && (
-                  <div className="px-2.5 py-2 rounded-xl bg-[#FFFFFF] border border-[#E6E6EA]/80">
+                  <div className="px-2.5 py-2 rounded-xl bg-[#131823]/90 border border-[#232D42]/80">
                     <div className="flex items-center justify-between mb-1.5">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#52525B] flex items-center gap-1">
-                        <Bookmark className="w-3 h-3 text-[#8A651D]" />
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#94A3B8] flex items-center gap-1">
+                        <Bookmark className="w-3 h-3 text-[#38BDF8]" />
                         Saved Routes ({favoriteRoutes.length})
                       </span>
                     </div>
@@ -1687,12 +1699,12 @@ export default function TrafficMap2D({
                       {favoriteRoutes.map((fav) => (
                         <div
                           key={fav.key}
-                          className="flex items-center justify-between gap-1 px-2 py-1 rounded-lg bg-[#F4F4F6] border border-[#E6E6EA]/70 hover:border-[#A47E3B] transition-colors"
+                          className="flex items-center justify-between gap-1 px-2 py-1 rounded-lg bg-[#0F141E] border border-[#232D42]/70 hover:border-[#38BDF8] transition-colors"
                         >
                           <button
                             type="button"
                             onClick={() => handleLoadFavoriteRoute(fav)}
-                            className="text-[10px] font-semibold text-[#111318] truncate flex-1 text-left cursor-pointer"
+                            className="text-[10px] font-semibold text-[#F8FAFC] truncate flex-1 text-left cursor-pointer"
                             title={`${fav.origin.name} → ${fav.destination.name}`}
                           >
                             {fav.origin.name.split(',')[0]} → {fav.destination.name.split(',')[0]}
@@ -1700,7 +1712,7 @@ export default function TrafficMap2D({
                           <button
                             type="button"
                             onClick={() => handleRemoveFavoriteRoute(fav.key)}
-                            className="text-[#52525B] hover:text-[#BE123C] p-0.5 cursor-pointer shrink-0"
+                            className="text-[#94A3B8] hover:text-[#FB7185] p-0.5 cursor-pointer shrink-0"
                             title="Remove saved route"
                           >
                             <Trash2 className="w-3 h-3" />
@@ -1717,7 +1729,7 @@ export default function TrafficMap2D({
                     type="button"
                     onClick={() => fetchAndDrawRoutes(origin, destination)}
                     disabled={isCalculatingRoutes || !origin?.lat || !destination?.lat}
-                    className="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#111318] via-[#1C2029] to-[#111318] hover:from-[#1C2029] hover:to-[#27272A] text-[#DFBD74] border border-[#C9A45C]/45 text-xs font-bold shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:bg-none disabled:bg-[#E6E6EA] disabled:border-[#D4D4DC] disabled:text-[#52525B] disabled:shadow-none disabled:cursor-not-allowed cursor-pointer"
+                    className="flex-1 py-2.5 px-3 rounded-xl bg-[#38BDF8] hover:bg-[#7DD3FC] text-[#090C12] border border-[#7DD3FC]/45 text-xs font-extrabold shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:bg-[#1E293B] disabled:border-[#263248] disabled:text-[#64748B] disabled:shadow-none disabled:cursor-not-allowed cursor-pointer"
                   >
                     {isCalculatingRoutes ? (
                       <>
@@ -1735,7 +1747,7 @@ export default function TrafficMap2D({
                     <button
                       type="button"
                       onClick={handleOptimizeRoute}
-                      className="py-2.5 px-3 rounded-xl bg-[#15803D] hover:bg-[#14532D] text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition-all active:scale-[0.98] cursor-pointer shrink-0"
+                      className="py-2.5 px-3 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition-all active:scale-[0.98] cursor-pointer shrink-0"
                       title="Select & sort by fastest low-delay route"
                     >
                       <Sparkles className="w-3.5 h-3.5" />
@@ -1745,17 +1757,17 @@ export default function TrafficMap2D({
                 </div>
 
                 {routeError && (
-                  <div className="px-3 py-2 rounded-xl bg-[#FFF1F2] border border-[#FECDD3] text-[#BE123C] text-[11px] font-medium">
+                  <div className="px-3 py-2 rounded-xl bg-[#4C0519]/50 border border-[#F43F5E]/40 text-[#FB7185] text-[11px] font-medium">
                     {routeError}
                   </div>
                 )}
 
                 {/* Empty State / Prompt if no routes yet */}
                 {!routesData && (
-                  <div className="p-3.5 rounded-2xl bg-[#F4F4F6]/60 backdrop-blur-md border border-dashed border-[#E6E6EA] text-center space-y-1">
-                    <Route className="w-5 h-5 text-[#52525B] mx-auto" />
-                    <p className="text-xs font-bold text-[#111318]">Select A & B to Calculate</p>
-                    <p className="text-[11px] text-[#52525B] leading-relaxed">
+                  <div className="p-3.5 rounded-2xl bg-[#0F141E] backdrop-blur-md border border-dashed border-[#232D42] text-center space-y-1">
+                    <Route className="w-5 h-5 text-[#94A3B8] mx-auto" />
+                    <p className="text-xs font-bold text-[#F8FAFC]">Select A & B to Calculate</p>
+                    <p className="text-[11px] text-[#94A3B8] leading-relaxed">
                       Pick a trained Bengaluru corridor above, click any green pin on the map, or search any address to compare live routes.
                     </p>
                   </div>
@@ -1764,12 +1776,12 @@ export default function TrafficMap2D({
                 {/* Route Options Comparison List (only shown when tied to current A & B) */}
                 {routesData && routesData.routes && routesData.routes.length > 0 && origin?.lat && destination?.lat && (
                   <div className="space-y-2 mt-0.5 pr-0.5">
-                    <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-[#52525B] uppercase tracking-wider">
+                    <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-[#94A3B8] uppercase tracking-wider">
                       <span className="truncate">
                         Available Routes ({routesData.routes.length})
                       </span>
                       <div className="flex items-center gap-1.5 shrink-0">
-                        <span className="text-[#52525B] lowercase font-normal font-mono">
+                        <span className="text-[#94A3B8] lowercase font-normal font-mono">
                           direct {routesData.direct_distance_km} km
                         </span>
                         <button
@@ -1777,8 +1789,8 @@ export default function TrafficMap2D({
                           onClick={handleToggleFavoriteRoute}
                           className={`p-1 rounded-md border transition-colors cursor-pointer ${
                             favoriteRoutes.some((f) => f.key === `${origin.name}__${destination.name}`)
-                              ? 'bg-[#FAF6EC] border-[#A47E3B] text-[#8A651D]'
-                              : 'bg-white border-[#E6E6EA] text-[#52525B] hover:text-[#8A651D]'
+                              ? 'bg-[#0C4A6E]/35 border-[#38BDF8] text-[#38BDF8]'
+                              : 'bg-[#161D2B] border-[#232D42] text-[#94A3B8] hover:text-[#38BDF8]'
                           }`}
                           title="Save this route to favorites"
                         >
@@ -1787,15 +1799,15 @@ export default function TrafficMap2D({
                         <button
                           type="button"
                           onClick={handleCopyRouteSummary}
-                          className="p-1 rounded-md border bg-white border-[#E6E6EA] text-[#52525B] hover:text-[#111318] transition-colors cursor-pointer"
+                          className="p-1 rounded-md border bg-[#161D2B] border-[#232D42] text-[#94A3B8] hover:text-[#F8FAFC] transition-colors cursor-pointer"
                           title="Copy route summary"
                         >
-                          {copiedRouteFeedback ? <Check className="w-3 h-3 text-[#15803D]" /> : <Copy className="w-3 h-3" />}
+                          {copiedRouteFeedback ? <Check className="w-3 h-3 text-[#10B981]" /> : <Copy className="w-3 h-3" />}
                         </button>
                         <button
                           type="button"
                           onClick={handleClearAllRoutes}
-                          className="text-[10px] normal-case font-semibold text-[#52525B] hover:text-[#BE123C] px-1.5 py-0.5 rounded-md border border-[#E6E6EA] bg-white cursor-pointer"
+                          className="text-[10px] normal-case font-semibold text-[#94A3B8] hover:text-[#FB7185] px-1.5 py-0.5 rounded-md border border-[#232D42] bg-[#161D2B] cursor-pointer"
                           title="Clear A, B, and active routes"
                         >
                           Clear
@@ -1803,7 +1815,7 @@ export default function TrafficMap2D({
                       </div>
                     </div>
 
-                    <div className="text-[10px] font-semibold text-[#52525B] bg-[#F4F4F6] border border-[#E6E6EA]/80 rounded-lg px-2 py-1 truncate">
+                    <div className="text-[10px] font-semibold text-[#94A3B8] bg-[#0F141E] border border-[#232D42]/80 rounded-lg px-2 py-1 truncate">
                       {routesData.origin?.name?.split(',')[0]} → {routesData.destination?.name?.split(',')[0]}
                     </div>
 
@@ -1825,13 +1837,13 @@ export default function TrafficMap2D({
                       }));
                       const bestWindow = windows.reduce((best, cur) => (cur.eta < best.eta ? cur : best), windows[0]);
                       return (
-                        <div className="p-2 rounded-xl bg-[#F4F4F6] border border-[#E6E6EA]">
+                        <div className="p-2 rounded-xl bg-[#0F141E] border border-[#232D42]">
                           <div className="flex items-center justify-between mb-1.5">
-                            <span className="text-[9px] font-bold uppercase tracking-wider text-[#52525B] flex items-center gap-1">
-                              <Clock className="w-3 h-3 text-[#8A651D]" />
+                            <span className="text-[9px] font-bold uppercase tracking-wider text-[#94A3B8] flex items-center gap-1">
+                              <Clock className="w-3 h-3 text-[#38BDF8]" />
                               Departure Time Advisor
                             </span>
-                            <span className="text-[9px] font-bold text-[#166534] bg-[#ECFDF5] px-1.5 py-0.5 rounded">
+                            <span className="text-[9px] font-bold text-[#34D399] bg-[#064E3B]/45 px-1.5 py-0.5 rounded">
                               Best: {bestWindow.label}
                             </span>
                           </div>
@@ -1843,8 +1855,8 @@ export default function TrafficMap2D({
                                   key={w.label}
                                   className={`rounded-lg px-1 py-1 text-center border text-[10px] ${
                                     isBest
-                                      ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#166534]'
-                                      : 'bg-white border-[#E6E6EA] text-[#52525B]'
+                                      ? 'bg-[#064E3B]/45 border-[#10B981]/35 text-[#34D399]'
+                                      : 'bg-[#161D2B] border-[#232D42] text-[#94A3B8]'
                                   }`}
                                 >
                                   <span className="block font-bold">{w.label}</span>
@@ -1869,18 +1881,18 @@ export default function TrafficMap2D({
                             }}
                             className={`p-3 rounded-2xl border cursor-pointer transition-all ${
                               isSelected
-                                ? 'bg-[#F4F4F6]/95 border-[#A47E3B] shadow-sm ring-2 ring-[#A47E3B]/20 backdrop-blur-md'
-                                : 'bg-[#FFFFFF]/80 border-[#E6E6EA] hover:bg-[#FFFFFF] backdrop-blur-md'
+                                ? 'bg-[#0F141E] border-[#38BDF8] shadow-sm ring-2 ring-[#38BDF8]/20 backdrop-blur-md'
+                                : 'bg-[#131823]/90 border-[#232D42] hover:bg-[#131823]/90 backdrop-blur-md'
                             }`}
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-bold text-[#111318] truncate">
+                              <span className="text-xs font-bold text-[#F8FAFC] truncate">
                                 {route.name}
                               </span>
                               <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
                                 isSelected 
-                                  ? 'bg-[#181B22] text-[#FFFFFF]' 
-                                  : 'bg-[#E6E6EA] text-[#27272A]'
+                                  ? 'bg-[#0284C7] text-[#FFFFFF]' 
+                                  : 'bg-[#1E293B] text-[#CBD5E1]'
                               }`}>
                                 {route.badge}
                               </span>
@@ -1889,40 +1901,40 @@ export default function TrafficMap2D({
                             {/* Route Metrics: Duration & Distance */}
                             <div className="mt-2 flex items-baseline justify-between gap-2">
                               <div className="flex items-baseline gap-1.5 flex-wrap">
-                                <span className="text-xl font-mono font-black text-[#111318]">
+                                <span className="text-xl font-mono font-black text-[#F8FAFC]">
                                   {formatDuration(route.duration_min)}
                                 </span>
                                 {route.delay_min > 0 && (
-                                  <span className="text-[10px] font-semibold text-[#8A651D]">
+                                  <span className="text-[10px] font-semibold text-[#38BDF8]">
                                     (+{route.delay_min}m delay)
                                   </span>
                                 )}
                               </div>
 
                               <div className="text-right shrink-0">
-                                <span className="text-sm font-mono font-bold text-[#111318]">
+                                <span className="text-sm font-mono font-bold text-[#F8FAFC]">
                                   {route.distance_km}
                                 </span>
-                                <span className="text-[10px] text-[#52525B] ml-0.5">km</span>
+                                <span className="text-[10px] text-[#94A3B8] ml-0.5">km</span>
                               </div>
                             </div>
 
                             {/* Traffic Status Indicator */}
-                            <div className="mt-1.5 flex items-center justify-between text-[10px] pt-1.5 border-t border-[#E6E6EA]/60 text-[#52525B] gap-1.5">
+                            <div className="mt-1.5 flex items-center justify-between text-[10px] pt-1.5 border-t border-[#232D42]/60 text-[#94A3B8] gap-1.5">
                               <span className="flex items-center gap-1 font-medium truncate">
                                 <span className={`w-2 h-2 rounded-full shrink-0 ${
                                   route.traffic_status === 'Optimal Flow' 
-                                    ? 'bg-[#15803D]' 
-                                    : (route.traffic_status === 'Steady Flow' ? 'bg-[#181B22]' : 'bg-[#A47E3B]')
+                                    ? 'bg-[#10B981]' 
+                                    : (route.traffic_status === 'Steady Flow' ? 'bg-[#0284C7]' : 'bg-[#38BDF8]')
                                 }`}></span>
                                 {route.traffic_status}
                                 {route.stgnn_predicted_speed && routesData.direct_distance_km <= 80 && (
-                                  <span className="ml-1 font-mono text-[9px] px-1.5 py-0.5 rounded bg-[#ECFDF5] text-[#166534] font-semibold">
+                                  <span className="ml-1 font-mono text-[9px] px-1.5 py-0.5 rounded bg-[#064E3B]/45 text-[#34D399] font-semibold">
                                     ST-GNN {route.stgnn_predicted_speed} km/h
                                   </span>
                                 )}
                               </span>
-                              <span className={`font-semibold shrink-0 ${isSelected ? 'text-[#8A651D]' : 'text-[#52525B]'}`}>
+                              <span className={`font-semibold shrink-0 ${isSelected ? 'text-[#38BDF8]' : 'text-[#94A3B8]'}`}>
                                 {isSelected ? 'Active Route' : 'Click to select'}
                               </span>
                             </div>
@@ -1942,43 +1954,43 @@ export default function TrafficMap2D({
         {/* ======================================================== */}
         {mapMode === 'telemetry' && (
           <div className="absolute bottom-4 left-4 z-[400] max-w-xs sm:max-w-sm noir-velvet backdrop-blur-2xl rounded-2xl p-3.5 animate-in fade-in slide-in-from-bottom-2">
-            <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-[#C9A45C]/30">
+            <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-[#38BDF8]/30">
               <div className="flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#DFBD74]">
+                <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#38BDF8]">
                   Target Area Telemetry
                 </span>
               </div>
-              <span className="text-[10px] font-mono font-bold text-[#DFBD74] bg-white/10 border border-[#C9A45C]/35 px-1.5 py-0.5 rounded">
+              <span className="text-[10px] font-mono font-bold text-[#38BDF8] bg-[#161D2B]/10 border border-[#38BDF8]/35 px-1.5 py-0.5 rounded">
                 {lat.toFixed(3)}, {lon.toFixed(3)}
               </span>
             </div>
 
-            <h4 className="font-serif text-sm font-bold text-[#FAFAFC] truncate mb-2">
+            <h4 className="text-sm font-bold text-[#F8FAFC] truncate mb-2">
               {name}
             </h4>
 
             <div className="grid grid-cols-2 gap-2">
-              <div className="p-2.5 rounded-xl bg-white/8 border border-[#C9A45C]/25">
-                <span className="text-[10px] text-[#A1A1AA] font-medium block">Current Speed</span>
+              <div className="p-2.5 rounded-xl bg-[#161D2B]/8 border border-[#38BDF8]/25">
+                <span className="text-[10px] text-[#94A3B8] font-medium block">Current Speed</span>
                 <div className="flex items-baseline gap-1 mt-0.5">
-                  <span className="text-lg font-mono font-extrabold text-[#FAFAFC]">
+                  <span className="text-lg font-mono font-extrabold text-[#F8FAFC]">
                     {currentSpeed}
                   </span>
-                  <span className="text-[10px] font-semibold text-[#A1A1AA]">km/h</span>
+                  <span className="text-[10px] font-semibold text-[#94A3B8]">km/h</span>
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-xl bg-white/8 border border-[#C9A45C]/25">
-                <span className="text-[10px] text-[#A1A1AA] font-medium block">Congestion Index</span>
+              <div className="p-2.5 rounded-xl bg-[#161D2B]/8 border border-[#38BDF8]/25">
+                <span className="text-[10px] text-[#94A3B8] font-medium block">Congestion Index</span>
                 <div className="flex items-baseline gap-1 mt-0.5">
-                  <span className="text-lg font-mono font-extrabold text-[#FAFAFC]">
+                  <span className="text-lg font-mono font-extrabold text-[#F8FAFC]">
                     {congestion}%
                   </span>
                   <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold ${
                     congestion > 70 
                       ? 'bg-[#BE123C] text-white' 
-                      : 'bg-[#15803D] text-[#D7F5E6]'
+                      : 'bg-[#10B981] text-[#A7F3D0]'
                   }`}>
                     {congestion > 70 ? 'High' : 'Optimal'}
                   </span>
@@ -1986,9 +1998,9 @@ export default function TrafficMap2D({
               </div>
             </div>
 
-            <div className="mt-2 text-[10px] text-[#A1A1AA] font-medium flex items-center justify-between">
+            <div className="mt-2 text-[10px] text-[#94A3B8] font-medium flex items-center justify-between">
               <span className="truncate max-w-[200px]">Source: {currentLocation?.dataSource || 'TomTom GIS Engine'}</span>
-              <span className="text-[#DFBD74] font-bold">Live Flow Sync</span>
+              <span className="text-[#38BDF8] font-bold">Live Flow Sync</span>
             </div>
           </div>
         )}
@@ -1997,19 +2009,19 @@ export default function TrafficMap2D({
         <div className="hidden sm:flex absolute bottom-4 right-4 z-[400] noir-velvet backdrop-blur-md rounded-2xl px-3.5 py-2 items-center gap-3.5 text-xs font-semibold">
           <div className="flex items-center gap-1.5">
             <span className="w-4 h-1.5 rounded-full bg-[#60A5FA] shadow-sm"></span>
-            <span className="text-[#FAFAFC] text-[11px] font-bold">Selected Route</span>
+            <span className="text-[#F8FAFC] text-[11px] font-bold">Selected Route</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-4 border-t-2 border-dashed border-[#A1A1AA]"></span>
-            <span className="text-[#D4D4D8] text-[11px]">Alternative</span>
+            <span className="w-4 border-t-2 border-dashed border-[#94A3B8]"></span>
+            <span className="text-[#CBD5E1] text-[11px]">Alternative</span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-            <span className="text-[#D4D4D8] text-[11px]">Origin A</span>
+            <span className="text-[#CBD5E1] text-[11px]">Origin A</span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
-            <span className="text-[#D4D4D8] text-[11px]">Dest B</span>
+            <span className="text-[#CBD5E1] text-[11px]">Dest B</span>
           </div>
         </div>
       </div>
