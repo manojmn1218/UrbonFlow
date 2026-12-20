@@ -33,7 +33,7 @@ export default function CompactAiWorkbench({
   const currentSpeed = currentLocation?.currentSpeed || 42.0;
 
   return (
-    <div className="bg-white/90 backdrop-blur-xl rounded-2xl border border-[#E2DDD2] shadow-xs p-4 flex flex-col">
+    <div className="luxury-card rounded-2xl border border-[#E2DDD2] shadow-xs p-4 flex flex-col">
       <div>
         <div className="flex items-center justify-between pb-2.5 border-b border-[#E2DDD2]/70">
           <div className="flex items-center gap-2">

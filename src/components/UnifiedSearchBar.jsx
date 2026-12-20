@@ -87,12 +87,12 @@ export default function UnifiedSearchBar({
 
   return (
     <div ref={containerRef} className="relative w-full">
-      <div className="flex flex-col gap-2 bg-white/85 backdrop-blur-xl p-2.5 sm:px-3.5 sm:py-2.5 rounded-2xl border border-[#E2DDD2] shadow-subtle">
+      <div className="flex flex-col gap-2.5 luxury-card p-3 sm:px-4 sm:py-3 rounded-2xl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           {/* Active Location Indicator */}
-          <div className="flex items-center gap-2 min-w-0 flex-1">
-            <div className="w-8 h-8 rounded-xl bg-[#F4F1EA] text-[#7C5C22] border border-[#E2DDD2] flex items-center justify-center flex-shrink-0">
-              <MapPin className="w-4 h-4 text-[#7C5C22]" />
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+            <div className="w-9 h-9 rounded-xl bg-[#102820] text-[#DFBD74] border border-[#C9A45C]/45 flex items-center justify-center flex-shrink-0 shadow-xs">
+              <MapPin className="w-4 h-4" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 leading-none mb-0.5">
@@ -160,12 +160,12 @@ export default function UnifiedSearchBar({
               return (
                 <div
                   key={loc.code}
-                  className={`rounded-lg text-[11px] font-semibold transition-all flex items-center border ${
+                  className={`rounded-xl text-[11px] font-semibold transition-all flex items-center border ${
                     isActive
-                      ? 'bg-[#143A2F] text-white border-[#A47E3B] shadow-xs'
+                      ? 'bg-[#102820] text-[#F7F3EA] border-[#C9A45C] shadow-xs'
                       : isExpanded
-                        ? 'bg-white text-[#121C18] border-[#A47E3B] ring-1 ring-[#A47E3B]/20'
-                        : 'bg-[#F4F1EA] text-[#121C18] border-[#E2DDD2] hover:border-[#A47E3B] hover:bg-white'
+                        ? 'bg-white text-[#102820] border-[#C9A45C] ring-1 ring-[#C9A45C]/30'
+                        : 'bg-[#FAF7F0] text-[#102820] border-[#DDD6C7] hover:border-[#C9A45C] hover:bg-white'
                   }`}
                 >
                   <button
@@ -173,7 +173,7 @@ export default function UnifiedSearchBar({
                     onClick={() => handleSelect(loc)}
                     className="pl-2.5 pr-1 py-1 flex items-center gap-1.5 cursor-pointer text-left"
                   >
-                    <span className={`font-mono text-[10px] font-bold ${isActive ? 'text-[#F4EBD3]' : 'text-[#7C5C22]'}`}>
+                    <span className={`font-mono text-[10px] font-bold ${isActive ? 'text-[#DFBD74]' : 'text-[#7C5C22]'}`}>
                       {loc.code}
                     </span>
                     <span>{loc.shortLabel}</span>

@@ -83,26 +83,26 @@ export default function CommandPaletteModal({
       className="fixed inset-0 z-50 bg-[#121C18]/40 backdrop-blur-sm flex items-start justify-center pt-24 px-4 animate-in fade-in duration-200"
     >
       <div 
-        className="w-full max-w-xl bg-[#FFFFFF]/95 backdrop-blur-2xl rounded-3xl border border-[#E2DDD2] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 text-[#121C18]"
+        className="w-full max-w-xl luxury-card rounded-3xl border border-[#C9A45C]/50 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 text-[#121C18]"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Search Input Bar */}
-        <div className="relative border-b border-[#E2DDD2]/60 flex items-center px-4 py-3.5">
-          <Search className="w-5 h-5 text-[#4A5A53] mr-3 flex-shrink-0" />
+        {/* Search Input Bar in Emerald Velvet */}
+        <div className="relative emerald-velvet flex items-center px-4 py-3.5 rounded-t-3xl">
+          <Search className="w-5 h-5 text-[#DFBD74] mr-3 flex-shrink-0" />
           <input
             type="text"
             autoFocus
             value={query}
             onChange={(e) => handleQueryChange(e.target.value)}
             placeholder="Search any Bengaluru sub-location, city, or view..."
-            className="w-full bg-transparent border-none text-sm font-medium text-[#121C18] placeholder-[#4A5A53]/70 focus:outline-none"
+            className="w-full bg-transparent border-none text-sm font-medium text-[#F7F3EA] placeholder-[#C9C2B2] focus:outline-none"
           />
-          {isSearching && <Loader2 className="w-4 h-4 text-[#7C5C22] animate-spin mr-2" />}
+          {isSearching && <Loader2 className="w-4 h-4 text-[#DFBD74] animate-spin mr-2" />}
           <button 
             type="button"
             onClick={onClose}
             aria-label="Close command palette"
-            className="p-1 rounded-lg text-[#4A5A53] hover:text-[#121C18] hover:bg-[#F4F1EA] cursor-pointer"
+            className="p-1 rounded-lg text-[#D6CEBC] hover:text-white hover:bg-white/15 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>

@@ -114,7 +114,7 @@ export default function HistoricalDataExplorer() {
   const hasNext = offset + PAGE_SIZE < total;
 
   return (
-    <div className="bg-[#FFFFFF]/90 backdrop-blur-2xl p-4 sm:p-5 rounded-2xl border border-[#E2DDD2] shadow-sm">
+    <div className="luxury-card p-4 sm:p-5 rounded-2xl border border-[#E2DDD2] shadow-sm">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 mb-3 border-b border-[#E2DDD2]/60">
         <div className="flex items-center gap-2.5">
           <div className="p-2 rounded-xl bg-[#F4F1EA] text-[#7C5C22] border border-[#E2DDD2] shrink-0">

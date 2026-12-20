@@ -120,7 +120,7 @@ export default function AiPredictionsSection({
         onLocationChange={onLocationChange} 
       />
 
-      <div className="bg-[#FFFFFF]/90 backdrop-blur-2xl rounded-2xl border border-[#E2DDD2] shadow-sm p-4 sm:p-5">
+      <div className="luxury-card rounded-2xl border border-[#E2DDD2] shadow-sm p-4 sm:p-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3.5 border-b border-[#E2DDD2]/50">
           <div className="flex items-center gap-2">
             <div className="p-2 rounded-xl bg-[#F4F1EA] text-[#7C5C22] border border-[#E2DDD2]">
@@ -245,26 +245,26 @@ export default function AiPredictionsSection({
           </div>
         </div>
 
-        <div className="mt-3 p-3 rounded-xl bg-[#F4F1EA]/80 backdrop-blur-md border border-[#E2DDD2] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="mt-3 p-3.5 rounded-xl emerald-velvet flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div className="flex items-start gap-2.5">
-            <div className="p-1.5 rounded-lg bg-[#143A2F] text-[#FFFFFF] shadow-sm mt-0.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#C4A05A]" />
+            <div className="p-2 rounded-lg bg-[#C9A45C]/20 text-[#DFBD74] border border-[#C9A45C]/45 shadow-sm mt-0.5">
+              <Sparkles className="w-3.5 h-3.5 text-[#DFBD74]" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#102820]">AI Prescriptive Recommendation</span>
-                <span className="text-[10px] bg-[#E2DDD2] text-[#35443E] font-mono px-1.5 py-0.2 rounded font-semibold">Autonomous Level 3</span>
+                <span className="text-[11px] font-bold uppercase tracking-widest text-[#DFBD74]">AI Prescriptive Recommendation</span>
+                <span className="text-[10px] bg-white/10 text-[#F7F3EA] border border-[#C9A45C]/30 font-mono px-1.5 py-0.5 rounded font-semibold">Autonomous Level 3</span>
               </div>
-              <p className="text-xs font-medium text-[#121C18] mt-0.5">"{pred.action}"</p>
+              <p className="text-xs font-medium text-[#F7F3EA] mt-0.5">"{pred.action}"</p>
             </div>
           </div>
           <button
             type="button"
             onClick={handleExecuteOverride}
-            className={`px-3 py-1.5 rounded-lg border text-xs font-semibold shadow-sm transition-all whitespace-nowrap self-start sm:self-auto cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-xl border text-xs font-bold shadow-sm transition-all whitespace-nowrap self-start sm:self-auto cursor-pointer ${
               policyOverrideActive
-                ? 'bg-[#1C5E44] border-[#1C5E44] text-white'
-                : 'bg-[#FFFFFF] hover:bg-[#F4F1EA] border-[#E2DDD2] text-[#7C5C22]'
+                ? 'bg-[#1C5E44] border-[#58B98D]/60 text-white'
+                : 'bg-gradient-to-r from-[#DFBD74] to-[#B89040] hover:from-[#EAD092] hover:to-[#C9A45C] border-[#EAD092]/50 text-[#0A1E17]'
             }`}
           >
             {policyOverrideActive ? 'Override Engaged (4/4 Active)' : 'Execute Policy Override'}

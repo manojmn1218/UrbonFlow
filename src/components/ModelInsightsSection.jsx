@@ -128,7 +128,7 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
       />
 
       {/* Header */}
-      <div className="bg-[#FFFFFF]/90 backdrop-blur-2xl p-3 sm:px-4 sm:py-2.5 rounded-2xl border border-[#E2DDD2] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="luxury-card p-3 sm:px-4 sm:py-2.5 rounded-2xl border border-[#E2DDD2] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <div className="p-1.5 rounded-xl bg-[#F4F1EA] text-[#7C5C22] border border-[#E2DDD2]">
             <Network className="w-4 h-4" />
@@ -189,13 +189,13 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
           const Icon = card.icon;
           const TrendIcon = card.trendIcon;
           return (
-            <div key={card.key} className="bg-[#FFFFFF]/90 backdrop-blur-2xl p-3.5 rounded-2xl border border-[#E2DDD2] shadow-sm hover:shadow-md transition-all">
+            <div key={card.key} className="luxury-card border-t-2 border-t-[#C9A45C] p-3.5 rounded-2xl hover:-translate-y-0.5 transition-all">
               <div className="flex items-center justify-between text-xs text-[#4A5A53] mb-1.5">
-                <span className="font-semibold uppercase tracking-wider text-[10px]">{card.label}</span>
-                <Icon className={`w-3.5 h-3.5 ${card.iconColor === 'text-blue-600' ? 'text-[#7C5C22]' : card.iconColor === 'text-indigo-600' ? 'text-[#4A5A53]' : card.iconColor}`} />
+                <span className="font-bold uppercase tracking-widest text-[10px]">{card.label}</span>
+                <Icon className="w-3.5 h-3.5 text-[#7C5C22]" />
               </div>
               <div className="flex items-baseline gap-1.5">
-                <span className="text-2xl font-extrabold font-mono text-[#121C18] tracking-tight">{m.value}</span>
+                <span className="text-2xl font-extrabold font-mono text-[#102820] tracking-tight">{m.value}</span>
                 {m.unit && <span className="text-xs font-semibold text-[#4A5A53]">{m.unit}</span>}
               </div>
               <div className="mt-1.5 text-xs font-medium text-[#1C5E44] flex items-center gap-1">
@@ -211,7 +211,7 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
       </div>
 
       {/* Actual vs Predicted Curve */}
-      <div className="bg-[#FFFFFF]/90 backdrop-blur-2xl p-4 sm:p-5 rounded-2xl border border-[#E2DDD2] shadow-sm">
+      <div className="luxury-card p-4 sm:p-5 rounded-2xl border border-[#E2DDD2] shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h3 className="text-sm font-bold text-[#121C18]">Actual vs Predicted Velocity Trajectory ({shortName})</h3>
@@ -294,7 +294,7 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
       {/* DENSE LOWER VIEWPORT SECTION: GRAPH TOPOLOGY & MODEL BENCHMARKS */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
         {/* Card 1: Spatial-Temporal Graph Topology & Dataset */}
-        <div className="bg-[#FFFFFF]/90 backdrop-blur-2xl p-4 sm:p-5 rounded-2xl border border-[#E2DDD2] shadow-sm flex flex-col justify-between">
+        <div className="luxury-card p-4 sm:p-5 rounded-2xl border border-[#E2DDD2] shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-[#E2DDD2]/50">
               <div className="flex items-center gap-2">
@@ -397,7 +397,7 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
         </div>
 
         {/* Card 2: Empirical Baseline Comparison & Test Metrics */}
-        <div className="bg-[#FFFFFF]/90 backdrop-blur-2xl p-4 sm:p-5 rounded-2xl border border-[#E2DDD2] shadow-sm flex flex-col justify-between">
+        <div className="luxury-card p-4 sm:p-5 rounded-2xl border border-[#E2DDD2] shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-[#E2DDD2]/50">
               <div className="flex items-center gap-2">
@@ -480,7 +480,7 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
 
       {/* Per-Corridor Test Accuracy Table (all 8 trained nodes) */}
       {backendReport?.evaluation?.per_area && Object.keys(backendReport.evaluation.per_area).length > 0 && (
-        <div className="bg-[#FFFFFF]/90 backdrop-blur-2xl p-4 sm:p-5 rounded-2xl border border-[#E2DDD2] shadow-sm">
+        <div className="luxury-card p-4 sm:p-5 rounded-2xl border border-[#E2DDD2] shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b border-[#E2DDD2]/50">
             <div>
               <h3 className="text-sm font-bold text-[#121C18]">Per-Corridor ST-GNN Accuracy Breakdown</h3>

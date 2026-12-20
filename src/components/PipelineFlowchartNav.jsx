@@ -51,18 +51,18 @@ export default function PipelineFlowchartNav({
   const [isCollapsed, setIsCollapsed] = React.useState(false);
 
   return (
-    <div className="w-full bg-white/80 backdrop-blur-xl border-b border-[#E2DDD2] shadow-2xs z-20 transition-all select-none">
+    <div className="w-full bg-[#FAF7F0]/90 backdrop-blur-xl border-b border-[#D8D0BE] shadow-2xs z-20 transition-all select-none">
       {/* Top Flowchart Header Bar */}
       <div className="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="p-1 rounded-lg bg-[#F4F1EA] text-[#35443E] border border-[#E2DDD2]">
-            <Workflow className="w-3.5 h-3.5 text-[#7C5C22]" />
+          <div className="p-1 rounded-lg bg-[#102820] text-[#DFBD74] border border-[#C9A45C]/40 shadow-2xs">
+            <Workflow className="w-3.5 h-3.5" />
           </div>
-          <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#121C18]">
+          <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#102820]">
             AI Traffic Engineering Pipeline
           </span>
           <span className="text-[10px] text-[#4A5A53] font-mono hidden md:inline">
-            • 3-Stage Workflow: City Ingestion ➔ Spatial GIS Routing ➔ AI Intelligence & Analytics
+            • City Ingestion ➔ Spatial GIS Routing ➔ Deep Intelligence
           </span>
         </div>
 
@@ -135,39 +135,41 @@ export default function PipelineFlowchartNav({
                     className={`
                       group relative flex-1 text-left p-2.5 sm:p-3 rounded-2xl border transition-all duration-300 cursor-pointer
                       ${isActive 
-                        ? 'bg-white text-[#121C18] border-[#A47E3B] shadow-sm ring-2 ring-[#A47E3B]/25 scale-[1.01] backdrop-blur-md' 
+                        ? 'emerald-velvet border-[#C9A45C]/80 ring-1 ring-[#DFBD74]/40 scale-[1.01]' 
                         : isCompleted
-                          ? 'bg-[#EFF7F3]/80 hover:bg-[#E4F0EA] border-[#BDD9CC] text-[#144A35] backdrop-blur-md'
-                          : 'bg-white/60 hover:bg-white border-[#E2DDD2] text-[#4A5A53] hover:text-[#121C18] hover:border-[#CFC7B6] backdrop-blur-md shadow-2xs'
+                          ? 'bg-[#EBF4EF] hover:bg-[#DFEDE5] border-[#96C3AE] text-[#102820]'
+                          : 'bg-white/85 hover:bg-white border-[#DDD6C7] text-[#4A5A53] hover:text-[#102820] hover:border-[#C9A45C]/60 shadow-2xs'
                       }
                     `}
                   >
                     {/* Top Phase Ribbon */}
                     <div className="flex items-center justify-between mb-1">
-                      <span className={`text-[9px] font-mono font-bold tracking-wider uppercase ${
-                        isActive ? 'text-[#7C5C22]' : isCompleted ? 'text-[#1C5E44]' : 'text-[#4A5A53]'
+                      <span className={`text-[9px] font-mono font-bold tracking-widest uppercase ${
+                        isActive ? 'text-[#DFBD74]' : isCompleted ? 'text-[#1C5E44]' : 'text-[#7C5C22]'
                       }`}>
                         STEP {step.number} • {step.phase}
                       </span>
                     </div>
 
                     {/* Step Title & Icon */}
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2.5">
                       <div className={`p-1.5 rounded-xl shrink-0 transition-all ${
                         isActive 
-                          ? 'bg-[#F8F3E6] text-[#7C5C22] border border-[#E2D4B0]' 
+                          ? 'bg-[#C9A45C]/20 text-[#DFBD74] border border-[#C9A45C]/50' 
                           : isCompleted 
-                            ? 'bg-[#D3E7DD] text-[#1C5E44]' 
-                            : 'bg-[#F4F1EA] text-[#4A5A53] group-hover:bg-[#ECE7DC] group-hover:text-[#121C18]'
+                            ? 'bg-[#D3E7DD] text-[#144A35]' 
+                            : 'bg-[#F4F1EA] text-[#35443E] group-hover:bg-[#102820] group-hover:text-[#DFBD74]'
                       }`}>
                         <Icon className="w-4 h-4" />
                       </div>
                       <div className="min-w-0">
-                        <h4 className="text-xs font-black truncate leading-tight text-[#121C18]">
+                        <h4 className={`text-xs font-extrabold truncate leading-tight ${
+                          isActive ? 'text-[#F7F3EA]' : 'text-[#102820]'
+                        }`}>
                           {step.title}
                         </h4>
-                        <p className={`text-[10px] truncate leading-tight ${
-                          isActive ? 'text-[#4A5A53]' : 'text-[#4A5A53]'
+                        <p className={`text-[10px] truncate leading-tight mt-0.5 ${
+                          isActive ? 'text-[#D6CEBC]' : 'text-[#4A5A53]'
                         }`}>
                           {step.subtitle}
                         </p>

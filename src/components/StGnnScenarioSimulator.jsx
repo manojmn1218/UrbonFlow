@@ -69,7 +69,7 @@ export default function StGnnScenarioSimulator() {
         : { label: 'Optimal Flow', cls: 'bg-[#E8F3EE] text-[#144A35] border-[#BDD9CC]' };
 
   return (
-    <div className="bg-[#FFFFFF]/90 backdrop-blur-2xl p-4 sm:p-5 rounded-2xl border border-[#E2DDD2] shadow-sm">
+    <div className="luxury-card p-4 sm:p-5 rounded-2xl border border-[#E2DDD2] shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-[#E2DDD2]/60">
         <div className="flex items-center gap-2">
           <div className="p-1.5 rounded-lg bg-[#143A2F] text-white">

@@ -13,7 +13,7 @@ export default function ModelCardPanel({ backendReport }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="bg-[#FFFFFF]/90 backdrop-blur-2xl rounded-2xl border border-[#E2DDD2] shadow-sm overflow-hidden">
+    <div className="luxury-card rounded-2xl border border-[#E2DDD2] shadow-sm overflow-hidden">
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}

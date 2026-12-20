@@ -1075,20 +1075,20 @@ export default function TrafficMap2D({
   };
 
   return (
-    <div className="relative w-full h-full flex-1 min-h-0 rounded-2xl overflow-hidden bg-white border border-[#E2DDD2] shadow-xs flex flex-col">
-      {/* Sleek Single-Line Header Controls Bar */}
-      <div className="px-3 py-2 bg-white/95 backdrop-blur-xl border-b border-[#E2DDD2] flex items-center justify-between gap-2 z-20 shrink-0">
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="p-1.5 rounded-xl bg-[#F4F1EA] text-[#7C5C22] border border-[#E2DDD2] shrink-0">
+    <div className="relative w-full h-full flex-1 min-h-0 rounded-2xl overflow-hidden bg-white border border-[#C9A45C]/40 shadow-[0_14px_34px_-12px_rgba(10,30,23,0.3)] flex flex-col">
+      {/* Luxury Emerald Velvet GIS Top Bar */}
+      <div className="px-3.5 py-2.5 bg-gradient-to-r from-[#0A1E17] via-[#102820] to-[#15362B] border-b border-[#C9A45C]/35 flex items-center justify-between gap-2 z-20 shrink-0 text-[#F7F3EA]">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="p-1.5 rounded-xl bg-[#C9A45C]/20 text-[#DFBD74] border border-[#C9A45C]/45 shrink-0">
             <Route className="w-4 h-4" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <h3 className="text-xs font-bold text-[#121C18] tracking-tight truncate">
+              <h3 className="font-serif text-xs sm:text-sm font-bold text-[#F7F3EA] tracking-tight truncate">
                 {mapMode === 'planner' ? 'Point-to-Point Trip Navigation' : 'Live GIS Traffic Grid'}
               </h3>
             </div>
-            <p className="text-[11px] text-[#4A5A53] truncate max-w-[180px] sm:max-w-xs md:max-w-sm">
+            <p className="text-[11px] text-[#C9C2B2] truncate max-w-[180px] sm:max-w-xs md:max-w-sm">
               {mapMode === 'planner' 
                 ? (origin?.name && destination?.name 
                     ? `${origin.name.split(',')[0]} ➔ ${destination.name.split(',')[0]}`
@@ -1165,24 +1165,26 @@ export default function TrafficMap2D({
         {/* Mode Switcher & HD Basemap Selectors */}
         <div className="flex items-center gap-1.5 shrink-0">
           {/* Planner vs Telemetry toggle */}
-          <div className="flex items-center bg-[#F4F1EA] p-0.5 rounded-lg border border-[#E2DDD2]">
+          <div className="flex items-center bg-[#081611]/70 p-0.5 rounded-xl border border-[#C9A45C]/30">
             <button
+              type="button"
               onClick={() => handleModeChange('planner')}
-              className={`flex items-center gap-1 px-2 py-1 text-xs font-bold rounded-md transition-all ${
+              className={`flex items-center gap-1 px-2.5 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                 mapMode === 'planner'
-                  ? 'bg-[#143A2F] text-white shadow-xs'
-                  : 'text-[#4A5A53] hover:text-[#121C18]'
+                  ? 'bg-gradient-to-r from-[#DFBD74] to-[#B89040] text-[#0A1E17] shadow-xs'
+                  : 'text-[#D6CEBC] hover:text-white'
               }`}
             >
               <Compass className="w-3 h-3" />
               <span className="hidden sm:inline">Planner</span>
             </button>
             <button
+              type="button"
               onClick={() => handleModeChange('telemetry')}
-              className={`flex items-center gap-1 px-2 py-1 text-xs font-bold rounded-md transition-all ${
+              className={`flex items-center gap-1 px-2.5 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                 mapMode === 'telemetry'
-                  ? 'bg-[#143A2F] text-white shadow-xs'
-                  : 'text-[#4A5A53] hover:text-[#121C18]'
+                  ? 'bg-gradient-to-r from-[#DFBD74] to-[#B89040] text-[#0A1E17] shadow-xs'
+                  : 'text-[#D6CEBC] hover:text-white'
               }`}
             >
               <Navigation className="w-3 h-3" />
@@ -1191,7 +1193,7 @@ export default function TrafficMap2D({
           </div>
 
           {/* Compact Basemap Selector */}
-          <div className="hidden sm:flex items-center bg-[#F4F1EA] p-0.5 rounded-lg border border-[#E2DDD2]">
+          <div className="hidden sm:flex items-center bg-[#081611]/70 p-0.5 rounded-xl border border-[#C9A45C]/30">
             {[
               { id: 'osm', label: 'OSM' },
               { id: 'satellite', label: 'Sat' },
@@ -1200,9 +1202,10 @@ export default function TrafficMap2D({
             ].map((b) => (
               <button
                 key={b.id}
+                type="button"
                 onClick={() => setTileMode(b.id)}
-                className={`px-2 py-1 text-[11px] font-semibold rounded-md transition-all ${
-                  tileMode === b.id ? 'bg-white text-[#121C18] font-bold shadow-xs' : 'text-[#4A5A53] hover:text-[#121C18]'
+                className={`px-2 py-1 text-[11px] font-semibold rounded-lg transition-all cursor-pointer ${
+                  tileMode === b.id ? 'bg-white/20 text-[#DFBD74] font-bold shadow-xs' : 'text-[#C9C2B2] hover:text-white'
                 }`}
               >
                 {b.label}
@@ -1214,10 +1217,10 @@ export default function TrafficMap2D({
           <button
             type="button"
             onClick={() => setShowCorridorPins((prev) => !prev)}
-            className={`hidden sm:flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-semibold transition-all cursor-pointer ${
+            className={`hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-xl border text-[11px] font-semibold transition-all cursor-pointer ${
               showCorridorPins
-                ? 'bg-[#E8F3EE] border-[#BDD9CC] text-[#144A35]'
-                : 'bg-[#F4F1EA] border-[#E2DDD2] text-[#4A5A53] hover:text-[#121C18]'
+                ? 'bg-[#174636] border-[#58B98D]/50 text-[#D7F5E6]'
+                : 'bg-white/10 border-[#C9A45C]/30 text-[#D6CEBC] hover:text-white'
             }`}
             title="Show or hide the 8 trained Bengaluru ST-GNN corridor markers on the map"
           >
@@ -1229,7 +1232,7 @@ export default function TrafficMap2D({
           <button 
             type="button"
             onClick={handleRecenter} 
-            className="p-1.5 rounded-lg bg-[#F4F1EA] text-[#102820] hover:bg-white border border-[#E2DDD2] hover:text-[#121C18] transition-all shadow-xs cursor-pointer" 
+            className="p-1.5 rounded-xl bg-white/10 text-[#DFBD74] hover:bg-white/20 border border-[#C9A45C]/35 transition-all shadow-xs cursor-pointer" 
             title="Recenter Map"
           >
             <Crosshair className="w-3.5 h-3.5" />
@@ -1339,25 +1342,26 @@ export default function TrafficMap2D({
         {/* REDESIGNED 2-LOCATION TRIP & ROUTE PLANNER DOCK PANEL    */}
         {/* ======================================================== */}
         {mapMode === 'planner' && (
-          <div ref={plannerDockRef} className="absolute top-3 left-3 z-[400] w-[calc(100%-24px)] sm:w-[376px] max-h-[calc(100%-24px)] overflow-y-auto bg-white/95 backdrop-blur-2xl rounded-2xl border border-[#E2DDD2] shadow-xl p-3.5 flex flex-col gap-2.5 animate-in fade-in slide-in-from-left-4">
-            {/* Header toggle for minimizing panel */}
-            <div className="flex items-center justify-between pb-2 border-b border-[#E2DDD2]/70">
+          <div ref={plannerDockRef} className="absolute top-3 left-3 z-[400] w-[calc(100%-24px)] sm:w-[376px] max-h-[calc(100%-24px)] overflow-y-auto glass-floating rounded-2xl p-3.5 flex flex-col gap-2.5 animate-in fade-in slide-in-from-left-4">
+            {/* Emerald Velvet Cockpit Header for Trip Planner */}
+            <div className="flex items-center justify-between -mx-3.5 -mt-3.5 px-3.5 py-2.5 bg-gradient-to-r from-[#0A1E17] to-[#143A2F] border-b border-[#C9A45C]/35 rounded-t-2xl text-[#F7F3EA]">
               <div className="flex items-center gap-2">
-                <span className="p-1.5 rounded-lg bg-[#F4F1EA] text-[#7C5C22] border border-[#E2DDD2]">
+                <span className="p-1.5 rounded-lg bg-[#C9A45C]/20 text-[#DFBD74] border border-[#C9A45C]/45">
                   <Compass className="w-4 h-4" />
                 </span>
                 <div>
-                  <span className="text-xs font-extrabold text-[#121C18] tracking-tight block leading-tight">
+                  <span className="font-serif text-xs font-bold text-[#F7F3EA] tracking-wide block leading-tight">
                     Trip Route Planner
                   </span>
-                  <span className="text-[10px] text-[#4A5A53] block">
-                    Select Origin A & Destination B
+                  <span className="text-[10px] text-[#C9C2B2] block">
+                    Select Origin A &amp; Destination B
                   </span>
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => setIsPanelCollapsed(!isPanelCollapsed)}
-                className="text-[#4A5A53] hover:text-[#121C18] p-1 rounded-lg hover:bg-[#F4F1EA] transition-colors cursor-pointer"
+                className="text-[#DFBD74] hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
                 title={isPanelCollapsed ? "Expand Panel" : "Collapse Panel"}
               >
                 {isPanelCollapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
@@ -1713,7 +1717,7 @@ export default function TrafficMap2D({
                     type="button"
                     onClick={() => fetchAndDrawRoutes(origin, destination)}
                     disabled={isCalculatingRoutes || !origin?.lat || !destination?.lat}
-                    className="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#143A2F] via-[#143A2F] to-[#102820] hover:from-[#143A2F] hover:to-[#121C18] text-[#FFFFFF] text-xs font-bold shadow-md shadow-[#143A2F]/25 flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:bg-none disabled:bg-[#DDD7CA] disabled:text-[#4A5A53] disabled:shadow-none disabled:cursor-not-allowed cursor-pointer"
+                    className="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#0A1E17] via-[#143A2F] to-[#102820] hover:from-[#102820] hover:to-[#1C5E44] text-[#DFBD74] border border-[#C9A45C]/45 text-xs font-bold shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:bg-none disabled:bg-[#E2DDD2] disabled:border-[#CFC7B6] disabled:text-[#4A5A53] disabled:shadow-none disabled:cursor-not-allowed cursor-pointer"
                   >
                     {isCalculatingRoutes ? (
                       <>
@@ -1937,44 +1941,44 @@ export default function TrafficMap2D({
         {/* SINGLE AREA TELEMETRY HUD (When in 'telemetry' mode)     */}
         {/* ======================================================== */}
         {mapMode === 'telemetry' && (
-          <div className="absolute bottom-4 left-4 z-[400] max-w-xs sm:max-w-sm bg-[#FFFFFF]/80 backdrop-blur-2xl rounded-2xl border border-[#E2DDD2]/70 shadow-2xl p-3.5 animate-in fade-in slide-in-from-bottom-2">
-            <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-[#E2DDD2]/50">
+          <div className="absolute bottom-4 left-4 z-[400] max-w-xs sm:max-w-sm emerald-velvet backdrop-blur-2xl rounded-2xl p-3.5 animate-in fade-in slide-in-from-bottom-2">
+            <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-[#C9A45C]/30">
               <div className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#143A2F] animate-ping"></span>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#4A5A53]">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#DFBD74]">
                   Target Area Telemetry
                 </span>
               </div>
-              <span className="text-[10px] font-mono font-bold text-[#7C5C22] bg-[#F4F1EA] border border-[#E2DDD2] px-1.5 py-0.2 rounded">
+              <span className="text-[10px] font-mono font-bold text-[#DFBD74] bg-white/10 border border-[#C9A45C]/35 px-1.5 py-0.5 rounded">
                 {lat.toFixed(3)}, {lon.toFixed(3)}
               </span>
             </div>
 
-            <h4 className="text-xs font-extrabold text-[#121C18] truncate mb-2">
+            <h4 className="font-serif text-sm font-bold text-[#F7F3EA] truncate mb-2">
               {name}
             </h4>
 
             <div className="grid grid-cols-2 gap-2">
-              <div className="p-2 rounded-xl bg-[#F4F1EA]/50 backdrop-blur-sm border border-[#E2DDD2]/60">
-                <span className="text-[10px] text-[#4A5A53] font-medium block">Current Speed</span>
+              <div className="p-2.5 rounded-xl bg-white/8 border border-[#C9A45C]/25">
+                <span className="text-[10px] text-[#C9C2B2] font-medium block">Current Speed</span>
                 <div className="flex items-baseline gap-1 mt-0.5">
-                  <span className="text-lg font-mono font-extrabold text-[#121C18]">
+                  <span className="text-lg font-mono font-extrabold text-[#F7F3EA]">
                     {currentSpeed}
                   </span>
-                  <span className="text-[10px] font-semibold text-[#4A5A53]">km/h</span>
+                  <span className="text-[10px] font-semibold text-[#C9C2B2]">km/h</span>
                 </div>
               </div>
 
-              <div className="p-2 rounded-xl bg-[#F4F1EA]/50 backdrop-blur-sm border border-[#E2DDD2]/60">
-                <span className="text-[10px] text-[#4A5A53] font-medium block">Congestion Index</span>
+              <div className="p-2.5 rounded-xl bg-white/8 border border-[#C9A45C]/25">
+                <span className="text-[10px] text-[#C9C2B2] font-medium block">Congestion Index</span>
                 <div className="flex items-baseline gap-1 mt-0.5">
-                  <span className="text-lg font-mono font-extrabold text-[#121C18]">
+                  <span className="text-lg font-mono font-extrabold text-[#F7F3EA]">
                     {congestion}%
                   </span>
-                  <span className={`text-[9px] px-1 py-0.2 rounded font-bold ${
+                  <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold ${
                     congestion > 70 
-                      ? 'bg-[#F9ECEE] text-[#8B1E2E]' 
-                      : 'bg-[#E8F3EE] text-[#1C5E44]'
+                      ? 'bg-[#8B1E2E] text-white' 
+                      : 'bg-[#1C5E44] text-[#D7F5E6]'
                   }`}>
                     {congestion > 70 ? 'High' : 'Optimal'}
                   </span>
@@ -1982,30 +1986,30 @@ export default function TrafficMap2D({
               </div>
             </div>
 
-            <div className="mt-2 text-[10px] text-[#4A5A53] font-medium flex items-center justify-between">
+            <div className="mt-2 text-[10px] text-[#C9C2B2] font-medium flex items-center justify-between">
               <span className="truncate max-w-[200px]">Source: {currentLocation?.dataSource || 'TomTom GIS Engine'}</span>
-              <span className="text-[#7C5C22] font-bold">Live Flow Sync</span>
+              <span className="text-[#DFBD74] font-bold">Live Flow Sync</span>
             </div>
           </div>
         )}
 
-        {/* Floating Route Legend on Bottom Right */}
-        <div className="hidden sm:flex absolute bottom-4 right-4 z-[400] bg-[#FFFFFF]/85 backdrop-blur-md rounded-2xl border border-[#E2DDD2]/70 shadow-lg px-3 py-2 items-center gap-3 text-xs font-semibold">
+        {/* Floating Royal Emerald Route Legend on Bottom Right */}
+        <div className="hidden sm:flex absolute bottom-4 right-4 z-[400] emerald-velvet backdrop-blur-md rounded-2xl px-3.5 py-2 items-center gap-3.5 text-xs font-semibold">
           <div className="flex items-center gap-1.5">
-            <span className="w-4 h-1.5 rounded-full bg-[#2563EB] shadow-sm shadow-[#2563EB]/40"></span>
-            <span className="text-[#121C18] text-[11px] font-bold">Selected Route</span>
+            <span className="w-4 h-1.5 rounded-full bg-[#60A5FA] shadow-sm"></span>
+            <span className="text-[#F7F3EA] text-[11px] font-bold">Selected Route</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-4 border-t-2 border-dashed border-[#64748B]"></span>
-            <span className="text-[#4A5A53] text-[11px]">Alternative Path</span>
+            <span className="w-4 border-t-2 border-dashed border-[#C9C2B2]"></span>
+            <span className="text-[#D6CEBC] text-[11px]">Alternative</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#1C5E44]"></span>
-            <span className="text-[#4A5A53] text-[11px]">Origin A</span>
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span className="text-[#D6CEBC] text-[11px]">Origin A</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#8B1E2E]"></span>
-            <span className="text-[#4A5A53] text-[11px]">Dest B</span>
+            <span className="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+            <span className="text-[#D6CEBC] text-[11px]">Dest B</span>
           </div>
         </div>
       </div>

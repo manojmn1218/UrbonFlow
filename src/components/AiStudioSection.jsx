@@ -39,24 +39,24 @@ export default function AiStudioSection({
 
   return (
     <div className="space-y-3.5">
-      {/* Studio Sub-Navigation Bar in Refined Decent Tones */}
-      <div className="bg-white/90 backdrop-blur-2xl p-2.5 sm:px-4 sm:py-2 rounded-2xl border border-[#E2DDD2] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-xl bg-[#F4F1EA] text-[#7C5C22] border border-[#E2DDD2]">
-            <Sparkles className="w-4 h-4 text-[#7C5C22]" />
+      {/* Studio Sub-Navigation Bar in Royal Emerald & Ivory */}
+      <div className="emerald-velvet p-3 sm:px-5 sm:py-3 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2.5">
+          <div className="p-2 rounded-xl bg-[#C9A45C]/20 text-[#DFBD74] border border-[#C9A45C]/45">
+            <Sparkles className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="font-serif text-base font-bold text-[#102820] tracking-tight">
-              AI Intelligence & Analytics Studio
+            <h2 className="font-serif text-base font-bold text-[#F7F3EA] tracking-tight">
+              AI Intelligence &amp; Analytics Studio
             </h2>
-            <p className="text-[11px] text-[#4A5A53]">
+            <p className="text-[11px] text-[#C9C2B2]">
               Consolidated neural inference, spatial telemetry heatmaps, and empirical validation
             </p>
           </div>
         </div>
 
         {/* 3-Way Sub-Tab Switcher */}
-        <div role="tablist" aria-label="AI Studio views" className="flex items-center bg-[#F4F1EA] p-1 rounded-xl border border-[#E2DDD2] self-start sm:self-auto overflow-x-auto max-w-full">
+        <div role="tablist" aria-label="AI Studio views" className="flex items-center bg-[#081611]/70 p-1 rounded-xl border border-[#C9A45C]/30 self-start sm:self-auto overflow-x-auto max-w-full">
           {SUB_TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = currentSubTab === tab.id;
@@ -69,8 +69,8 @@ export default function AiStudioSection({
                 onClick={() => setSubTab(tab.id)}
                 className={`flex items-center gap-2 px-3 py-1.5 text-xs font-bold rounded-lg transition-all whitespace-nowrap cursor-pointer ${
                   isActive
-                    ? 'bg-[#102820] text-white shadow-xs'
-                    : 'text-[#4A5A53] hover:text-[#121C18]'
+                    ? 'bg-gradient-to-r from-[#DFBD74] to-[#B89040] text-[#0A1E17] shadow-xs'
+                    : 'text-[#D6CEBC] hover:text-[#F7F3EA]'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />

@@ -60,7 +60,7 @@ export default function CitywideCorridorMatrix({ currentLocation, onLocationChan
   };
 
   return (
-    <div className="bg-white/90 backdrop-blur-2xl p-4 sm:p-5 rounded-2xl border border-[#E2DDD2] shadow-xs">
+    <div className="luxury-card p-4 sm:p-5 rounded-2xl border border-[#E2DDD2] shadow-xs">
       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-[#E2DDD2]/70">
         <div className="flex items-center gap-2">
           <div className="p-1.5 rounded-lg bg-[#F4F1EA] border border-[#E2DDD2] text-[#7C5C22]">

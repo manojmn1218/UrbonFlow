@@ -48,14 +48,14 @@ export default function SystemDiagnosticsModal({ isOpen, onClose, initialHealth 
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-lg bg-white rounded-3xl border border-[#E2DDD2] shadow-2xl overflow-hidden text-[#121C18]"
       >
-        <div className="px-5 py-4 bg-[#F4F1EA] border-b border-[#E2DDD2] flex items-center justify-between">
+        <div className="px-5 py-4 emerald-velvet rounded-t-3xl flex items-center justify-between border-b border-[#C9A45C]/35">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-white border border-[#E2DDD2] text-[#7C5C22]">
+            <div className="p-2 rounded-xl bg-[#C9A45C]/20 border border-[#C9A45C]/45 text-[#DFBD74]">
               <Server className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-extrabold">System & Database Diagnostics</h3>
-              <p className="text-[11px] font-mono text-[#4A5A53] truncate max-w-[260px]">{API_ORIGIN}</p>
+              <h3 className="font-serif text-base font-bold text-[#F7F3EA]">System &amp; Database Diagnostics</h3>
+              <p className="text-[11px] font-mono text-[#D6CEBC] truncate max-w-[260px]">{API_ORIGIN}</p>
             </div>
           </div>
           <div className="flex items-center gap-1.5">
@@ -63,15 +63,15 @@ export default function SystemDiagnosticsModal({ isOpen, onClose, initialHealth 
               type="button"
               onClick={refresh}
               disabled={refreshing}
-              className="p-1.5 rounded-xl bg-white hover:bg-[#ECE7DC] border border-[#E2DDD2] text-[#35443E] cursor-pointer disabled:opacity-50"
+              className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-[#C9A45C]/35 text-[#DFBD74] cursor-pointer disabled:opacity-50"
               title="Refresh diagnostics"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-[#7C5C22]' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-xl hover:bg-[#E2DDD2]/60 text-[#35443E] cursor-pointer"
+              className="p-1.5 rounded-xl hover:bg-white/15 text-[#D6CEBC] hover:text-white cursor-pointer"
               aria-label="Close diagnostics"
             >
               <X className="w-4 h-4" />

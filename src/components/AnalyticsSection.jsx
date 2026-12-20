@@ -64,7 +64,7 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
         onLocationChange={onLocationChange} 
       />
 
-      <div className="bg-[#FFFFFF]/90 backdrop-blur-2xl p-3.5 sm:px-4 sm:py-3 rounded-2xl border border-[#E2DDD2] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="luxury-card p-3.5 sm:px-4 sm:py-3 rounded-2xl border border-[#E2DDD2] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="font-serif text-base font-bold text-[#102820] tracking-tight flex items-center gap-2">
             <BarChart3 className="w-4 h-4 text-[#7C5C22]" />
@@ -90,7 +90,7 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
-        <div className="lg:col-span-2 bg-[#FFFFFF]/90 backdrop-blur-2xl p-4 sm:p-5 rounded-2xl border border-[#E2DDD2] shadow-sm flex flex-col justify-between">
+        <div className="lg:col-span-2 luxury-card p-4 sm:p-5 rounded-2xl border border-[#E2DDD2] shadow-sm flex flex-col justify-between">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
             <div>
               <div className="flex items-center gap-2">
@@ -192,7 +192,7 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
         </div>
 
         {/* Bottleneck Hotspots */}
-        <div className="bg-[#FFFFFF]/90 backdrop-blur-2xl p-4 sm:p-5 rounded-2xl border border-[#E2DDD2] shadow-sm flex flex-col justify-between">
+        <div className="luxury-card p-4 sm:p-5 rounded-2xl border border-[#E2DDD2] shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-[#E2DDD2]/50">
               <div className="flex items-center gap-2">
@@ -229,7 +229,7 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
       </div>
 
       {/* Daytime Peak Hour Distribution */}
-      <div className="bg-[#FFFFFF]/90 backdrop-blur-2xl p-4 rounded-2xl border border-[#E2DDD2] shadow-sm">
+      <div className="luxury-card p-4 rounded-2xl border border-[#E2DDD2] shadow-sm">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             <Clock className="w-4 h-4 text-[#7C5C22]" />
@@ -262,7 +262,7 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
       {/* DENSE LOWER VIEWPORT SECTION: ARTERIAL CONGESTION HEATMAP & FLEET FLOW */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
         {/* Left: Arterial Heatmap Matrix across Diurnal Windows (7 Cols) */}
-        <div className="lg:col-span-7 bg-[#FFFFFF]/90 backdrop-blur-2xl p-4 sm:p-5 rounded-2xl border border-[#E2DDD2] shadow-sm flex flex-col justify-between">
+        <div className="lg:col-span-7 luxury-card p-4 sm:p-5 rounded-2xl border border-[#E2DDD2] shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-[#E2DDD2]/50">
               <div className="flex items-center gap-2">
@@ -357,7 +357,7 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
         </div>
 
         {/* Right: Multimodal Fleet Distribution & Carbon Efficiency (5 Cols) */}
-        <div className="lg:col-span-5 bg-[#FFFFFF]/90 backdrop-blur-2xl p-4 sm:p-5 rounded-2xl border border-[#E2DDD2] shadow-sm flex flex-col justify-between">
+        <div className="lg:col-span-5 luxury-card p-4 sm:p-5 rounded-2xl border border-[#E2DDD2] shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-[#E2DDD2]/50">
               <div className="flex items-center gap-2">

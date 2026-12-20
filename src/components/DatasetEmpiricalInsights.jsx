@@ -37,7 +37,7 @@ export default function DatasetEmpiricalInsights() {
 
   if (loading) {
     return (
-      <div className="bg-[#FFFFFF]/90 backdrop-blur-2xl p-6 rounded-2xl border border-[#E2DDD2] flex items-center justify-center gap-2 text-xs text-[#4A5A53]">
+      <div className="luxury-card p-6 rounded-2xl border border-[#E2DDD2] flex items-center justify-center gap-2 text-xs text-[#4A5A53]">
         <Loader2 className="w-4 h-4 animate-spin text-[#7C5C22]" />
         <span>Computing empirical EDA across 17,536 traffic records...</span>
       </div>
@@ -46,7 +46,7 @@ export default function DatasetEmpiricalInsights() {
 
   if (!summary || !summary.total_rows) {
     return (
-      <div className="bg-[#FFFFFF]/90 backdrop-blur-2xl p-5 rounded-2xl border border-dashed border-[#E2DDD2] text-center text-xs text-[#4A5A53]">
+      <div className="luxury-card p-5 rounded-2xl border border-dashed border-[#E2DDD2] text-center text-xs text-[#4A5A53]">
         Connect the FastAPI backend to view live empirical EDA computed from the 17,536-row Bengaluru dataset.
       </div>
     );
@@ -58,7 +58,7 @@ export default function DatasetEmpiricalInsights() {
   const wkDiff = weekday && weekend ? (weekend.avg_speed_kmph - weekday.avg_speed_kmph).toFixed(1) : '0.0';
 
   return (
-    <div className="bg-[#FFFFFF]/90 backdrop-blur-2xl p-4 sm:p-5 rounded-2xl border border-[#E2DDD2] shadow-sm space-y-4">
+    <div className="luxury-card p-4 sm:p-5 rounded-2xl border border-[#E2DDD2] shadow-sm space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E2DDD2]/60">
         <div className="flex items-center gap-2">
           <div className="p-1.5 rounded-lg bg-[#F4F1EA] border border-[#E2DDD2] text-[#7C5C22]">
