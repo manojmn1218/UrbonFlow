@@ -1,4 +1,5 @@
 import csv
+from datetime import datetime
 import os
 from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
@@ -306,6 +307,181 @@ def get_peak_hours():
 @app.get("/api/analytics/hotspots")
 def get_congestion_hotspots():
     return traffic_data.CONGESTION_HOTSPOTS
+
+
+_EDA_CACHE = {"mtime": None, "summary": None, "hourly": {}}
+
+
+def _compute_eda_cache():
+    rows = _load_local_observations_cached()
+    mtime = _CSV_CACHE["mtime"]
+    if _EDA_CACHE["mtime"] == mtime and _EDA_CACHE["summary"] is not None:
+        return _EDA_CACHE
+
+    if not rows:
+        return {"mtime": mtime, "summary": {"total_rows": 0, "weather_breakdown": [], "corridors": [], "weekday_vs_weekend": {}}, "hourly": {}}
+
+    weather_buckets = {
+        "Clear": {"spd": 0.0, "vol": 0.0, "n": 0},
+        "Cloudy": {"spd": 0.0, "vol": 0.0, "n": 0},
+        "Light Rain": {"spd": 0.0, "vol": 0.0, "n": 0},
+        "Heavy Rain": {"spd": 0.0, "vol": 0.0, "n": 0},
+    }
+    day_buckets = {
+        "weekday": {"spd": 0.0, "vol": 0.0, "n": 0},
+        "weekend": {"spd": 0.0, "vol": 0.0, "n": 0},
+    }
+    corridor_buckets = {}
+    hourly_all = {h: {"spd": 0.0, "vol": 0.0, "n": 0} for h in range(24)}
+    hourly_area = {}
+    total_incidents = 0
+
+    for r in rows:
+        sev = r["weather_sev"]
+        if sev >= 0.9:
+            wk = "Heavy Rain"
+        elif sev >= 0.4:
+            wk = "Light Rain"
+        elif sev >= 0.1:
+            wk = "Cloudy"
+        else:
+            wk = "Clear"
+        wb = weather_buckets[wk]
+        wb["spd"] += r["speed_kmph"]
+        wb["vol"] += r["volume_15m"]
+        wb["n"] += 1
+
+        if r["incident_flag"] >= 0.5:
+            total_incidents += 1
+
+        ts_str = r["timestamp"].strip().replace("T", " ")[:19]
+        try:
+            dt = datetime.strptime(ts_str, "%Y-%m-%d %H:%M:%S")
+            hour = dt.hour
+            is_wknd = dt.weekday() >= 5
+        except ValueError:
+            hour = 12
+            is_wknd = False
+
+        dk = "weekend" if is_wknd else "weekday"
+        day_buckets[dk]["spd"] += r["speed_kmph"]
+        day_buckets[dk]["vol"] += r["volume_15m"]
+        day_buckets[dk]["n"] += 1
+
+        area = r["area"]
+        cb = corridor_buckets.setdefault(area, {"spd": 0.0, "vol": 0.0, "n": 0, "inc": 0, "hr_spd": {}})
+        cb["spd"] += r["speed_kmph"]
+        cb["vol"] += r["volume_15m"]
+        cb["n"] += 1
+        if r["incident_flag"] >= 0.5:
+            cb["inc"] += 1
+        hs = cb["hr_spd"].setdefault(hour, [0.0, 0])
+        hs[0] += r["speed_kmph"]
+        hs[1] += 1
+
+        ha = hourly_all[hour]
+        ha["spd"] += r["speed_kmph"]
+        ha["vol"] += r["volume_15m"]
+        ha["n"] += 1
+
+        ah = hourly_area.setdefault(area, {h: {"spd": 0.0, "vol": 0.0, "n": 0} for h in range(24)})
+        ab = ah[hour]
+        ab["spd"] += r["speed_kmph"]
+        ab["vol"] += r["volume_15m"]
+        ab["n"] += 1
+
+    clear_avg = (weather_buckets["Clear"]["spd"] / weather_buckets["Clear"]["n"]) if weather_buckets["Clear"]["n"] else 0.0
+    weather_out = []
+    for label, b in weather_buckets.items():
+        if b["n"] == 0:
+            continue
+        avg_spd = b["spd"] / b["n"]
+        drop_pct = ((avg_spd - clear_avg) / clear_avg * 100.0) if clear_avg > 0 else 0.0
+        weather_out.append({
+            "condition": label,
+            "count": b["n"],
+            "avg_speed_kmph": round(avg_spd, 2),
+            "avg_volume_15m": round(b["vol"] / b["n"], 1),
+            "speed_delta_pct": round(drop_pct, 1),
+        })
+
+    corridors_out = []
+    for code, b in sorted(corridor_buckets.items()):
+        meta = train_model.AREA_META.get(code, {})
+        slowest_hr = min(b["hr_spd"].items(), key=lambda kv: kv[1][0] / kv[1][1])[0] if b["hr_spd"] else 18
+        corridors_out.append({
+            "code": code,
+            "name": meta.get("name", code),
+            "rows": b["n"],
+            "avg_speed_kmph": round(b["spd"] / b["n"], 2),
+            "avg_volume_15m": round(b["vol"] / b["n"], 1),
+            "incidents": b["inc"],
+            "incident_rate_pct": round(b["inc"] / b["n"] * 100.0, 2),
+            "peak_congestion_hour": f"{slowest_hr:02d}:00",
+        })
+
+    hourly_profiles = {
+        "ALL": [
+            {
+                "hour": f"{h:02d}:00",
+                "avg_speed_kmph": round(v["spd"] / v["n"], 1),
+                "avg_volume_15m": round(v["vol"] / v["n"], 1),
+                "samples": v["n"],
+            }
+            for h, v in sorted(hourly_all.items())
+            if v["n"] > 0
+        ]
+    }
+    for code, hm in hourly_area.items():
+        hourly_profiles[code] = [
+            {
+                "hour": f"{h:02d}:00",
+                "avg_speed_kmph": round(v["spd"] / v["n"], 1),
+                "avg_volume_15m": round(v["vol"] / v["n"], 1),
+                "samples": v["n"],
+            }
+            for h, v in sorted(hm.items())
+            if v["n"] > 0
+        ]
+
+    summary = {
+        "total_rows": len(rows),
+        "total_incidents": total_incidents,
+        "incident_rate_pct": round(total_incidents / len(rows) * 100.0, 2),
+        "weather_breakdown": weather_out,
+        "weekday_vs_weekend": {
+            k: {
+                "samples": v["n"],
+                "avg_speed_kmph": round(v["spd"] / v["n"], 2) if v["n"] else 0.0,
+                "avg_volume_15m": round(v["vol"] / v["n"], 1) if v["n"] else 0.0,
+            }
+            for k, v in day_buckets.items()
+        },
+        "corridors": corridors_out,
+    }
+    _EDA_CACHE["mtime"] = mtime
+    _EDA_CACHE["summary"] = summary
+    _EDA_CACHE["hourly"] = hourly_profiles
+    return _EDA_CACHE
+
+
+@app.get("/api/analytics/dataset-summary")
+def get_dataset_summary():
+    """Return real empirical EDA statistics computed from the unified 8-corridor dataset."""
+    return _compute_eda_cache()["summary"]
+
+
+@app.get("/api/analytics/hourly-profile")
+def get_hourly_profile(area: str = Query("ALL", description="ALL or corridor code (HEB..KRP)")):
+    """Return real 24-hour empirical average speed & volume curve for ALL or one corridor."""
+    cache = _compute_eda_cache()
+    key = area.upper() if area else "ALL"
+    if key not in cache["hourly"]:
+        raise HTTPException(status_code=404, detail=f"Unknown corridor code '{area}'. Use ALL or one of {sorted(train_model.AREA_META.keys())}.")
+    return {
+        "area": key,
+        "profile": cache["hourly"][key],
+    }
 
 
 @app.get("/api/model/metrics")

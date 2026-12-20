@@ -251,6 +251,13 @@ def upsert_rows(table: str, rows: List[Dict[str, Any]], on_conflict: Optional[st
         get_service_role_key(),
         {"Prefer": "resolution=merge-duplicates,return=minimal"},
     )
-    res = requests.post(url, params=params, json=rows, headers=headers, timeout=20)
-    if res.status_code not in (200, 201, 204):
-        raise RuntimeError(f"Supabase upsert to '{table}' failed: HTTP {res.status_code} - {res.text[:250]}")
+    res = None
+    for attempt in range(2):
+        res = requests.post(url, params=params, json=rows, headers=headers, timeout=20)
+        if res.status_code in (200, 201, 204):
+            return
+        if res.status_code in (502, 503, 504) and attempt == 0:
+            time.sleep(1.0)
+            continue
+        break
+    raise RuntimeError(f"Supabase upsert to '{table}' failed: HTTP {res.status_code} - {res.text[:250]}")

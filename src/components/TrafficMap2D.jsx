@@ -1214,7 +1214,7 @@ export default function TrafficMap2D({
           <button
             type="button"
             onClick={() => setShowCorridorPins((prev) => !prev)}
-            className={`hidden md:flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-semibold transition-all cursor-pointer ${
+            className={`hidden sm:flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-semibold transition-all cursor-pointer ${
               showCorridorPins
                 ? 'bg-[#EAF2EC] border-[#C4DFC8] text-[#1E5631]'
                 : 'bg-[#FAF8F5] border-[#E8E2D9] text-[#5C5047] hover:text-[#231E1A]'

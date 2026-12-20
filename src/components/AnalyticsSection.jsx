@@ -14,6 +14,7 @@ import {
 import UnifiedSearchBar from './UnifiedSearchBar';
 import HistoricalDataExplorer from './HistoricalDataExplorer';
 import CorridorComparisonLab from './CorridorComparisonLab';
+import DatasetEmpiricalInsights from './DatasetEmpiricalInsights';
 
 export default function AnalyticsSection({ currentLocation, onLocationChange }) {
   const [hoveredHour, setHoveredHour] = useState(null);
@@ -449,6 +450,9 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
           </div>
         </div>
       </div>
+
+      {/* Real Empirical Dataset Analytics (17,536 unified records) */}
+      <DatasetEmpiricalInsights />
 
       {/* Side-by-Side Corridor Comparison Lab */}
       <CorridorComparisonLab />

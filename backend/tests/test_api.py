@@ -144,6 +144,49 @@ class UrbanFlowBackendTests(unittest.TestCase):
         )
         self.assertIn(r.status_code, (200, 204))
 
+    def test_dataset_summary_and_hourly_profile(self):
+        rs = self.client.get("/api/analytics/dataset-summary")
+        self.assertEqual(rs.status_code, 200)
+        summary = rs.json()
+        self.assertEqual(summary["total_rows"], 17536)
+        self.assertEqual(len(summary["corridors"]), 8)
+        self.assertGreaterEqual(len(summary["weather_breakdown"]), 3)
+        self.assertIn("weekday", summary["weekday_vs_weekend"])
+        self.assertIn("weekend", summary["weekday_vs_weekend"])
+
+        rh_all = self.client.get("/api/analytics/hourly-profile?area=ALL")
+        self.assertEqual(rh_all.status_code, 200)
+        self.assertEqual(len(rh_all.json()["profile"]), 4)
+        self.assertEqual([p["hour"] for p in rh_all.json()["profile"]], ["08:00", "09:00", "18:00", "20:00"])
+
+        rh = self.client.get("/api/analytics/hourly-profile?area=IND")
+        self.assertEqual(rh.status_code, 200)
+        self.assertEqual(rh.json()["area"], "IND")
+        self.assertEqual([p["hour"] for p in rh.json()["profile"]], ["08:00", "20:00"])
+
+        self.assertEqual(self.client.get("/api/analytics/hourly-profile?area=BAD").status_code, 404)
+
+    def test_supabase_filter_params_builder(self):
+        import supabase_service
+        from unittest.mock import patch, MagicMock
+
+        mock_resp = MagicMock()
+        mock_resp.status_code = 200
+        mock_resp.headers = {"Content-Range": "0-0/19"}
+        mock_resp.json.return_value = []
+
+        with patch.object(supabase_service, "is_configured", return_value=True), \
+             patch.object(supabase_service, "get_supabase_url", return_value="https://demo.supabase.co"), \
+             patch.object(supabase_service, "get_read_key", return_value="anon-key"), \
+             patch.object(supabase_service.requests, "get", return_value=mock_resp) as mock_get:
+            out = supabase_service.fetch_observations(area="bel", limit=10, offset=0, weather="heavy_rain", incident_only=True)
+            self.assertEqual(out["source"], "supabase")
+            self.assertEqual(out["total"], 19)
+            passed_params = mock_get.call_args.kwargs["params"]
+            self.assertEqual(passed_params["area"], "eq.BEL")
+            self.assertEqual(passed_params["weather_sev"], "gte.0.9")
+            self.assertEqual(passed_params["incident_flag"], "gte.0.5")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

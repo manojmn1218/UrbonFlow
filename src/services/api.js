@@ -76,6 +76,20 @@ export async function getCorridorsSnapshot(weatherSev = 0.0, incidentFlag = 0.0)
 }
 
 /**
+ * Fetch real empirical EDA statistics computed from the 17,536-row unified CSV
+ */
+export async function getDatasetSummary() {
+  return await fetchApi('/analytics/dataset-summary', null);
+}
+
+/**
+ * Fetch real 24-hour empirical average speed & volume curve for ALL or one corridor (HEB..KRP)
+ */
+export async function getHourlyProfile(area = 'ALL') {
+  return await fetchApi(`/analytics/hourly-profile?area=${encodeURIComponent(area)}`, null);
+}
+
+/**
  * Run interactive what-if ST-GNN scenario prediction for any corridor
  */
 export async function predictAreaScenario({

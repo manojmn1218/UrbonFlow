@@ -80,9 +80,16 @@ npm run dev
 ```
 Open `http://localhost:8080`.
 
-### 3. Production Build
+### 3. Production Build & Automated Tests
 ```bash
+npm test
 npm run build
+
+# Backend tests:
+python -m unittest discover -s backend/tests -v
+
+# Dry-run Supabase seed verification (no credentials required):
+python backend/seed_supabase.py --dry-run
 ```
 
 ---

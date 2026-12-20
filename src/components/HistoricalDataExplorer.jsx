@@ -90,9 +90,13 @@ export default function HistoricalDataExplorer() {
       'incident_flag',
       'data_status',
     ];
+    const csvEscape = (v) => {
+      const s = String(v ?? '');
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
     const lines = [
       headers.join(','),
-      ...sortedRows.map((row) => headers.map((h) => JSON.stringify(row[h] ?? '')).join(',')),
+      ...sortedRows.map((row) => headers.map((h) => csvEscape(row[h])).join(',')),
     ];
     const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);

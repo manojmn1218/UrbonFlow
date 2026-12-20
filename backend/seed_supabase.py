@@ -116,20 +116,33 @@ def seed_observations():
 
 
 def main():
+    dry_run = "--dry-run" in sys.argv
+    corridors = build_corridor_rows()
+    sub_locations = build_sub_location_rows()
+
+    if dry_run:
+        obs_exists = UNIFIED_DATA_PATH.exists()
+        obs_rows = 0
+        if obs_exists:
+            with open(UNIFIED_DATA_PATH, "r", encoding="utf-8", newline="") as f:
+                obs_rows = sum(1 for _ in csv.DictReader(f))
+        print(f"[DRY-RUN OK] corridors={len(corridors)}, sub_locations={len(sub_locations)}, observations={obs_rows}")
+        print(f"             csv_path={UNIFIED_DATA_PATH}")
+        return
+
     if not supabase_service.is_write_configured():
         print("ERROR: Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in backend/.env")
         print("Steps:")
         print("  1. Create a Supabase project at https://supabase.com")
         print("  2. Run supabase/schema.sql in the Supabase SQL Editor")
         print("  3. Add SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY to backend/.env")
+        print("  (Tip: pass --dry-run to validate seed payloads locally without credentials)")
         sys.exit(1)
 
     print("Seeding UrbanFlow AI database on Supabase...")
-    corridors = build_corridor_rows()
     supabase_service.upsert_rows("corridors", corridors, on_conflict="code")
     print(f"[OK] Upserted {len(corridors)} corridors")
 
-    sub_locations = build_sub_location_rows()
     supabase_service.upsert_rows("sub_locations", sub_locations, on_conflict="corridor_code,name")
     print(f"[OK] Upserted {len(sub_locations)} sub-locations")
 
