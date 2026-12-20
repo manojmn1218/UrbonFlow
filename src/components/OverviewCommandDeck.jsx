@@ -96,11 +96,11 @@ export default function OverviewCommandDeck({
         </div>
       </div>
 
-      {/* 2. SCULPTED IVORY SILK KPI TELEMETRY STRIP WITH CHAMPAGNE BRASS TRIM */}
+      {/* 2. SCULPTED KPI TELEMETRY STRIP WITH SEMANTIC COLOR TRIM */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div 
           onClick={() => onSwitchView('analytics')}
-          className="luxury-card p-3.5 rounded-2xl border-t-2 border-t-uf-accent/70 hover:-translate-y-0.5 transition-all cursor-pointer group"
+          className="luxury-card p-3.5 rounded-2xl border-t-2 border-t-emerald-500 hover:-translate-y-0.5 transition-all cursor-pointer group"
         >
           <div className="flex items-center justify-between text-[10px] text-uf-muted font-bold uppercase tracking-widest mb-1">
             <span>Average Speed</span>
@@ -119,7 +119,9 @@ export default function OverviewCommandDeck({
 
         <div 
           onClick={() => onSwitchView('analytics')}
-          className="luxury-card p-3.5 rounded-2xl border-t-2 border-t-uf-accent/70 hover:-translate-y-0.5 transition-all cursor-pointer group"
+          className={`luxury-card p-3.5 rounded-2xl border-t-2 hover:-translate-y-0.5 transition-all cursor-pointer group ${
+            (kpis.congestionLevel?.value || 30) > 70 ? 'border-t-rose-500' : (kpis.congestionLevel?.value || 30) > 40 ? 'border-t-amber-500' : 'border-t-emerald-500'
+          }`}
         >
           <div className="flex items-center justify-between text-[10px] text-uf-muted font-bold uppercase tracking-widest mb-1">
             <span>Congestion Level</span>
@@ -148,7 +150,7 @@ export default function OverviewCommandDeck({
 
         <div 
           onClick={() => onSwitchView('traffic_map')}
-          className="luxury-card p-3.5 rounded-2xl border-t-2 border-t-uf-accent/70 hover:-translate-y-0.5 transition-all cursor-pointer group"
+          className="luxury-card p-3.5 rounded-2xl border-t-2 border-t-sky-500 hover:-translate-y-0.5 transition-all cursor-pointer group"
         >
           <div className="flex items-center justify-between text-[10px] text-uf-muted font-bold uppercase tracking-widest mb-1">
             <span>Active Sector Probes</span>
@@ -169,7 +171,7 @@ export default function OverviewCommandDeck({
 
         <div 
           onClick={() => onSwitchView('predictions')}
-          className="luxury-card p-3.5 rounded-2xl border-t-2 border-t-uf-accent/70 hover:-translate-y-0.5 transition-all cursor-pointer group"
+          className="luxury-card p-3.5 rounded-2xl border-t-2 border-t-indigo-500 hover:-translate-y-0.5 transition-all cursor-pointer group"
         >
           <div className="flex items-center justify-between text-[10px] text-uf-muted font-bold uppercase tracking-widest mb-1">
             <span>Forecast Surge</span>

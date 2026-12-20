@@ -110,7 +110,7 @@ export default function PipelineFlowchartNav({
       {/* Visual Pipeline Progress Bar Connecting All Stages */}
       <div className="w-full bg-uf-elevated h-1 relative overflow-hidden">
         <div 
-          className="h-full bg-gradient-to-r from-[#38BDF8] via-[#10B981] to-[#0284C7] transition-all duration-500 ease-out"
+          className="h-full bg-gradient-to-r from-[#0EA5E9] via-[#10B981] to-[#4F46E5] transition-all duration-500 ease-out"
           style={{ width: `${((currentIndex + 1) / PIPELINE_STEPS.length) * 100}%` }}
         />
       </div>
@@ -137,7 +137,7 @@ export default function PipelineFlowchartNav({
                       ${isActive 
                         ? 'noir-velvet border-uf-accent/80 ring-1 ring-uf-accent/40 scale-[1.01]' 
                         : isCompleted
-                          ? 'bg-uf-ok-bg/45 hover:bg-uf-ok-bg/65 border-uf-ok-bdr/55 text-uf-ink'
+                          ? 'bg-uf-ok-bg/75 hover:bg-uf-ok-bg/90 border-uf-ok-bdr/80 text-uf-ink shadow-2xs'
                           : 'bg-uf-card/95 hover:bg-uf-card border-uf-strong text-uf-muted hover:text-uf-ink hover:border-uf-accent/60 shadow-2xs'
                       }
                     `}

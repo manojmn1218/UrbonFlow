@@ -244,12 +244,20 @@ export default function App() {
           {/* Architectural Gradient Scrim */}
           <div className={`absolute inset-0 ${activeBg.scrim} backdrop-blur-[1px] transition-all duration-700`} />
 
-          {/* Subtle Ambient Radial Lighting */}
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-uf-accent/10 via-transparent to-uf-accent-strong/8 pointer-events-none" />
+          {/* Vivid Multi-Tone Atmospheric Glow */}
+          <div
+            className="absolute inset-0 pointer-events-none transition-opacity duration-700"
+            style={{
+              background:
+                theme === 'bright'
+                  ? 'radial-gradient(circle at 12% 8%, rgba(37, 99, 235, 0.18), transparent 44%), radial-gradient(circle at 86% 14%, rgba(16, 185, 129, 0.15), transparent 42%), radial-gradient(circle at 52% 92%, rgba(99, 102, 241, 0.14), transparent 48%)'
+                  : 'radial-gradient(ellipse at top, rgb(var(--uf-accent) / 0.12), transparent 62%), radial-gradient(circle at 85% 85%, rgb(var(--uf-accent-strong) / 0.10), transparent 45%)',
+            }}
+          />
         </div>
 
-        {/* Theme-Aware Brand Header (Midnight Dark in dark/mixed, Bright Pearl in bright) */}
-        <header className="w-full bg-uf-chrome/95 backdrop-blur-xl border-b border-uf-chrome-border px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2 z-30 shrink-0 shadow-subtle text-uf-chrome-ink">
+        {/* Theme-Aware Brand Header (Midnight Dark in dark/mixed, Luminous Azure in bright) */}
+        <header className="uf-header w-full bg-uf-chrome/95 backdrop-blur-xl border-b border-uf-chrome-border px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2 z-30 shrink-0 shadow-subtle text-uf-chrome-ink">
           <div className="flex items-center gap-3 min-w-0">
             <div className="relative shrink-0">
               <div className="w-9 h-9 rounded-full bg-uf-chrome-well flex items-center justify-center text-uf-accent shadow-md ring-1 ring-uf-accent/50">

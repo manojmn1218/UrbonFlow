@@ -157,9 +157,9 @@ export default function AiPredictionsSection({
               type="button"
               onClick={handleRunSimulation}
               disabled={isSimulating}
-              className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#0284C7] to-[#0284C7] hover:from-[#0284C7] hover:to-[#0284C7] text-[#FFFFFF] text-xs font-semibold flex items-center gap-2 shadow-sm transition-all disabled:opacity-50 cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#0284C7] hover:from-[#1D4ED8] hover:to-[#0369A1] text-[#FFFFFF] text-xs font-semibold flex items-center gap-2 shadow-sm transition-all disabled:opacity-50 cursor-pointer"
             >
-              <RotateCw className={`w-3.5 h-3.5 ${isSimulating ? 'animate-spin text-[#334155]' : ''}`} />
+              <RotateCw className={`w-3.5 h-3.5 ${isSimulating ? 'animate-spin text-white/80' : ''}`} />
               <span>{isSimulating ? 'Computing...' : 'Recalculate'}</span>
             </button>
           </div>
