@@ -1,111 +1,103 @@
-# 🚦 UrbanFlow AI — Metropolitan Traffic Intelligence & Autonomous Routing Twin
+# UrbanFlow AI — Metropolitan Traffic Intelligence & Routing Platform
 
-> **An enterprise-grade Spatial-Temporal Graph Neural Network (ST-GNN) platform and real-time GIS digital twin for intelligent urban mobility, multi-route navigation, predictive congestion mitigation, and empirical model validation.**
-
----
-
-## 🌟 Overview
-
-**UrbanFlow AI** is a next-generation urban mobility intelligence platform designed for municipal transportation departments, smart city planners, and autonomous transit engineers. By coupling real-time telemetry feeds with deep Spatial-Temporal Graph Neural Networks (ST-GNN v4.2), UrbanFlow AI transforms raw vehicular sensor streams into predictive congestion forecasts, point-to-point trip evaluations, and autonomous traffic signal mitigation strategies.
-
-Built with a bespoke luxury **"Chocolate & Cream"** design system featuring frosted glassmorphism and GPU-accelerated directional flow transitions, the platform provides an interactive digital twin experience across global metropolitan grids with zero telemetry latency.
+> **An end-to-end Spatial-Temporal Graph Neural Network (ST-GNN) platform and real-time GIS digital twin for Bengaluru urban mobility, point-to-point trip optimization, historical traffic exploration, and cloud deployment on Supabase + Render.**
 
 ---
 
-## 🚀 Key Modules & 5-Stage Engineering Pipeline
+## Key Capabilities
 
-The system is organized around a continuous 5-stage engineering pipeline:
+### 1. Overview Command Deck
+- **Citywide 8-Corridor Live Health Matrix:** Batch ST-GNN `+15m` speed, volume, and congestion forecast across all 8 trained Bengaluru nodes (`HEB`, `IND`, `KOR`, `WHI`, `BEL`, `HSR`, `JAY`, `KRP`) with a **Clear / Rain Stress** toggle and 1-click corridor focus.
+- **KPI Telemetry Strip:** Live average speed, congestion load, active sensor probe rate, and forecast surge aligned to the selected horizon (`15m` / `30m` / `60m`).
+- **24-Hour Velocity & Delay Dynamics:** Interactive SVG curve with filter modes (`both`, `speed`, `congestion`) and hover inspection.
+- **Global Search & `Ctrl+K` Command Palette:** Instant jumping across all **8 corridors** and **40 sub-locations** (`48` trained Bengaluru spots), plus global places.
 
-### 1. 🎛️ Stage 01: Real-Time Data Ingestion (`Overview Command Deck`)
-- **Key Performance Indicators (KPIs):** Real-time monitoring of citywide speed averages, congestion severity gauges, active IoT probe health rates, and horizon surges.
-- **Velocity Dynamics Curve:** Continuous 24-hour speed (km/h) vs. congestion delay index (%) dynamics curve with SVG gradient fills.
-- **Diurnal Load Profiling:** Peak hour traffic volume and load distribution across daytime intervals (06:00 – 20:00).
-- **Critical Hotspots:** Real-time spatial identification and ranking of severe bottleneck chokepoints with prescriptive speed recommendations.
-- **Global Search:** Instant location switching across any city or district worldwide without preset bias.
+### 2. Live GIS Map & Point-to-Point Trip Planner
+- **Clean Origin (A) → Destination (B) Navigation:** Stale route clearing on input clear/backspace, request-sequence race protection, swap control, human-readable duration formatting (e.g., `9h 06m`), and accurate dynamic route badges (`Fastest Route`, `Shortest Distance`, `Lowest Delay`, `Alternative Arterial`).
+- **Toggleable 8 Trained Corridor Pins:** Green ST-GNN map markers with 1-click **Set Origin A** / **Set Dest B** actions.
+- **Optimal Departure Time Advisor:** Compares `Now`, `+15m`, `+30m`, and `+60m` ETA windows and highlights the fastest departure slot.
+- **Saved Favorite Routes & Share Summary:** Bookmark frequent trips to `localStorage` and copy formatted route summaries with one click.
+- **Retina GIS Basemaps:** OpenStreetMap, Esri Satellite HD, Esri Light Gray Canvas, and optional TomTom tiles (Zoom 2–22 with `maxNativeZoom` upscaling).
 
-### 2. 🗺️ Stage 02: Spatial GIS & Autonomous Trip Navigation (`Live GIS Map`)
-- **Point-to-Point Trip Route Planner:** Intuitive Origin (Point A) to Destination (Point B) input stack with location autocomplete, swap controls, and real-time route calculations.
-- **Multi-Route Comparison:** Direct distance, estimated travel duration (minutes), traffic delays, and traffic flow status categorization (Optimal, Steady, Heavy).
-- **Deep Zoom Retaining Full Detail (Zoom 2–22):** Optimized zero-blank map tile architecture with hardware-accelerated Canvas vector rendering and fallback cascading.
-- **Retina GIS Basemaps:** Switchable between OpenStreetMap Standard, Esri World Street Map, Esri Satellite HD, Minimalist Clean Canvas, and TomTom Live Vector Tiles.
-- **Arterial Corridors Feed:** Real-time telemetry monitoring arterial highway speeds and delays for the active area.
-
-### 3. 🧠 Stage 03: Deep Learning Forecasting Studio (`AI Forecasting`)
-- **Multi-Horizon Inference:** Forecasting across **+15 Mins**, **+30 Mins**, and **+60 Mins** with Bayesian confidence intervals.
-- **Explainable AI (XAI):** Shapley value factor breakdowns attributing predictions to road segment flow, upstream vehicle inflow, intersection topology, and commuter patterns.
-- **Prescriptive Recommendations:** Autonomous Level 3 traffic engineering guidance (e.g., dynamic pacing, green-wave signal cycle adjustments).
-- **Trajectory Curve:** Interactive 60-minute projected velocity trajectory chart with ground-truth deltas.
-
-### 4. 📊 Stage 04: Flow Dynamics & Metric Engine (`Traffic Analytics`)
-- **Dual-Variable Dynamics:** 24-hour correlation between average vehicular velocity and congestion delays.
-- **Temporal Filter Ranges:** Instant toggling across 24h Real-Time, 7-Day Benchmarks, and Weekend commuter profiles.
-- **Bottleneck Rankings:** Top severe chokepoints with delay indices and automated traffic signal interventions.
-
-### 5. 🔬 Stage 05: Empirical Validation & Topology Evaluation (`Model Evaluation`)
-- **Loss Benchmarking:** Mean Absolute Error (MAE: `0.0124`), Root Mean Square Error (RMSE: `0.0188`), and Coefficient of Determination ($R^2 = 0.968$).
-- **Edge Compute Latency:** Sub-17ms inference cycle benchmark for edge deployment.
-- **Ground Truth vs. ST-GNN:** Point-by-point validation curve tracking actual sensor velocities against neural network predictions.
+### 3. AI Studio, Analytics & Diagnostics
+- **Multi-Horizon Forecasting:** `+15m`, `+30m`, and `+60m` speed, volume, and congestion predictions with prescriptive signal-pacing guidance.
+- **Historical Traffic Observations Explorer:** Paginated (20 rows/page), sortable, filterable (Corridor, Weather, Incidents Only), CSV-exportable table backed by **Supabase PostgreSQL** (with mtime-cached local CSV fallback).
+- **Model Evaluation & Per-Corridor Accuracy Table:** Live held-out test metrics across all 8 corridors vs. Random Forest and Ridge Linear baselines.
+- **ST-GNN What-If Scenario Simulator:** Adjust corridor node, speed, 15-min volume, weather severity, incident flag, and horizon to test live PyTorch CPU inference.
+- **System Diagnostics Modal:** Click the header status pill (`Supabase Live` / `ST-GNN Live` / `Local Mode`) to inspect API connectivity, model weights, routing engine, and Supabase table row counts.
 
 ---
 
-## 🎨 Visual Identity & UI/UX Design System
+## Trained Bengaluru Network (48 Spots)
 
-- **Palette:** Luxury Chocolate & Cream design system with Dark Roasted Espresso (`#2C1810`), Milk Chocolate (`#5C331E`), Caramel Honey (`#C47D3B`), and Warm Ivory Cream (`#FAF6F0`, `#FFFDF9`).
-- **Glassmorphic Transparency:** Frosted cream surfaces (`bg-[#FFFDF9]/70`) with high-depth `backdrop-blur-xl` and subtle bisqueware borders (`border-[#EADBCE]/70`).
-- **Smooth Flow Navigation:** GPU-accelerated directional transitions (`tab-flow-forward` and `tab-flow-backward`) replacing bulky multi-screen horizontal dragging, paired with an interactive **Pipeline Flow Stepper Footer** and visual progress track.
-- **Accessibility:** Fully compliant with WCAG AAA contrast requirements (>12:1 text contrast).
+| Code | Corridor | Sub-Locations |
+| :--- | :--- | :---: |
+| `HEB` | Hebbal | 5 |
+| `IND` | Indiranagar | 5 |
+| `KOR` | Koramangala | 5 |
+| `WHI` | Whitefield | 5 |
+| `BEL` | Bellandur | 5 |
+| `HSR` | HSR Layout | 5 |
+| `JAY` | Jayanagar | 5 |
+| `KRP` | KR Puram | 5 |
 
 ---
 
-## 🛠️ Technology Stack
+## Tech Stack
 
 | Layer | Technologies |
 | :--- | :--- |
-| **Frontend Core** | React 19, Vite 8, JavaScript (ESM) |
-| **Styling & Motion** | Tailwind CSS v3, PostCSS, Custom CSS Keyframes, Glassmorphism |
-| **GIS & Mapping** | Leaflet 1.9, Esri ArcGIS MapServer, OpenStreetMap, TomTom Vector APIs |
-| **Backend API** | FastAPI, Uvicorn, Python 3.12, Pydantic |
-| **Live Telemetry** | TomTom Traffic Flow & Routing APIs, Local Tile Proxy Cascading |
+| **Frontend** | React 19, Vite 8 (split vendor/leaflet/icons chunks), Tailwind CSS, Lucide Icons |
+| **GIS & Routing** | Leaflet 1.9, OpenStreetMap (Nominatim + OSRM) default; optional Google / TomTom APIs |
+| **Backend API** | FastAPI, Uvicorn, Pydantic, Python |
+| **ML Engine** | PyTorch ST-GNN (2-layer GRU + Spatial Diffusion Graph Convolution, 8 nodes) |
+| **Database** | Supabase PostgreSQL (`supabase/schema.sql`, PostgREST HTTP client) with local CSV fallback |
+| **Deployment** | Render Free Tier (`render.yaml` blueprint — Vite Static Site + single-worker FastAPI Web Service) |
 
 ---
 
-## ⚡ Quick Start
+## Quick Start (Local)
 
-### 1. Prerequisites
-- **Node.js** v18+ and **npm**
-- **Python** 3.10+
-
-### 2. Backend Setup
+### 1. Backend
 ```bash
 cd backend
 python -m venv venv
-# Windows:
-.\venv\Scripts\activate
+# Windows PowerShell:
+.\venv\Scripts\Activate.ps1
 # Linux/macOS:
 source venv/bin/activate
 
 pip install -r requirements.txt
 cp .env.example .env
-# Edit .env with your free TomTom API key if using real-time API feeds
 python run.py
 ```
-The FastAPI backend runs on `http://localhost:8000`.
 
-### 3. Frontend Setup
+### 2. Frontend
 ```bash
-# In the root directory:
+# Root directory:
 npm install
 npm run dev
 ```
-Open `http://localhost:8080` in your browser.
+Open `http://localhost:8080`.
 
-### 4. Build for Production
+### 3. Production Build
 ```bash
 npm run build
 ```
 
 ---
 
-## 📄 License
+## Supabase Database & Render Deployment
 
-This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+For step-by-step instructions covering:
+- Running `supabase/schema.sql` and seeding `17,536` observations + `8` corridors + `40` sub-locations with `backend/seed_supabase.py`
+- Environment variables (`VITE_API_BASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `CORS_ORIGINS`, optional `GOOGLE_MAPS_API_KEY` / `TOMTOM_API_KEY`)
+- Deploying both frontend and backend via `render.yaml` on Render Free Tier
+
+See [DEPLOYMENT.md](DEPLOYMENT.md).
+
+---
+
+## License
+
+MIT License — see [LICENSE](LICENSE).

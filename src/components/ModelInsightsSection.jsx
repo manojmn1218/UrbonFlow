@@ -17,6 +17,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import UnifiedSearchBar from './UnifiedSearchBar';
+import StGnnScenarioSimulator from './StGnnScenarioSimulator';
 import { fetchApi, getDbStatus, retrainModel } from '../services/api';
 
 const METRICS_CARDS = [
@@ -451,6 +452,65 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
           </div>
         </div>
       </div>
+
+      {/* Per-Corridor Test Accuracy Table (all 8 trained nodes) */}
+      {backendReport?.evaluation?.per_area && Object.keys(backendReport.evaluation.per_area).length > 0 && (
+        <div className="bg-[#FFFFFF]/90 backdrop-blur-2xl p-4 sm:p-5 rounded-2xl border border-[#E8E2D9] shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b border-[#E8E2D9]/50">
+            <div>
+              <h3 className="text-sm font-bold text-[#231E1A]">Per-Corridor ST-GNN Accuracy Breakdown</h3>
+              <p className="text-[11px] text-[#5C5047]">
+                Held-out test split metrics for every trained Bengaluru corridor node (speed & 15-min volume)
+              </p>
+            </div>
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-md font-semibold bg-[#EAF2EC] text-[#1E5631] border border-[#C4DFC8]">
+              {Object.keys(backendReport.evaluation.per_area).length} Nodes Verified
+            </span>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-[#E8E2D9]/70 text-[10px] font-bold uppercase tracking-wider text-[#5C5047]">
+                  <th className="pb-2">Corridor</th>
+                  <th className="pb-2 text-right">Speed MAE</th>
+                  <th className="pb-2 text-right">Speed RMSE</th>
+                  <th className="pb-2 text-right">Speed R²</th>
+                  <th className="pb-2 text-right">Vol MAE</th>
+                  <th className="pb-2 text-right">Vol R²</th>
+                  <th className="pb-2 text-right">Test Samples</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E8E2D9]/40 font-mono text-[11px]">
+                {Object.entries(backendReport.evaluation.per_area).map(([code, stat]) => {
+                  const meta = (backendReport?.dataset?.trained_locations || []).find((n) => n.code === code);
+                  const speedR2 = stat?.speed?.r2 ?? 0;
+                  return (
+                    <tr key={code} className="hover:bg-[#FAF8F5]/70 transition-colors">
+                      <td className="py-2 font-sans font-semibold text-[#231E1A]">
+                        <span className="inline-block font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#FAF8F5] border border-[#E8E2D9] mr-2">
+                          {code}
+                        </span>
+                        {meta?.name || code}
+                      </td>
+                      <td className="py-2 text-right text-[#231E1A]">{Number(stat?.speed?.mae ?? 0).toFixed(2)} km/h</td>
+                      <td className="py-2 text-right text-[#5C5047]">{Number(stat?.speed?.rmse ?? 0).toFixed(2)} km/h</td>
+                      <td className={`py-2 text-right font-bold ${speedR2 >= 0.88 ? 'text-[#1E5631]' : 'text-[#A86032]'}`}>
+                        {Number(speedR2).toFixed(3)}
+                      </td>
+                      <td className="py-2 text-right text-[#231E1A]">{Number(stat?.volume?.mae ?? 0).toFixed(1)}</td>
+                      <td className="py-2 text-right font-bold text-[#1E5631]">{Number(stat?.volume?.r2 ?? 0).toFixed(3)}</td>
+                      <td className="py-2 text-right text-[#5C5047]">{stat?.samples ?? stat?.speed?.n ?? '—'}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Interactive ST-GNN What-If Scenario Simulator */}
+      <StGnnScenarioSimulator />
     </div>
   );
 }

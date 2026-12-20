@@ -5,6 +5,7 @@ import TrafficMap2D from './components/TrafficMap2D';
 import AiStudioSection from './components/AiStudioSection';
 import PipelineFlowchartNav from './components/PipelineFlowchartNav';
 import CommandPaletteModal from './components/CommandPaletteModal';
+import SystemDiagnosticsModal from './components/SystemDiagnosticsModal';
 import { getLocationTraffic, getHealthStatus } from './services/api';
 import { generateLocationTelemetry } from './services/trafficGenerator';
 
@@ -56,6 +57,7 @@ export default function App() {
     })
   );
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+  const [isDiagnosticsOpen, setIsDiagnosticsOpen] = useState(false);
   const [bgIntensity, setBgIntensity] = useState('standard');
   const [health, setHealth] = useState(null);
   const contentContainerRef = useRef(null);
@@ -270,26 +272,28 @@ export default function App() {
 
           {/* Right Header Navigation & Status */}
           <div className="flex items-center gap-2 shrink-0">
-            {/* Live Backend & Database Status Indicator */}
-            <div
-              className={`hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-[11px] font-semibold ${
+            {/* Live Backend & Database Status Indicator (click for System Diagnostics) */}
+            <button
+              type="button"
+              onClick={() => setIsDiagnosticsOpen(true)}
+              className={`hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-[11px] font-semibold transition-all cursor-pointer hover:shadow-xs ${
                 isSupabaseLive
-                  ? 'bg-[#EAF2EC] border-[#C4DFC8] text-[#1E5631]'
+                  ? 'bg-[#EAF2EC] border-[#C4DFC8] text-[#1E5631] hover:bg-[#DCEBE0]'
                   : isBackendOnline
-                    ? 'bg-[#FAF8F5] border-[#E8E2D9] text-[#4C4138]'
-                    : 'bg-[#FDF2E9] border-[#E8D5C3] text-[#8E4F28]'
+                    ? 'bg-[#FAF8F5] border-[#E8E2D9] text-[#4C4138] hover:bg-white'
+                    : 'bg-[#FDF2E9] border-[#E8D5C3] text-[#8E4F28] hover:bg-[#F9E7D7]'
               }`}
               title={
                 isSupabaseLive
-                  ? 'FastAPI ST-GNN backend & Supabase PostgreSQL connected'
+                  ? 'FastAPI ST-GNN backend & Supabase PostgreSQL connected — click for diagnostics'
                   : isBackendOnline
-                    ? 'FastAPI ST-GNN backend live (using local CSV fallback until Supabase keys are configured)'
-                    : 'Connecting to backend (using local fallback telemetry)'
+                    ? 'FastAPI ST-GNN backend live (local CSV fallback) — click for diagnostics'
+                    : 'Connecting to backend (local fallback telemetry) — click for diagnostics'
               }
             >
               <Database className="w-3.5 h-3.5 shrink-0" />
               <span>{isSupabaseLive ? 'Supabase Live' : isBackendOnline ? 'ST-GNN Live' : 'Local Mode'}</span>
-            </div>
+            </button>
 
             {/* Ambient Backdrop Atmosphere Controller */}
             <button
@@ -368,6 +372,12 @@ export default function App() {
             }
           }}
           onLocationChange={setActiveLocation}
+        />
+
+        <SystemDiagnosticsModal
+          isOpen={isDiagnosticsOpen}
+          onClose={() => setIsDiagnosticsOpen(false)}
+          initialHealth={health}
         />
       </div>
     </ErrorBoundary>

@@ -590,23 +590,24 @@ def calculate_routes(
                 data = res.json()
                 raw_routes = data.get("routes", [])
                 route_meta = [
-                    {"name": "Via Expressway / Main Arterial", "badge": "Alternative Route", "color": "#2563EB", "delay": 2},
-                    {"name": "Via Secondary Arterial", "badge": "Alternative Route", "color": "#0D9488", "delay": 5},
-                    {"name": "Via Ring Road / Parkway", "badge": "Alternative Route", "color": "#7C3AED", "delay": 1}
+                    {"name": "Via Expressway / Main Arterial", "badge": "Alternative Route", "color": "#2563EB", "delay_factor": 0.05, "min_delay": 2},
+                    {"name": "Via Secondary Arterial", "badge": "Alternative Route", "color": "#0D9488", "delay_factor": 0.11, "min_delay": 5},
+                    {"name": "Via Ring Road / Parkway", "badge": "Alternative Route", "color": "#7C3AED", "delay_factor": 0.03, "min_delay": 1}
                 ]
                 for idx, r in enumerate(raw_routes[:3]):
                     dist_km = round(r.get("distance", dist_direct * 1000) / 1000.0, 1)
-                    duration_min = max(2, int(round(r.get("duration", 300) / 60.0)))
+                    base_dur = max(2, int(round(r.get("duration", 300) / 60.0)))
                     coords = [[round(coord[1], 5), round(coord[0], 5)] for coord in r.get("geometry", {}).get("coordinates", [])]
-                    meta = route_meta[idx] if idx < len(route_meta) else {"name": f"Alternative {idx+1}", "badge": "Alternate", "color": "#64748B", "delay": 2}
+                    meta = route_meta[idx] if idx < len(route_meta) else {"name": f"Alternative {idx+1}", "badge": "Alternate", "color": "#64748B", "delay_factor": 0.06, "min_delay": 2}
+                    est_delay = max(meta["min_delay"], int(round(base_dur * meta["delay_factor"])))
                     routes.append({
                         "id": f"route_{idx + 1}",
                         "name": meta["name"],
                         "badge": meta["badge"],
                         "distance_km": dist_km,
-                        "duration_min": duration_min + meta["delay"],
-                        "delay_min": meta["delay"],
-                        "traffic_status": "Optimal Flow" if meta["delay"] <= 2 else "Moderate Traffic",
+                        "duration_min": base_dur + est_delay,
+                        "delay_min": est_delay,
+                        "traffic_status": "Optimal Flow" if (est_delay <= 3 or est_delay / max(base_dur, 1) < 0.06) else ("Moderate Traffic" if est_delay / max(base_dur, 1) < 0.14 else "Heavy Delay"),
                         "color": meta["color"],
                         "coordinates": coords
                     })

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import CompactAiWorkbench from './CompactAiWorkbench';
 import UnifiedSearchBar from './UnifiedSearchBar';
+import CitywideCorridorMatrix from './CitywideCorridorMatrix';
 
 export default function OverviewCommandDeck({
   currentLocation,
@@ -461,6 +462,12 @@ export default function OverviewCommandDeck({
           ))}
         </div>
       </div>
+
+      {/* 4.5 CITYWIDE 8-CORRIDOR LIVE HEALTH MATRIX */}
+      <CitywideCorridorMatrix
+        currentLocation={currentLocation}
+        onLocationChange={onLocationChange}
+      />
 
       {/* 5. METROPOLITAN NETWORK PACING & INFRASTRUCTURE TELEMETRY STRIP */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">

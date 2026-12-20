@@ -8,4 +8,15 @@ export default defineConfig({
     port: 8080,
     host: true,
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/leaflet')) return 'leaflet';
+          if (id.includes('node_modules/lucide-react')) return 'icons';
+          if (id.includes('node_modules/react')) return 'vendor-react';
+        },
+      },
+    },
+  },
 })

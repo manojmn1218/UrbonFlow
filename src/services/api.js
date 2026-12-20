@@ -54,11 +54,47 @@ export async function getCorridors(fallback = null) {
 }
 
 /**
- * Fetch paginated historical traffic observations (Supabase with local CSV fallback)
+ * Fetch paginated historical traffic observations (Supabase with cached local CSV fallback)
  */
-export async function getObservations(area = 'ALL', limit = 50, offset = 0) {
-  const q = `area=${encodeURIComponent(area)}&limit=${limit}&offset=${offset}`;
-  return await fetchApi(`/observations?${q}`, { source: 'offline', total: 0, rows: [] });
+export async function getObservations(area = 'ALL', limit = 25, offset = 0, weather = 'all', incidentOnly = false) {
+  const params = new URLSearchParams({
+    area,
+    limit: String(limit),
+    offset: String(offset),
+  });
+  if (weather && weather !== 'all') params.set('weather', weather);
+  if (incidentOnly) params.set('incident_only', 'true');
+  return await fetchApi(`/observations?${params.toString()}`, { source: 'offline', total: 0, rows: [] });
+}
+
+/**
+ * Fetch fast batch ST-GNN snapshot across all 8 trained Bengaluru corridors
+ */
+export async function getCorridorsSnapshot(weatherSev = 0.0, incidentFlag = 0.0) {
+  const q = `weather_sev=${encodeURIComponent(weatherSev)}&incident_flag=${encodeURIComponent(incidentFlag)}`;
+  return await fetchApi(`/corridors/snapshot?${q}`, { count: 0, corridors: [] });
+}
+
+/**
+ * Run interactive what-if ST-GNN scenario prediction for any corridor
+ */
+export async function predictAreaScenario({
+  area = 'IND',
+  speedKmph = null,
+  volume15m = null,
+  horizon = '15m',
+  weatherSev = 0.0,
+  incidentFlag = 0.0,
+}) {
+  const params = new URLSearchParams({
+    area,
+    horizon,
+    weather_sev: String(weatherSev),
+    incident_flag: String(incidentFlag),
+  });
+  if (speedKmph !== null && speedKmph !== undefined) params.set('speed_kmph', String(speedKmph));
+  if (volume15m !== null && volume15m !== undefined) params.set('volume_15m', String(volume15m));
+  return await fetchApi(`/model/area-predict?${params.toString()}`, null);
 }
 
 /**

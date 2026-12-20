@@ -137,57 +137,123 @@ def get_corridors():
     return {"source": "local_fallback", "count": len(local), "corridors": local}
 
 
+_CSV_CACHE = {"mtime": None, "rows": []}
+
+
+def _load_local_observations_cached():
+    csv_path = train_model.UNIFIED_DATA_PATH
+    if not csv_path.exists():
+        return []
+    mtime = csv_path.stat().st_mtime
+    if _CSV_CACHE["mtime"] == mtime and _CSV_CACHE["rows"]:
+        return _CSV_CACHE["rows"]
+
+    rows = []
+    with open(csv_path, "r", encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        for r in reader:
+            rows.append({
+                "timestamp": r["timestamp"],
+                "slot_key": r["slot_key"],
+                "area": r["area"],
+                "volume_15m": float(r["volume_15m"]),
+                "speed_kmph": float(r["speed_kmph"]),
+                "target_volume_next_15m": float(r["target_volume_next_15m"]),
+                "target_speed_next_15m": float(r["target_speed_next_15m"]),
+                "weather_sev": float(r["weather_sev"]),
+                "incident_flag": float(r["incident_flag"]),
+                "has_explicit_next": float(r["has_explicit_next"]),
+                "data_status": r["data_status"],
+                "source_group": r["source_group"],
+            })
+    # Newest first to match Supabase ordering
+    rows.reverse()
+    _CSV_CACHE["mtime"] = mtime
+    _CSV_CACHE["rows"] = rows
+    return rows
+
+
 @app.get("/api/observations")
 def get_observations(
     area: Optional[str] = Query(None, description="Optional corridor code filter (HEB..KRP)"),
+    weather: Optional[str] = Query(None, description="Optional filter: clear, cloudy, light_rain, heavy_rain"),
+    incident_only: bool = Query(False, description="When true, return only incident rows"),
     limit: int = Query(50, ge=1, le=500, description="Max rows to return"),
     offset: int = Query(0, ge=0, description="Pagination offset"),
 ):
-    """Return historical traffic observations from Supabase (or local unified CSV fallback)."""
-    remote = supabase_service.fetch_observations(area=area, limit=limit, offset=offset)
-    if remote is not None and len(remote.get("rows", [])) > 0:
-        return remote
+    """Return historical traffic observations from Supabase (or cached local CSV fallback)."""
+    # Only delegate directly to Supabase when no extra client-side weather/incident filters are active
+    if not weather and not incident_only:
+        remote = supabase_service.fetch_observations(area=area, limit=limit, offset=offset)
+        if remote is not None and len(remote.get("rows", [])) > 0:
+            return remote
 
-    csv_path = train_model.UNIFIED_DATA_PATH
-    if not csv_path.exists():
+    all_rows = _load_local_observations_cached()
+    if not all_rows:
         return {"source": "local_fallback", "total": 0, "limit": limit, "offset": offset, "rows": []}
 
     area_filter = area.upper() if (area and area.upper() != "ALL") else None
-    matched = []
-    with open(csv_path, "r", encoding="utf-8", newline="") as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            if area_filter and row.get("area") != area_filter:
-                continue
-            matched.append(row)
+    weather_map = {"clear": 0.0, "cloudy": 0.25, "light_rain": 0.6, "heavy_rain": 1.0}
+    w_filter = weather_map.get(weather.lower()) if (weather and weather.lower() != "all") else None
+
+    if not area_filter and w_filter is None and not incident_only:
+        matched = all_rows
+    else:
+        matched = [
+            r for r in all_rows
+            if (not area_filter or r["area"] == area_filter)
+            and (w_filter is None or abs(r["weather_sev"] - w_filter) < 0.05)
+            and (not incident_only or r["incident_flag"] >= 0.5)
+        ]
 
     total = len(matched)
-    # Return newest records first to match Supabase ordering
-    matched.reverse()
     page = matched[offset: offset + limit]
-    parsed = [
-        {
-            "timestamp": r["timestamp"],
-            "slot_key": r["slot_key"],
-            "area": r["area"],
-            "volume_15m": float(r["volume_15m"]),
-            "speed_kmph": float(r["speed_kmph"]),
-            "target_volume_next_15m": float(r["target_volume_next_15m"]),
-            "target_speed_next_15m": float(r["target_speed_next_15m"]),
-            "weather_sev": float(r["weather_sev"]),
-            "incident_flag": float(r["incident_flag"]),
-            "has_explicit_next": float(r["has_explicit_next"]),
-            "data_status": r["data_status"],
-            "source_group": r["source_group"],
-        }
-        for r in page
-    ]
     return {
         "source": "local_csv",
         "total": total,
         "limit": limit,
         "offset": offset,
-        "rows": parsed,
+        "rows": page,
+    }
+
+
+@app.get("/api/corridors/snapshot")
+def get_corridors_snapshot(
+    weather_sev: float = Query(0.0, ge=0.0, le=1.0, description="Weather severity 0.0 (Clear) to 1.0 (Heavy Rain)"),
+    incident_flag: float = Query(0.0, ge=0.0, le=1.0, description="Incident flag 0.0 or 1.0"),
+):
+    """Run fast ST-GNN snapshot predictions for all 8 trained Bengaluru corridors."""
+    snapshots = []
+    for code, meta in train_model.AREA_META.items():
+        pred = ml_service.predict_traffic(
+            area=code,
+            horizon="15m",
+            weather_sev=weather_sev,
+            incident_flag=incident_flag,
+        )
+        if pred:
+            cong = pred["predicted_congestion"]
+            status = "Critical" if cong >= 70 else ("Heavy" if cong >= 48 else ("Moderate" if cong >= 28 else "Optimal"))
+            snapshots.append({
+                "code": code,
+                "name": meta["name"],
+                "lat": meta["lat"],
+                "lon": meta["lon"],
+                "free_flow_speed": meta["free_flow_speed"],
+                "predicted_speed_15m": pred["predicted_speed"],
+                "predicted_volume_15m": pred["predicted_volume_15m"],
+                "congestion_pct": cong,
+                "status": status,
+                "speed_change": pred["speed_change"],
+                "confidence": pred["confidence"],
+                "latency_ms": pred["inference_latency_ms"],
+                "all_horizons": pred["all_horizons"],
+            })
+    return {
+        "count": len(snapshots),
+        "weather_sev": weather_sev,
+        "incident_flag": incident_flag,
+        "corridors": snapshots,
     }
 
 
@@ -316,6 +382,8 @@ def predict_area_direct(
     volume_15m: Optional[float] = Query(None, description="Current 15-min vehicle volume"),
     speed_kmph: Optional[float] = Query(None, description="Current corridor speed in km/h"),
     horizon: str = Query("15m", description="Forecast window: 15m, 30m, 60m"),
+    weather_sev: float = Query(0.0, ge=0.0, le=1.0, description="Weather severity 0.0 (Clear) to 1.0 (Heavy Rain)"),
+    incident_flag: float = Query(0.0, ge=0.0, le=1.0, description="Incident flag 0.0 or 1.0"),
     timestamp: Optional[str] = Query(None, description="Optional timestamp YYYY-MM-DD HH:MM:SS"),
 ):
     result = ml_service.predict_traffic(
@@ -323,6 +391,8 @@ def predict_area_direct(
         volume_15m=volume_15m,
         speed_kmph=speed_kmph,
         horizon=horizon,
+        weather_sev=weather_sev,
+        incident_flag=incident_flag,
         timestamp_str=timestamp,
     )
     if not result:

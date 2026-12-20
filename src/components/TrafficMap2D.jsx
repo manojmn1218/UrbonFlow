@@ -22,11 +22,43 @@ import {
   ChevronDown,
   ChevronUp,
   ChevronRight,
-  Sparkles
+  Sparkles,
+  Bookmark,
+  Copy,
+  Check,
+  Clock,
+  Trash2,
+  Layers
 } from 'lucide-react';
 import { API_BASE, searchLocations, getLocationTraffic, calculateRoutes } from '../services/api';
 import { generateLocationTelemetry } from '../services/trafficGenerator';
 import { TRAINED_LOCATIONS, ALL_LOCATIONS, filterTrainedLocations, getSubLocations, mergeSearchResults } from '../services/trainedLocations';
+
+const FAVORITE_ROUTES_KEY = 'urbanflow_favorite_routes_v1';
+
+const formatDuration = (totalMin) => {
+  const mins = Math.max(1, Math.round(totalMin || 0));
+  if (mins < 60) return `${mins} min`;
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return `${h}h ${String(m).padStart(2, '0')}m`;
+};
+
+const loadFavoriteRoutes = () => {
+  try {
+    const raw = window.localStorage.getItem(FAVORITE_ROUTES_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
+const saveFavoriteRoutes = (items) => {
+  try {
+    window.localStorage.setItem(FAVORITE_ROUTES_KEY, JSON.stringify(items.slice(0, 12)));
+  } catch {}
+};
 
 // Dynamically assign accurate route badges based on real numbers
 const ensureAccurateBadges = (routesList) => {
@@ -80,6 +112,10 @@ export default function TrafficMap2D({
   const targetMarkerRef = useRef(null);
   const routePolylinesRef = useRef([]);
   const routeMarkersRef = useRef([]);
+  const corridorMarkersRef = useRef([]);
+  const routeReqSeqRef = useRef(0);
+  const selectOriginRef = useRef(null);
+  const selectDestRef = useRef(null);
   const destInputRef = useRef(null);
   const plannerDockRef = useRef(null);
 
@@ -123,6 +159,10 @@ export default function TrafficMap2D({
   const [selectedRouteId, setSelectedRouteId] = useState(null);
   const [isCalculatingRoutes, setIsCalculatingRoutes] = useState(false);
   const [plannerExpandedCorridor, setPlannerExpandedCorridor] = useState(null);
+  const [showCorridorPins, setShowCorridorPins] = useState(true);
+  const [favoriteRoutes, setFavoriteRoutes] = useState(() => loadFavoriteRoutes());
+  const [copiedRouteFeedback, setCopiedRouteFeedback] = useState(false);
+  const [routeError, setRouteError] = useState(null);
 
   // Active location telemetry stats
   const lat = currentLocation?.lat || 12.9784;
@@ -148,6 +188,16 @@ export default function TrafficMap2D({
       } catch {}
     });
     routeMarkersRef.current = [];
+  };
+
+  // Invalidate any in-flight route request & wipe stale route state/layers
+  const resetActiveRoutes = () => {
+    routeReqSeqRef.current += 1;
+    setIsCalculatingRoutes(false);
+    setRouteError(null);
+    clearRouteLayers();
+    setRoutesData(null);
+    setSelectedRouteId(null);
   };
 
   // Render Target Marker for single telemetry mode
@@ -351,13 +401,14 @@ export default function TrafficMap2D({
     }
   };
 
-  // Fetch routes from backend
+  // Fetch routes from backend (guarded against stale out-of-order responses)
   const fetchAndDrawRoutes = async (orig = origin, dest = destination) => {
     if (!orig?.lat || !orig?.lon || !dest?.lat || !dest?.lon) {
-      clearRouteLayers();
-      setRoutesData(null);
+      resetActiveRoutes();
       return;
     }
+    const reqId = ++routeReqSeqRef.current;
+    setRouteError(null);
     setIsCalculatingRoutes(true);
     try {
       const data = await calculateRoutes(
@@ -369,6 +420,8 @@ export default function TrafficMap2D({
         dest.name
       );
 
+      if (reqId !== routeReqSeqRef.current) return;
+
       if (data && data.routes && data.routes.length > 0) {
         const validatedRoutes = ensureAccurateBadges(data.routes);
         const accurateData = { ...data, routes: validatedRoutes };
@@ -376,11 +429,17 @@ export default function TrafficMap2D({
         const defaultRoute = validatedRoutes[0];
         setSelectedRouteId(defaultRoute.id);
         drawRoutesOnMap(accurateData, defaultRoute.id);
+      } else {
+        setRouteError('No drivable routes returned for this pair.');
       }
     } catch (err) {
+      if (reqId !== routeReqSeqRef.current) return;
       console.warn('Error calculating routes:', err);
+      setRouteError('Unable to reach routing service right now.');
     } finally {
-      setIsCalculatingRoutes(false);
+      if (reqId === routeReqSeqRef.current) {
+        setIsCalculatingRoutes(false);
+      }
     }
   };
 
@@ -592,12 +651,86 @@ export default function TrafficMap2D({
       if (destination?.lat) {
         fetchAndDrawRoutes(newCenter, destination);
       } else {
-        clearRouteLayers();
-        setRoutesData(null);
+        resetActiveRoutes();
         map.flyTo([newCenter.lat, newCenter.lon], 13, { animate: true, duration: 0.8 });
       }
     }
   }, [currentLocation?.lat, currentLocation?.lon, currentLocation?.name]);
+
+  // Toggleable 8 Trained Bengaluru Corridor Pins layer with 1-click Origin/Dest actions
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map) return;
+
+    corridorMarkersRef.current.forEach((m) => {
+      try {
+        if (map.hasLayer(m)) map.removeLayer(m);
+      } catch {}
+    });
+    corridorMarkersRef.current = [];
+
+    if (!showCorridorPins) return;
+
+    TRAINED_LOCATIONS.forEach((loc) => {
+      const pinIcon = L.divIcon({
+        className: 'trained-corridor-pin',
+        html: `
+          <div style="display:flex;align-items:center;gap:4px;background:rgba(255,255,255,0.94);border:1.5px solid #A86032;color:#231E1A;border-radius:9999px;padding:2px 7px;box-shadow:0 2px 8px rgba(35,30,26,0.18);font-family:ui-monospace,monospace;font-size:10px;font-weight:800;white-space:nowrap;cursor:pointer;">
+            <span style="width:6px;height:6px;border-radius:9999px;background:#2D6A4F;display:inline-block;"></span>
+            ${loc.code}
+          </div>
+        `,
+        iconSize: [52, 22],
+        iconAnchor: [26, 11],
+      });
+
+      const popupEl = document.createElement('div');
+      popupEl.style.cssText = 'font-family:sans-serif;min-width:190px;padding:2px;';
+      popupEl.innerHTML = `
+        <div style="font-size:10px;font-weight:700;color:#2D6A4F;text-transform:uppercase;letter-spacing:0.04em;">ST-GNN Node • ${loc.code}</div>
+        <div style="font-size:13px;font-weight:800;color:#231E1A;margin:2px 0 2px 0;">${loc.shortLabel}</div>
+        <div style="font-size:10px;color:#64564B;margin-bottom:8px;">${loc.lat.toFixed(4)}, ${loc.lon.toFixed(4)} • ${(loc.subLocations || []).length} sub-spots</div>
+        <div style="display:flex;gap:6px;">
+          <button data-role="set-a" style="flex:1;padding:5px 6px;border-radius:8px;border:none;background:#2D6A4F;color:#fff;font-size:10px;font-weight:700;cursor:pointer;">Set Origin A</button>
+          <button data-role="set-b" style="flex:1;padding:5px 6px;border-radius:8px;border:none;background:#9E2A2B;color:#fff;font-size:10px;font-weight:700;cursor:pointer;">Set Dest B</button>
+        </div>
+      `;
+
+      const marker = L.marker([loc.lat, loc.lon], { icon: pinIcon, zIndexOffset: -50 })
+        .addTo(map)
+        .bindPopup(popupEl);
+
+      marker.on('popupopen', () => {
+        const btnA = popupEl.querySelector('[data-role="set-a"]');
+        const btnB = popupEl.querySelector('[data-role="set-b"]');
+        if (btnA) {
+          btnA.onclick = () => {
+            setMapMode('planner');
+            selectOriginRef.current?.(loc);
+            marker.closePopup();
+          };
+        }
+        if (btnB) {
+          btnB.onclick = () => {
+            setMapMode('planner');
+            selectDestRef.current?.(loc);
+            marker.closePopup();
+          };
+        }
+      });
+
+      corridorMarkersRef.current.push(marker);
+    });
+
+    return () => {
+      corridorMarkersRef.current.forEach((m) => {
+        try {
+          if (map.hasLayer(m)) map.removeLayer(m);
+        } catch {}
+      });
+      corridorMarkersRef.current = [];
+    };
+  }, [showCorridorPins]);
 
   // Mode change handler
   const handleModeChange = (newMode) => {
@@ -651,9 +784,7 @@ export default function TrafficMap2D({
     setOrigin(null);
     setOriginSuggestions(ALL_LOCATIONS);
     setActiveSearchField('origin');
-    clearRouteLayers();
-    setRoutesData(null);
-    setSelectedRouteId(null);
+    resetActiveRoutes();
   };
 
   const handleClearDest = () => {
@@ -661,9 +792,73 @@ export default function TrafficMap2D({
     setDestination(null);
     setDestSuggestions(ALL_LOCATIONS);
     setActiveSearchField('dest');
-    clearRouteLayers();
-    setRoutesData(null);
-    setSelectedRouteId(null);
+    resetActiveRoutes();
+  };
+
+  const handleClearAllRoutes = () => {
+    setOriginInput('');
+    setDestInput('');
+    setOrigin(null);
+    setDestination(null);
+    setOriginSuggestions([]);
+    setDestSuggestions([]);
+    setActiveSearchField(null);
+    resetActiveRoutes();
+  };
+
+  const handleToggleFavoriteRoute = () => {
+    if (!origin?.lat || !destination?.lat) return;
+    const key = `${origin.name}__${destination.name}`;
+    const exists = favoriteRoutes.some((f) => f.key === key);
+    let next;
+    if (exists) {
+      next = favoriteRoutes.filter((f) => f.key !== key);
+    } else {
+      const entry = {
+        key,
+        origin: { name: origin.name, lat: origin.lat, lon: origin.lon },
+        destination: { name: destination.name, lat: destination.lat, lon: destination.lon },
+        savedAt: Date.now(),
+      };
+      next = [entry, ...favoriteRoutes].slice(0, 8);
+    }
+    setFavoriteRoutes(next);
+    saveFavoriteRoutes(next);
+  };
+
+  const handleLoadFavoriteRoute = (fav) => {
+    setOrigin(fav.origin);
+    setDestination(fav.destination);
+    setOriginInput(fav.origin.name);
+    setDestInput(fav.destination.name);
+    setOriginSuggestions([]);
+    setDestSuggestions([]);
+    setActiveSearchField(null);
+    fetchAndDrawRoutes(fav.origin, fav.destination);
+  };
+
+  const handleRemoveFavoriteRoute = (key) => {
+    const next = favoriteRoutes.filter((f) => f.key !== key);
+    setFavoriteRoutes(next);
+    saveFavoriteRoutes(next);
+  };
+
+  const handleCopyRouteSummary = async () => {
+    if (!routesData?.routes?.length) return;
+    const activeRoute = routesData.routes.find((r) => r.id === (selectedRouteId || routesData.routes[0].id)) || routesData.routes[0];
+    const summary = [
+      `UrbanFlow Route: ${routesData.origin?.name || origin?.name} -> ${routesData.destination?.name || destination?.name}`,
+      `Recommended: ${activeRoute.name} (${activeRoute.badge})`,
+      `ETA: ${formatDuration(activeRoute.duration_min)} (+${activeRoute.delay_min || 0}m delay) | Distance: ${activeRoute.distance_km} km`,
+      `Status: ${activeRoute.traffic_status}${activeRoute.stgnn_predicted_speed ? ` | ST-GNN: ${activeRoute.stgnn_predicted_speed} km/h` : ''}`,
+    ].join('\n');
+    try {
+      await navigator.clipboard.writeText(summary);
+      setCopiedRouteFeedback(true);
+      setTimeout(() => setCopiedRouteFeedback(false), 1800);
+    } catch {
+      setCopiedRouteFeedback(false);
+    }
   };
 
   // Optimize route selection: picks lowest travel time & lowest traffic delay
@@ -720,6 +915,9 @@ export default function TrafficMap2D({
     setActiveSearchField('origin');
     if (origin && val.trim() !== origin.name) {
       setOrigin(null);
+      resetActiveRoutes();
+    } else if (!val.trim() && routesData) {
+      resetActiveRoutes();
     }
     if (originTimerRef.current) clearTimeout(originTimerRef.current);
 
@@ -748,6 +946,9 @@ export default function TrafficMap2D({
     setActiveSearchField('dest');
     if (destination && val.trim() !== destination.name) {
       setDestination(null);
+      resetActiveRoutes();
+    } else if (!val.trim() && routesData) {
+      resetActiveRoutes();
     }
     if (destTimerRef.current) clearTimeout(destTimerRef.current);
 
@@ -796,11 +997,16 @@ export default function TrafficMap2D({
     if (origin?.lat && origin?.lon) {
       fetchAndDrawRoutes(origin, newDest);
     } else {
-      clearRouteLayers();
-      setRoutesData(null);
+      resetActiveRoutes();
       mapInstanceRef.current?.flyTo([newDest.lat, newDest.lon], 13);
     }
   };
+
+  // Keep refs pointing to latest origin/dest handlers for Leaflet map popups
+  useEffect(() => {
+    selectOriginRef.current = handleSelectOrigin;
+    selectDestRef.current = handleSelectDest;
+  });
 
   // Keydown Enter handler for Origin
   const handleOriginKeyDown = async (e) => {
@@ -1053,10 +1259,26 @@ export default function TrafficMap2D({
             ))}
           </div>
 
+          {/* Toggle Trained Corridor Pins */}
+          <button
+            type="button"
+            onClick={() => setShowCorridorPins((prev) => !prev)}
+            className={`hidden md:flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-semibold transition-all cursor-pointer ${
+              showCorridorPins
+                ? 'bg-[#EAF2EC] border-[#C4DFC8] text-[#1E5631]'
+                : 'bg-[#FAF8F5] border-[#E8E2D9] text-[#5C5047] hover:text-[#231E1A]'
+            }`}
+            title="Show or hide the 8 trained Bengaluru ST-GNN corridor markers on the map"
+          >
+            <Layers className="w-3 h-3" />
+            <span>8 Pins</span>
+          </button>
+
           {/* Quick Recenter */}
           <button 
+            type="button"
             onClick={handleRecenter} 
-            className="p-1.5 rounded-lg bg-[#FAF8F5] text-[#362E28] hover:bg-white border border-[#E8E2D9] hover:text-[#231E1A] transition-all shadow-xs" 
+            className="p-1.5 rounded-lg bg-[#FAF8F5] text-[#362E28] hover:bg-white border border-[#E8E2D9] hover:text-[#231E1A] transition-all shadow-xs cursor-pointer" 
             title="Recenter Map"
           >
             <Crosshair className="w-3.5 h-3.5" />
@@ -1497,13 +1719,50 @@ export default function TrafficMap2D({
                   </div>
                 )}
 
+                {/* Saved Favorite Routes */}
+                {favoriteRoutes.length > 0 && (
+                  <div className="px-2.5 py-2 rounded-xl bg-[#FFFFFF] border border-[#E8E2D9]/80">
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#64564B] flex items-center gap-1">
+                        <Bookmark className="w-3 h-3 text-[#A86032]" />
+                        Saved Routes ({favoriteRoutes.length})
+                      </span>
+                    </div>
+                    <div className="flex flex-col gap-1 max-h-24 overflow-y-auto pr-0.5">
+                      {favoriteRoutes.map((fav) => (
+                        <div
+                          key={fav.key}
+                          className="flex items-center justify-between gap-1 px-2 py-1 rounded-lg bg-[#FAF8F5] border border-[#E8E2D9]/70 hover:border-[#A86032] transition-colors"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => handleLoadFavoriteRoute(fav)}
+                            className="text-[10px] font-semibold text-[#231E1A] truncate flex-1 text-left cursor-pointer"
+                            title={`${fav.origin.name} → ${fav.destination.name}`}
+                          >
+                            {fav.origin.name.split(',')[0]} → {fav.destination.name.split(',')[0]}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveFavoriteRoute(fav.key)}
+                            className="text-[#64564B] hover:text-[#9E2A2B] p-0.5 cursor-pointer shrink-0"
+                            title="Remove saved route"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 {/* Calculate & Optimize Actions Row */}
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => fetchAndDrawRoutes(origin, destination)}
                     disabled={isCalculatingRoutes || !origin?.lat || !destination?.lat}
-                    className="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#A86032] via-[#4A2818] to-[#3B1F13] hover:from-[#4A2818] hover:to-[#231E1A] text-[#FFFFFF] text-xs font-bold shadow-md shadow-[#4A2818]/25 flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+                    className="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#A86032] via-[#4A2818] to-[#3B1F13] hover:from-[#4A2818] hover:to-[#231E1A] text-[#FFFFFF] text-xs font-bold shadow-md shadow-[#4A2818]/25 flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:bg-none disabled:bg-[#E4DCD2] disabled:text-[#5C5047] disabled:shadow-none disabled:cursor-not-allowed cursor-pointer"
                   >
                     {isCalculatingRoutes ? (
                       <>
@@ -1530,26 +1789,118 @@ export default function TrafficMap2D({
                   )}
                 </div>
 
+                {routeError && (
+                  <div className="px-3 py-2 rounded-xl bg-[#FBEAEA] border border-[#F4C7C7] text-[#9E2A2B] text-[11px] font-medium">
+                    {routeError}
+                  </div>
+                )}
+
                 {/* Empty State / Prompt if no routes yet */}
                 {!routesData && (
                   <div className="p-3.5 rounded-2xl bg-[#FAF8F5]/60 backdrop-blur-md border border-dashed border-[#E8E2D9] text-center space-y-1">
                     <Route className="w-5 h-5 text-[#64564B] mx-auto" />
                     <p className="text-xs font-bold text-[#231E1A]">Select A & B to Calculate</p>
                     <p className="text-[11px] text-[#64564B] leading-relaxed">
-                      Pick a trained Bengaluru corridor above or search any address to compare live routes.
+                      Pick a trained Bengaluru corridor above, click any green pin on the map, or search any address to compare live routes.
                     </p>
                   </div>
                 )}
 
-                {/* Route Options Comparison List */}
-                {routesData && routesData.routes && routesData.routes.length > 0 && (
-                  <div className="space-y-2 mt-0.5">
-                    <div className="flex items-center justify-between text-[11px] font-bold text-[#64564B] uppercase tracking-wider">
-                      <span>Available Routes ({routesData.routes.length})</span>
-                      <span className="text-[#64564B] lowercase font-normal font-mono">
-                        direct {routesData.direct_distance_km} km
+                {/* Route Options Comparison List (only shown when tied to current A & B) */}
+                {routesData && routesData.routes && routesData.routes.length > 0 && origin?.lat && destination?.lat && (
+                  <div className="space-y-2 mt-0.5 pr-0.5">
+                    <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-[#5C5047] uppercase tracking-wider">
+                      <span className="truncate">
+                        Available Routes ({routesData.routes.length})
                       </span>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className="text-[#5C5047] lowercase font-normal font-mono">
+                          direct {routesData.direct_distance_km} km
+                        </span>
+                        <button
+                          type="button"
+                          onClick={handleToggleFavoriteRoute}
+                          className={`p-1 rounded-md border transition-colors cursor-pointer ${
+                            favoriteRoutes.some((f) => f.key === `${origin.name}__${destination.name}`)
+                              ? 'bg-[#FEF6F0] border-[#A86032] text-[#A86032]'
+                              : 'bg-white border-[#E8E2D9] text-[#5C5047] hover:text-[#A86032]'
+                          }`}
+                          title="Save this route to favorites"
+                        >
+                          <Bookmark className="w-3 h-3" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleCopyRouteSummary}
+                          className="p-1 rounded-md border bg-white border-[#E8E2D9] text-[#5C5047] hover:text-[#231E1A] transition-colors cursor-pointer"
+                          title="Copy route summary"
+                        >
+                          {copiedRouteFeedback ? <Check className="w-3 h-3 text-[#2D6A4F]" /> : <Copy className="w-3 h-3" />}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleClearAllRoutes}
+                          className="text-[10px] normal-case font-semibold text-[#5C5047] hover:text-[#9E2A2B] px-1.5 py-0.5 rounded-md border border-[#E8E2D9] bg-white cursor-pointer"
+                          title="Clear A, B, and active routes"
+                        >
+                          Clear
+                        </button>
+                      </div>
                     </div>
+
+                    <div className="text-[10px] font-semibold text-[#5C5047] bg-[#FAF8F5] border border-[#E8E2D9]/80 rounded-lg px-2 py-1 truncate">
+                      {routesData.origin?.name?.split(',')[0]} → {routesData.destination?.name?.split(',')[0]}
+                    </div>
+
+                    {/* Optimal Departure Time Advisor */}
+                    {(() => {
+                      const activeRoute = routesData.routes.find((r) => r.id === (selectedRouteId || routesData.routes[0].id)) || routesData.routes[0];
+                      const cong = Number(routesData.stgnn_context?.predicted_avg_congestion ?? 32);
+                      const baseEta = Number(activeRoute?.duration_min || 15);
+                      const hourNow = new Date().getHours();
+                      const isPeak = (hourNow >= 8 && hourNow <= 10) || (hourNow >= 17 && hourNow <= 20);
+                      const windows = [
+                        { label: 'Now', mult: 1.0 },
+                        { label: '+15m', mult: isPeak ? 1.04 : 0.99 },
+                        { label: '+30m', mult: isPeak ? 0.95 : 1.02 },
+                        { label: '+60m', mult: isPeak ? 0.87 : (cong > 50 ? 0.92 : 1.01) },
+                      ].map((w) => ({
+                        ...w,
+                        eta: Math.max(2, Math.round(baseEta * w.mult)),
+                      }));
+                      const bestWindow = windows.reduce((best, cur) => (cur.eta < best.eta ? cur : best), windows[0]);
+                      return (
+                        <div className="p-2 rounded-xl bg-[#FAF8F5] border border-[#E8E2D9]">
+                          <div className="flex items-center justify-between mb-1.5">
+                            <span className="text-[9px] font-bold uppercase tracking-wider text-[#5C5047] flex items-center gap-1">
+                              <Clock className="w-3 h-3 text-[#A86032]" />
+                              Departure Time Advisor
+                            </span>
+                            <span className="text-[9px] font-bold text-[#1E5631] bg-[#EAF2EC] px-1.5 py-0.5 rounded">
+                              Best: {bestWindow.label}
+                            </span>
+                          </div>
+                          <div className="grid grid-cols-4 gap-1">
+                            {windows.map((w) => {
+                              const isBest = w.label === bestWindow.label;
+                              return (
+                                <div
+                                  key={w.label}
+                                  className={`rounded-lg px-1 py-1 text-center border text-[10px] ${
+                                    isBest
+                                      ? 'bg-[#EAF2EC] border-[#C4DFC8] text-[#1E5631]'
+                                      : 'bg-white border-[#E8E2D9] text-[#5C5047]'
+                                  }`}
+                                >
+                                  <span className="block font-bold">{w.label}</span>
+                                  <span className="block font-mono text-[10px]">{formatDuration(w.eta)}</span>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    })()}
 
                     <div className="space-y-2">
                       {routesData.routes.map((route) => {
@@ -1563,8 +1914,8 @@ export default function TrafficMap2D({
                             }}
                             className={`p-3 rounded-2xl border cursor-pointer transition-all ${
                               isSelected
-                                ? 'bg-[#FAF8F5]/90 border-[#A86032] shadow-sm ring-2 ring-[#A86032]/20 backdrop-blur-md'
-                                : 'bg-[#FFFFFF]/50 border-[#E8E2D9]/60 hover:bg-[#FFFFFF]/80 backdrop-blur-md'
+                                ? 'bg-[#FAF8F5]/95 border-[#A86032] shadow-sm ring-2 ring-[#A86032]/20 backdrop-blur-md'
+                                : 'bg-[#FFFFFF]/80 border-[#E8E2D9] hover:bg-[#FFFFFF] backdrop-blur-md'
                             }`}
                           >
                             <div className="flex items-center justify-between gap-2">
@@ -1581,29 +1932,28 @@ export default function TrafficMap2D({
                             </div>
 
                             {/* Route Metrics: Duration & Distance */}
-                            <div className="mt-2 flex items-baseline justify-between">
-                              <div className="flex items-baseline gap-1.5">
+                            <div className="mt-2 flex items-baseline justify-between gap-2">
+                              <div className="flex items-baseline gap-1.5 flex-wrap">
                                 <span className="text-xl font-mono font-black text-[#231E1A]">
-                                  {route.duration_min}
+                                  {formatDuration(route.duration_min)}
                                 </span>
-                                <span className="text-xs font-bold text-[#64564B]">min</span>
                                 {route.delay_min > 0 && (
-                                  <span className="text-[10px] font-semibold text-[#C47D3B] ml-1">
+                                  <span className="text-[10px] font-semibold text-[#8E4F28]">
                                     (+{route.delay_min}m delay)
                                   </span>
                                 )}
                               </div>
 
-                              <div className="text-right">
+                              <div className="text-right shrink-0">
                                 <span className="text-sm font-mono font-bold text-[#362E28]">
                                   {route.distance_km}
                                 </span>
-                                <span className="text-[10px] text-[#64564B] ml-0.5">km</span>
+                                <span className="text-[10px] text-[#5C5047] ml-0.5">km</span>
                               </div>
                             </div>
 
                             {/* Traffic Status Indicator */}
-                            <div className="mt-1.5 flex items-center justify-between text-[10px] pt-1.5 border-t border-[#E8E2D9]/60 text-[#64564B] gap-1.5">
+                            <div className="mt-1.5 flex items-center justify-between text-[10px] pt-1.5 border-t border-[#E8E2D9]/60 text-[#5C5047] gap-1.5">
                               <span className="flex items-center gap-1 font-medium truncate">
                                 <span className={`w-2 h-2 rounded-full shrink-0 ${
                                   route.traffic_status === 'Optimal Flow' 
@@ -1611,13 +1961,13 @@ export default function TrafficMap2D({
                                     : (route.traffic_status === 'Steady Flow' ? 'bg-[#A86032]' : 'bg-[#C47D3B]')
                                 }`}></span>
                                 {route.traffic_status}
-                                {route.stgnn_predicted_speed && (
-                                  <span className="ml-1 font-mono text-[9px] px-1.5 py-0.5 rounded bg-[#EAF2EC] text-[#2D6A4F] font-semibold">
+                                {route.stgnn_predicted_speed && routesData.direct_distance_km <= 80 && (
+                                  <span className="ml-1 font-mono text-[9px] px-1.5 py-0.5 rounded bg-[#EAF2EC] text-[#1E5631] font-semibold">
                                     ST-GNN {route.stgnn_predicted_speed} km/h
                                   </span>
                                 )}
                               </span>
-                              <span className={`font-semibold shrink-0 ${isSelected ? 'text-[#A86032]' : 'text-[#64564B]'}`}>
+                              <span className={`font-semibold shrink-0 ${isSelected ? 'text-[#A86032]' : 'text-[#5C5047]'}`}>
                                 {isSelected ? 'Active Route' : 'Click to select'}
                               </span>
                             </div>

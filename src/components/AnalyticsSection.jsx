@@ -12,6 +12,7 @@ import {
   CheckCircle2
 } from 'lucide-react';
 import UnifiedSearchBar from './UnifiedSearchBar';
+import HistoricalDataExplorer from './HistoricalDataExplorer';
 
 export default function AnalyticsSection({ currentLocation, onLocationChange }) {
   const [hoveredHour, setHoveredHour] = useState(null);
@@ -447,6 +448,9 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
           </div>
         </div>
       </div>
+
+      {/* Historical Traffic Observations Explorer (Supabase Live / Local CSV Fallback) */}
+      <HistoricalDataExplorer />
     </div>
   );
 }
