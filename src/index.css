@@ -2,14 +2,115 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  html {
-    color-scheme: dark;
-  }
+/* Default Theme: Midnight Titanium Dark */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --uf-canvas: 11 14 20;
+  --uf-card: 19 24 35;
+  --uf-well: 15 20 30;
+  --uf-elevated: 30 41 59;
+  --uf-border: 35 45 66;
+  --uf-border-strong: 51 65 85;
+  --uf-ink: 248 250 252;
+  --uf-secondary: 203 213 225;
+  --uf-muted: 148 163 184;
+  --uf-accent: 56 189 248;
+  --uf-accent-strong: 3 105 161;
+  --uf-cta: 56 189 248;
+  --uf-cta-ink: 9 12 18;
+  --uf-chrome: 15 23 42;
+  --uf-chrome-well: 23 32 51;
+  --uf-chrome-border: 38 50 72;
+  --uf-chrome-ink: 248 250 252;
+  --uf-chrome-muted: 148 163 184;
+  --uf-ok-bg: 6 78 59;
+  --uf-ok-ink: 52 211 153;
+  --uf-ok-bdr: 16 185 129;
+  --uf-warn-bg: 12 74 110;
+  --uf-warn-ink: 125 211 252;
+  --uf-warn-bdr: 56 189 248;
+  --uf-err-bg: 76 5 25;
+  --uf-err-ink: 251 113 133;
+  --uf-err-bdr: 244 63 94;
+  --uf-grid: 30 41 59;
+  --uf-dot: 11 14 20;
+}
 
+/* Executive Bright Theme: Arctic Pearl & Royal Blue */
+[data-theme="bright"] {
+  color-scheme: light;
+  --uf-canvas: 248 250 252;
+  --uf-card: 255 255 255;
+  --uf-well: 241 245 249;
+  --uf-elevated: 226 232 240;
+  --uf-border: 226 232 240;
+  --uf-border-strong: 203 213 225;
+  --uf-ink: 15 23 42;
+  --uf-secondary: 51 65 85;
+  --uf-muted: 71 85 105;
+  --uf-accent: 37 99 235;
+  --uf-accent-strong: 29 78 216;
+  --uf-cta: 37 99 235;
+  --uf-cta-ink: 255 255 255;
+  --uf-chrome: 255 255 255;
+  --uf-chrome-well: 241 245 249;
+  --uf-chrome-border: 226 232 240;
+  --uf-chrome-ink: 15 23 42;
+  --uf-chrome-muted: 71 85 105;
+  --uf-ok-bg: 236 253 245;
+  --uf-ok-ink: 4 120 87;
+  --uf-ok-bdr: 167 243 208;
+  --uf-warn-bg: 239 246 255;
+  --uf-warn-ink: 29 78 216;
+  --uf-warn-bdr: 191 219 254;
+  --uf-err-bg: 255 241 242;
+  --uf-err-ink: 190 18 60;
+  --uf-err-bdr: 254 205 211;
+  --uf-grid: 226 232 240;
+  --uf-dot: 255 255 255;
+}
+
+/* Hybrid Mixed Theme: Dark Slate Chrome + Crisp Bright Cards */
+[data-theme="mixed"] {
+  color-scheme: light;
+  --uf-canvas: 238 242 247;
+  --uf-card: 255 255 255;
+  --uf-well: 241 245 249;
+  --uf-elevated: 226 232 240;
+  --uf-border: 203 213 225;
+  --uf-border-strong: 148 163 184;
+  --uf-ink: 15 23 42;
+  --uf-secondary: 51 65 85;
+  --uf-muted: 71 85 105;
+  --uf-accent: 2 132 199;
+  --uf-accent-strong: 3 105 161;
+  --uf-cta: 3 105 161;
+  --uf-cta-ink: 255 255 255;
+  --uf-chrome: 15 23 42;
+  --uf-chrome-well: 30 41 59;
+  --uf-chrome-border: 38 50 72;
+  --uf-chrome-ink: 248 250 252;
+  --uf-chrome-muted: 148 163 184;
+  --uf-ok-bg: 236 253 245;
+  --uf-ok-ink: 4 120 87;
+  --uf-ok-bdr: 167 243 208;
+  --uf-warn-bg: 240 249 255;
+  --uf-warn-ink: 3 105 161;
+  --uf-warn-bdr: 186 230 253;
+  --uf-err-bg: 255 241 242;
+  --uf-err-ink: 190 18 60;
+  --uf-err-bdr: 254 205 211;
+  --uf-grid: 226 232 240;
+  --uf-dot: 255 255 255;
+}
+
+@layer base {
   html, body {
     overflow-x: hidden;
-    @apply bg-[#0B0E14] text-[#F8FAFC] font-sans tracking-tight;
+    background-color: rgb(var(--uf-canvas));
+    color: rgb(var(--uf-ink));
+    @apply font-sans tracking-tight;
   }
 
   button, a, [role="button"] {
@@ -17,13 +118,13 @@
   }
 
   :focus-visible {
-    outline: 2px solid #38BDF8;
+    outline: 2px solid rgb(var(--uf-accent));
     outline-offset: 2px;
   }
 
   select, option {
-    background-color: #0F141E;
-    color: #F8FAFC;
+    background-color: rgb(var(--uf-well));
+    color: rgb(var(--uf-ink));
   }
 }
 
@@ -36,7 +137,6 @@
   }
 }
 
-/* Custom scrollbars in Midnight Titanium Dark */
 ::-webkit-scrollbar {
   width: 6px;
   height: 0px;
@@ -46,14 +146,14 @@
   display: none;
 }
 ::-webkit-scrollbar-track {
-  background: #0B0E14;
+  background: rgb(var(--uf-canvas));
 }
 ::-webkit-scrollbar-thumb {
-  background: #243045;
+  background: rgb(var(--uf-border-strong));
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #38BDF8;
+  background: rgb(var(--uf-accent));
 }
 
 /* No scrollbar utility */
@@ -65,59 +165,73 @@
   scrollbar-width: none;
 }
 
-/* Midnight Titanium Glassmorphic Card & Hero Surfaces */
+/* Theme-Aware Spotlight Chrome Bar & Hero Strips (Dark in dark/mixed, Clean Crisp White/Blue in bright) */
 .noir-velvet {
-  background: linear-gradient(135deg, rgba(17, 24, 39, 0.94) 0%, rgba(19, 28, 46, 0.92) 55%, rgba(15, 23, 42, 0.96) 100%);
+  background-color: rgb(var(--uf-chrome) / 0.96);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(56, 189, 248, 0.24);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    0 18px 40px -14px rgba(0, 0, 0, 0.65);
-  color: #F8FAFC;
+  border: 1px solid rgb(var(--uf-chrome-border));
+  box-shadow: 0 14px 34px -14px rgba(15, 23, 42, 0.25);
+  color: rgb(var(--uf-chrome-ink));
+}
+
+[data-theme="dark"] .noir-velvet,
+[data-theme="mixed"] .noir-velvet {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(19, 28, 46, 0.95) 55%, rgba(15, 23, 42, 0.98) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 16px 36px -14px rgba(0, 0, 0, 0.45);
 }
 
 .luxury-card {
-  background: linear-gradient(180deg, rgba(19, 24, 35, 0.90) 0%, rgba(14, 19, 29, 0.88) 100%);
+  background-color: rgb(var(--uf-card) / 0.93);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(148, 163, 184, 0.14);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.05),
-    0 12px 30px -14px rgba(0, 0, 0, 0.55);
+  border: 1px solid rgb(var(--uf-border));
+  box-shadow: 0 10px 26px -12px rgba(15, 23, 42, 0.10);
+}
+
+[data-theme="dark"] .luxury-card {
+  background: linear-gradient(180deg, rgba(19, 24, 35, 0.92) 0%, rgba(14, 19, 29, 0.90) 100%);
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 14px 32px -14px rgba(0, 0, 0, 0.58);
 }
 
 .glass-panel {
-  background: rgba(19, 24, 35, 0.88);
+  background-color: rgb(var(--uf-card) / 0.90);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(148, 163, 184, 0.16);
-  box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgb(var(--uf-border));
 }
 
 .glass-floating {
-  background: rgba(13, 17, 26, 0.94);
+  background-color: rgb(var(--uf-card) / 0.96);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
-  border: 1px solid rgba(56, 189, 248, 0.22);
-  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  border: 1px solid rgb(var(--uf-border-strong));
+  box-shadow: 0 20px 44px -12px rgba(15, 23, 42, 0.25);
+}
+
+[data-theme="dark"] .glass-floating {
+  background: rgba(13, 17, 26, 0.94);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.78);
 }
 
 .canvas-dots {
-  background-image: radial-gradient(rgba(148, 163, 184, 0.10) 1px, transparent 1px);
+  background-image: radial-gradient(rgb(var(--uf-muted) / 0.18) 1px, transparent 1px);
   background-size: 26px 26px;
 }
 
-/* Dark Titanium tint on Leaflet popups */
+/* Theme-Aware Leaflet Popups */
 .leaflet-popup-content-wrapper,
 .leaflet-popup-tip {
-  background: #131823 !important;
-  color: #F8FAFC !important;
-  border: 1px solid rgba(148, 163, 184, 0.22) !important;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6) !important;
+  background: rgb(var(--uf-card)) !important;
+  color: rgb(var(--uf-ink)) !important;
+  border: 1px solid rgb(var(--uf-border-strong)) !important;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.28) !important;
 }
 .leaflet-container a.leaflet-popup-close-button {
-  color: #94A3B8 !important;
+  color: rgb(var(--uf-muted)) !important;
 }
 
 /* Pulse radar effect */

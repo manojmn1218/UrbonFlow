@@ -59,20 +59,20 @@ export default function OverviewCommandDeck({
         onLocationChange={onLocationChange} 
       />
 
-      {/* 1. LUXURY EMERALD VELVET SURGE TELEMETRY COMMAND STRIP */}
+      {/* 1. THEME-AWARE SURGE TELEMETRY COMMAND STRIP */}
       <div className="p-3.5 sm:px-5 sm:py-3.5 rounded-2xl noir-velvet flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-[#38BDF8]/18 border border-[#38BDF8]/45 text-[#38BDF8] flex-shrink-0">
-            <Sparkles className="w-4 h-4 text-[#38BDF8]" />
+          <div className="p-2.5 rounded-xl bg-uf-accent/15 border border-uf-accent/45 text-uf-accent flex-shrink-0">
+            <Sparkles className="w-4 h-4 text-uf-accent" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#38BDF8]">
+              <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-uf-accent">
                 AI Traffic Telemetry Executive Brief
               </span>
             </div>
-            <p className="text-xs font-medium text-[#E2E8F0] mt-0.5">
-              {shortName}: {corridors[0]?.name || "Main Corridor"} throughput at <strong className="font-mono text-[#38BDF8]">{currentLocation?.currentSpeed || 42} km/h</strong>. {currentLocation?.predictions?.[activeHorizon]?.action || "Dynamic traffic pacing active."}
+            <p className="text-xs font-medium text-uf-chrome-muted mt-0.5">
+              <strong className="text-uf-chrome-ink">{shortName}</strong>: {corridors[0]?.name || "Main Corridor"} throughput at <strong className="font-mono text-uf-accent">{currentLocation?.currentSpeed || 42} km/h</strong>. {currentLocation?.predictions?.[activeHorizon]?.action || "Dynamic traffic pacing active."}
             </p>
           </div>
         </div>
@@ -80,15 +80,15 @@ export default function OverviewCommandDeck({
           <button
             type="button"
             onClick={() => onSwitchView('traffic_map')}
-            className="px-3.5 py-1.5 rounded-xl bg-[#161D2B]/10 hover:bg-[#161D2B]/18 text-[#F8FAFC] text-xs font-semibold border border-[#38BDF8]/35 hover:border-[#38BDF8]/70 transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+            className="px-3.5 py-1.5 rounded-xl bg-uf-chrome-well hover:border-uf-accent/70 text-uf-chrome-ink text-xs font-semibold border border-uf-chrome-border transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
           >
-            <Map className="w-3.5 h-3.5 text-[#38BDF8]" />
+            <Map className="w-3.5 h-3.5 text-uf-accent" />
             <span>Open GIS Map</span>
           </button>
           <button
             type="button"
             onClick={() => onSwitchView('predictions')}
-            className="px-3.5 py-1.5 rounded-xl bg-[#38BDF8] hover:bg-[#7DD3FC] text-[#090C12] text-xs font-extrabold transition-all flex items-center gap-1 whitespace-nowrap shadow-sm cursor-pointer"
+            className="px-3.5 py-1.5 rounded-xl bg-uf-cta hover:opacity-90 text-uf-cta-ink text-xs font-extrabold transition-all flex items-center gap-1 whitespace-nowrap shadow-sm cursor-pointer"
           >
             <span>Inference</span>
             <ArrowRight className="w-3 h-3" />
@@ -100,42 +100,42 @@ export default function OverviewCommandDeck({
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div 
           onClick={() => onSwitchView('analytics')}
-          className="luxury-card p-3.5 rounded-2xl border-t-2 border-t-[#38BDF8]/70 hover:-translate-y-0.5 transition-all cursor-pointer group"
+          className="luxury-card p-3.5 rounded-2xl border-t-2 border-t-uf-accent/70 hover:-translate-y-0.5 transition-all cursor-pointer group"
         >
-          <div className="flex items-center justify-between text-[10px] text-[#94A3B8] font-bold uppercase tracking-widest mb-1">
+          <div className="flex items-center justify-between text-[10px] text-uf-muted font-bold uppercase tracking-widest mb-1">
             <span>Average Speed</span>
-            <span className={`font-mono font-bold text-xs ${kpis.avgSpeed?.trend === 'down' ? 'text-[#FB7185]' : 'text-[#10B981]'}`}>
+            <span className={`font-mono font-bold text-xs ${kpis.avgSpeed?.trend === 'down' ? 'text-uf-err-ink' : 'text-uf-ok-ink'}`}>
               {kpis.avgSpeed?.change || "+2.5%"}
             </span>
           </div>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-2xl font-extrabold font-mono text-[#F8FAFC] tracking-tight">
+            <span className="text-2xl font-extrabold font-mono text-uf-ink tracking-tight">
               {kpis.avgSpeed?.value || 42.6}
             </span>
-            <span className="text-xs font-semibold text-[#94A3B8]">km/h</span>
+            <span className="text-xs font-semibold text-uf-muted">km/h</span>
           </div>
-          <span className="text-[10px] text-[#94A3B8] block mt-0.5">Free-Flow: {kpis.avgSpeed?.optimal || 60} km/h target</span>
+          <span className="text-[10px] text-uf-muted block mt-0.5">Free-Flow: {kpis.avgSpeed?.optimal || 60} km/h target</span>
         </div>
 
         <div 
           onClick={() => onSwitchView('analytics')}
-          className="luxury-card p-3.5 rounded-2xl border-t-2 border-t-[#38BDF8]/70 hover:-translate-y-0.5 transition-all cursor-pointer group"
+          className="luxury-card p-3.5 rounded-2xl border-t-2 border-t-uf-accent/70 hover:-translate-y-0.5 transition-all cursor-pointer group"
         >
-          <div className="flex items-center justify-between text-[10px] text-[#94A3B8] font-bold uppercase tracking-widest mb-1">
+          <div className="flex items-center justify-between text-[10px] text-uf-muted font-bold uppercase tracking-widest mb-1">
             <span>Congestion Level</span>
             <span className={`font-bold text-xs ${
-              (kpis.congestionLevel?.value || 30) > 70 ? 'text-[#FB7185]' : (kpis.congestionLevel?.value || 30) > 40 ? 'text-[#38BDF8]' : 'text-[#10B981]'
+              (kpis.congestionLevel?.value || 30) > 70 ? 'text-uf-err-ink' : (kpis.congestionLevel?.value || 30) > 40 ? 'text-uf-accent' : 'text-uf-ok-ink'
             }`}>
               {kpis.congestionLevel?.status || "Moderate"}
             </span>
           </div>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-2xl font-extrabold font-mono text-[#F8FAFC] tracking-tight">
+            <span className="text-2xl font-extrabold font-mono text-uf-ink tracking-tight">
               {kpis.congestionLevel?.value || 35}%
             </span>
-            <span className="text-xs font-semibold text-[#94A3B8]">{kpis.congestionLevel?.change || "-3.2%"}</span>
+            <span className="text-xs font-semibold text-uf-muted">{kpis.congestionLevel?.change || "-3.2%"}</span>
           </div>
-          <div className="w-full bg-[#1E293B] rounded-full h-1.5 mt-1.5 overflow-hidden">
+          <div className="w-full bg-uf-elevated rounded-full h-1.5 mt-1.5 overflow-hidden">
             <div 
               className="h-full rounded-full transition-all duration-500" 
               style={{ 
@@ -148,44 +148,44 @@ export default function OverviewCommandDeck({
 
         <div 
           onClick={() => onSwitchView('traffic_map')}
-          className="luxury-card p-3.5 rounded-2xl border-t-2 border-t-[#38BDF8]/70 hover:-translate-y-0.5 transition-all cursor-pointer group"
+          className="luxury-card p-3.5 rounded-2xl border-t-2 border-t-uf-accent/70 hover:-translate-y-0.5 transition-all cursor-pointer group"
         >
-          <div className="flex items-center justify-between text-[10px] text-[#94A3B8] font-bold uppercase tracking-widest mb-1">
+          <div className="flex items-center justify-between text-[10px] text-uf-muted font-bold uppercase tracking-widest mb-1">
             <span>Active Sector Probes</span>
-            <span className="text-[#34D399] font-mono font-bold text-xs">
+            <span className="text-uf-ok-ink font-mono font-bold text-xs">
               {kpis.activeSensors?.rate || 98.4}% Rate
             </span>
           </div>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-2xl font-extrabold font-mono text-[#F8FAFC] tracking-tight">
+            <span className="text-2xl font-extrabold font-mono text-uf-ink tracking-tight">
               {kpis.activeSensors?.online || 840}
             </span>
-            <span className="text-xs text-[#94A3B8]">/ {kpis.activeSensors?.total || 860}</span>
+            <span className="text-xs text-uf-muted">/ {kpis.activeSensors?.total || 860}</span>
           </div>
-          <span className="text-[10px] text-[#94A3B8] block mt-0.5 truncate">
+          <span className="text-[10px] text-uf-muted block mt-0.5 truncate">
             {currentLocation?.isRealtime ? "TomTom Flow API Verified" : "Autonomous Radar Loops"}
           </span>
         </div>
 
         <div 
           onClick={() => onSwitchView('predictions')}
-          className="luxury-card p-3.5 rounded-2xl border-t-2 border-t-[#38BDF8]/70 hover:-translate-y-0.5 transition-all cursor-pointer group"
+          className="luxury-card p-3.5 rounded-2xl border-t-2 border-t-uf-accent/70 hover:-translate-y-0.5 transition-all cursor-pointer group"
         >
-          <div className="flex items-center justify-between text-[10px] text-[#94A3B8] font-bold uppercase tracking-widest mb-1">
+          <div className="flex items-center justify-between text-[10px] text-uf-muted font-bold uppercase tracking-widest mb-1">
             <span>Forecast Surge</span>
-            <span className="text-[#38BDF8] font-mono font-bold text-xs">
+            <span className="text-uf-accent font-mono font-bold text-xs">
               +{activeHorizon}
             </span>
           </div>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-xl sm:text-2xl font-extrabold font-mono text-[#F8FAFC] tracking-tight truncate">
+            <span className="text-xl sm:text-2xl font-extrabold font-mono text-uf-ink tracking-tight truncate">
               {currentLocation?.predictions?.[activeHorizon]?.speed ? `${currentLocation.predictions[activeHorizon].speed} km/h` : (kpis.predictedTraffic?.value || "Moderate")}
             </span>
-            <span className="text-xs font-semibold text-[#38BDF8] font-mono">
+            <span className="text-xs font-semibold text-uf-accent font-mono">
               {currentLocation?.predictions?.[activeHorizon]?.confidence ? `${currentLocation.predictions[activeHorizon].confidence}%` : (kpis.predictedTraffic?.confidence || "95.4%")}
             </span>
           </div>
-          <span className="text-[10px] text-[#94A3B8] block mt-0.5 truncate">
+          <span className="text-[10px] text-uf-muted block mt-0.5 truncate">
             {currentLocation?.predictions?.[activeHorizon]?.risk || kpis.predictedTraffic?.description || "ST-GNN forecast profile"}
           </span>
         </div>
@@ -196,29 +196,29 @@ export default function OverviewCommandDeck({
         {/* LEFT COLUMN (7 COLS): 24-HOUR DYNAMICS + CONNECTED CORRIDORS */}
         <div className="lg:col-span-7 flex flex-col gap-3.5">
           {/* Card 1: 24-Hour Velocity & Delay Dynamics */}
-          <div className="luxury-card p-4 sm:p-5 rounded-2xl border border-[#232D42] shadow-xs flex flex-col justify-between">
+          <div className="luxury-card p-4 sm:p-5 rounded-2xl border border-uf-border shadow-xs flex flex-col justify-between">
             <div>
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#232D42]/70">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-uf-border/70">
                 <div>
                   <div className="flex items-center gap-2">
-                    <BarChart3 className="w-5 h-5 text-[#38BDF8]" />
-                    <h3 className="text-base font-bold text-[#F8FAFC]">
+                    <BarChart3 className="w-5 h-5 text-uf-accent" />
+                    <h3 className="text-base font-bold text-uf-ink">
                       {shortName} — Traffic Velocity & Delay Dynamics
                     </h3>
                   </div>
-                  <p className="text-xs text-[#94A3B8] mt-0.5">
+                  <p className="text-xs text-uf-muted mt-0.5">
                     Continuous 24-hour speed (km/h) vs congestion delay (%) across monitored arteries
                   </p>
                 </div>
-                <div className="flex items-center gap-1.5 bg-[#0F141E] border border-[#232D42] p-1 rounded-xl text-xs">
+                <div className="flex items-center gap-1.5 bg-uf-well border border-uf-border p-1 rounded-xl text-xs">
                   {['both', 'speed', 'congestion'].map((f) => (
                     <button
                       key={f}
                       onClick={() => setActiveCurveFilter(f)}
                       className={`px-2.5 py-1 rounded-lg font-semibold capitalize transition-all ${
                         activeCurveFilter === f 
-                          ? f === 'congestion' ? 'bg-[#BE123C] text-white shadow-xs' : 'bg-[#0369A1] text-white shadow-xs' 
-                          : 'text-[#94A3B8] hover:text-[#F8FAFC]'
+                          ? f === 'congestion' ? 'bg-[#BE123C] text-white shadow-xs' : 'bg-uf-cta text-uf-cta-ink shadow-xs' 
+                          : 'text-uf-muted hover:text-uf-ink'
                       }`}
                     >
                       {f}
@@ -227,20 +227,20 @@ export default function OverviewCommandDeck({
                 </div>
               </div>
 
-              <div className="flex items-center justify-between text-xs text-[#94A3B8] mt-3 mb-1.5">
+              <div className="flex items-center justify-between text-xs text-uf-muted mt-3 mb-1.5">
                 <div className="flex items-center gap-4">
                   {(activeCurveFilter === 'both' || activeCurveFilter === 'speed') && (
-                    <span className="flex items-center gap-1.5 text-[#F8FAFC] font-semibold">
-                      <span className="w-3.5 h-1 bg-[#38BDF8] rounded-full"></span> Flow Speed (km/h)
+                    <span className="flex items-center gap-1.5 text-uf-ink font-semibold">
+                      <span className="w-3.5 h-1 bg-uf-accent rounded-full"></span> Flow Speed (km/h)
                     </span>
                   )}
                   {(activeCurveFilter === 'both' || activeCurveFilter === 'congestion') && (
-                    <span className="flex items-center gap-1.5 text-[#F8FAFC] font-semibold">
+                    <span className="flex items-center gap-1.5 text-uf-ink font-semibold">
                       <span className="w-3.5 h-1 bg-[#FB7185] rounded-full border-dashed border-b"></span> Congestion Index (%)
                     </span>
                   )}
                 </div>
-                <span className="font-mono text-[11px] text-[#94A3B8] font-medium">
+                <span className="font-mono text-[11px] text-uf-muted font-medium">
                   {currentLocation?.dataSource || "Real-Time Telemetry"}
                 </span>
               </div>
@@ -250,8 +250,8 @@ export default function OverviewCommandDeck({
                 <svg viewBox="0 0 600 200" className="w-full h-full overflow-visible">
                   <defs>
                     <linearGradient id="speedAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.22" />
-                      <stop offset="100%" stopColor="#38BDF8" stopOpacity="0.01" />
+                      <stop offset="0%" stopColor="rgb(var(--uf-accent))" stopOpacity="0.22" />
+                      <stop offset="100%" stopColor="rgb(var(--uf-accent))" stopOpacity="0.01" />
                     </linearGradient>
                     <linearGradient id="congAreaGrad" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%" stopColor="#FB7185" stopOpacity="0.20" />
@@ -260,28 +260,28 @@ export default function OverviewCommandDeck({
                   </defs>
 
                   {/* Clean, visible gridlines */}
-                  <line x1="45" y1="20" x2="585" y2="20" stroke="#1E293B" strokeDasharray="3 3" />
-                  <line x1="45" y1="73" x2="585" y2="73" stroke="#1E293B" strokeDasharray="3 3" />
-                  <line x1="45" y1="126" x2="585" y2="126" stroke="#1E293B" strokeDasharray="3 3" />
-                  <line x1="45" y1="180" x2="585" y2="180" stroke="#334155" />
+                  <line x1="45" y1="20" x2="585" y2="20" stroke="rgb(var(--uf-grid))" strokeDasharray="3 3" />
+                  <line x1="45" y1="73" x2="585" y2="73" stroke="rgb(var(--uf-grid))" strokeDasharray="3 3" />
+                  <line x1="45" y1="126" x2="585" y2="126" stroke="rgb(var(--uf-grid))" strokeDasharray="3 3" />
+                  <line x1="45" y1="180" x2="585" y2="180" stroke="rgb(var(--uf-border-strong))" />
 
-                  <text x="35" y="24" fill="#94A3B8" fontSize="10" fontWeight="600" textAnchor="end" fontFamily="monospace">80</text>
-                  <text x="35" y="77" fill="#94A3B8" fontSize="10" fontWeight="600" textAnchor="end" fontFamily="monospace">50</text>
-                  <text x="35" y="130" fill="#94A3B8" fontSize="10" fontWeight="600" textAnchor="end" fontFamily="monospace">25</text>
-                  <text x="35" y="183" fill="#94A3B8" fontSize="10" fontWeight="600" textAnchor="end" fontFamily="monospace">0</text>
+                  <text x="35" y="24" fill="rgb(var(--uf-muted))" fontSize="10" fontWeight="600" textAnchor="end" fontFamily="monospace">80</text>
+                  <text x="35" y="77" fill="rgb(var(--uf-muted))" fontSize="10" fontWeight="600" textAnchor="end" fontFamily="monospace">50</text>
+                  <text x="35" y="130" fill="rgb(var(--uf-muted))" fontSize="10" fontWeight="600" textAnchor="end" fontFamily="monospace">25</text>
+                  <text x="35" y="183" fill="rgb(var(--uf-muted))" fontSize="10" fontWeight="600" textAnchor="end" fontFamily="monospace">0</text>
 
                   {(activeCurveFilter === 'both' || activeCurveFilter === 'speed') && (
                     <g>
                       <path d={speedArea} fill="url(#speedAreaGrad)" />
-                      <path d={speedLine} fill="none" stroke="#38BDF8" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                      <path d={speedLine} fill="none" stroke="rgb(var(--uf-accent))" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
                       {speedCoords.map((p, i) => (
                         <circle
                           key={i}
                           cx={p.x}
                           cy={p.y}
                           r={hoveredTrendHour === i ? "6" : "3.5"}
-                          fill="#0B0E14"
-                          stroke="#38BDF8"
+                          fill="rgb(var(--uf-dot))"
+                          stroke="rgb(var(--uf-accent))"
                           strokeWidth="2.5"
                           onMouseEnter={() => setHoveredTrendHour(i)}
                           onMouseLeave={() => setHoveredTrendHour(null)}
@@ -301,7 +301,7 @@ export default function OverviewCommandDeck({
                           cx={p.x}
                           cy={p.y}
                           r={hoveredTrendHour === i ? "5.5" : "3"}
-                          fill="#0B0E14"
+                          fill="rgb(var(--uf-dot))"
                           stroke="#FB7185"
                           strokeWidth="2"
                           onMouseEnter={() => setHoveredTrendHour(i)}
@@ -315,7 +315,7 @@ export default function OverviewCommandDeck({
                   {hourlyTrend.map((p, i) => {
                     const x = 55 + i * stepX;
                     return (
-                      <text key={i} x={x} y="196" fill="#94A3B8" fontSize="10" fontWeight="600" textAnchor="middle" fontFamily="monospace">
+                      <text key={i} x={x} y="196" fill="rgb(var(--uf-muted))" fontSize="10" fontWeight="600" textAnchor="middle" fontFamily="monospace">
                         {p.hour}
                       </text>
                     );
@@ -324,17 +324,17 @@ export default function OverviewCommandDeck({
               </div>
             </div>
 
-            <div className="mt-3 pt-2.5 border-t border-[#232D42]/70 flex items-center justify-between text-xs text-[#94A3B8]">
+            <div className="mt-3 pt-2.5 border-t border-uf-border/70 flex items-center justify-between text-xs text-uf-muted">
               {hoveredTrendHour !== null && hourlyTrend[hoveredTrendHour] ? (
-                <span className="font-semibold text-[#F8FAFC]">
-                  At {hourlyTrend[hoveredTrendHour].hour} — Speed: <strong className="text-[#38BDF8]">{hourlyTrend[hoveredTrendHour].speed} km/h</strong> | Congestion: <strong className="text-[#FB7185]">{hourlyTrend[hoveredTrendHour].congestion}%</strong>
+                <span className="font-semibold text-uf-ink">
+                  At {hourlyTrend[hoveredTrendHour].hour} — Speed: <strong className="text-uf-accent">{hourlyTrend[hoveredTrendHour].speed} km/h</strong> | Congestion: <strong className="text-uf-err-ink">{hourlyTrend[hoveredTrendHour].congestion}%</strong>
                 </span>
               ) : (
                 <span>Hover over points to inspect specific velocity & congestion levels</span>
               )}
               <button
                 onClick={() => onSwitchView('analytics')}
-                className="text-xs font-bold text-[#38BDF8] hover:text-[#38BDF8] flex items-center gap-1"
+                className="text-xs font-bold text-uf-accent hover:text-uf-accent flex items-center gap-1"
               >
                 <span>Analytics</span>
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -343,12 +343,12 @@ export default function OverviewCommandDeck({
           </div>
 
           {/* Card 2: Connected Arterial Corridors */}
-          <div className="luxury-card p-4 rounded-2xl border border-[#232D42] shadow-xs">
+          <div className="luxury-card p-4 rounded-2xl border border-uf-border shadow-xs">
             <div className="flex items-center justify-between mb-2.5 px-0.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#94A3B8]">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-uf-muted">
                 Connected Arterial Corridors ({shortName})
               </span>
-              <span className="text-[10px] font-mono text-[#94A3B8]">Real-Time Speed & Delays</span>
+              <span className="text-[10px] font-mono text-uf-muted">Real-Time Speed & Delays</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {(corridors.length > 0 ? corridors : [
@@ -357,17 +357,17 @@ export default function OverviewCommandDeck({
                 { id: "CR-03", name: 'North Ring Road Bypass', speed: 54, length: '9.2 km', delay: 'Normal', colorClass: 'bg-emerald-500' },
                 { id: "CR-04", name: 'Financial Commercial Avenue', speed: 22, length: '3.1 km', delay: '+11m', colorClass: 'bg-red-500' },
               ]).map((route) => (
-                <div key={route.id} className="p-2.5 rounded-xl bg-[#0F141E] border border-[#232D42] flex items-center justify-between gap-2 shadow-2xs hover:bg-[#161D2B] transition-all">
+                <div key={route.id} className="p-2.5 rounded-xl bg-uf-well border border-uf-border flex items-center justify-between gap-2 shadow-2xs hover:bg-uf-card transition-all">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${route.colorClass || 'bg-[#CBD5E1]'}`}></span>
                     <div className="min-w-0">
-                      <h5 className="font-bold text-[#F8FAFC] text-xs truncate">{route.name}</h5>
-                      <span className="text-[10px] text-[#94A3B8]">{route.length}</span>
+                      <h5 className="font-bold text-uf-ink text-xs truncate">{route.name}</h5>
+                      <span className="text-[10px] text-uf-muted">{route.length}</span>
                     </div>
                   </div>
                   <div className="text-right flex-shrink-0">
-                    <span className="font-mono font-bold text-[#F8FAFC] text-xs block">{route.speed} km/h</span>
-                    <span className={`text-[10px] font-bold ${route.status === 'Severe' ? 'text-[#FB7185]' : route.status === 'Heavy' ? 'text-[#38BDF8]' : 'text-[#10B981]'}`}>
+                    <span className="font-mono font-bold text-uf-ink text-xs block">{route.speed} km/h</span>
+                    <span className={`text-[10px] font-bold ${route.status === 'Severe' ? 'text-uf-err-ink' : route.status === 'Heavy' ? 'text-uf-accent' : 'text-uf-ok-ink'}`}>
                       {route.delay}
                     </span>
                   </div>
@@ -387,16 +387,16 @@ export default function OverviewCommandDeck({
             onLocationChange={onLocationChange}
           />
 
-          <div className="luxury-card p-4 rounded-2xl border border-[#232D42] shadow-xs flex flex-col justify-between">
+          <div className="luxury-card p-4 rounded-2xl border border-uf-border shadow-xs flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between pb-2 mb-2.5 border-b border-[#232D42]/70">
+              <div className="flex items-center justify-between pb-2 mb-2.5 border-b border-uf-border/70">
                 <div className="flex items-center gap-1.5">
-                  <Flame className="w-4 h-4 text-[#FB7185]" />
-                  <h4 className="text-xs font-bold text-[#F8FAFC]">Critical Congestion Hotspots ({shortName})</h4>
+                  <Flame className="w-4 h-4 text-uf-err-ink" />
+                  <h4 className="text-xs font-bold text-uf-ink">Critical Congestion Hotspots ({shortName})</h4>
                 </div>
                 <button
                   onClick={() => onSwitchView('analytics')}
-                  className="text-[11px] font-bold text-[#38BDF8] hover:text-[#38BDF8] flex items-center gap-0.5"
+                  className="text-[11px] font-bold text-uf-accent hover:text-uf-accent flex items-center gap-0.5"
                 >
                   <span>All Hotspots</span>
                   <ChevronRight className="w-3 h-3" />
@@ -404,20 +404,20 @@ export default function OverviewCommandDeck({
               </div>
               <div className="space-y-2">
                 {hotspots.slice(0, 4).map((hotspot, idx) => (
-                  <div key={idx} className="p-2.5 rounded-xl bg-[#0F141E] border border-[#232D42] flex items-center justify-between text-xs">
+                  <div key={idx} className="p-2.5 rounded-xl bg-uf-well border border-uf-border flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2 min-w-0">
                       <span className={`w-5 h-5 rounded-md font-mono font-bold flex items-center justify-center text-[10px] flex-shrink-0 ${
-                        idx === 0 ? 'bg-[#4C0519]/50 text-[#FB7185]' : 'bg-[#0C4A6E]/35 text-[#38BDF8]'
+                        idx === 0 ? 'bg-uf-err-bg/60 text-uf-err-ink' : 'bg-uf-warn-bg/45 text-uf-accent'
                       }`}>
                         #{idx + 1}
                       </span>
                       <div className="min-w-0">
-                        <span className="font-bold text-[#F8FAFC] block text-xs truncate">{hotspot.name}</span>
-                        <span className="text-[10px] text-[#94A3B8]">{hotspot.speed} km/h • {hotspot.action}</span>
+                        <span className="font-bold text-uf-ink block text-xs truncate">{hotspot.name}</span>
+                        <span className="text-[10px] text-uf-muted">{hotspot.speed} km/h • {hotspot.action}</span>
                       </div>
                     </div>
                     <div className="text-right flex-shrink-0">
-                      <span className="font-mono font-bold text-[#FB7185] text-xs block">{hotspot.trend}</span>
+                      <span className="font-mono font-bold text-uf-err-ink text-xs block">{hotspot.trend}</span>
                     </div>
                   </div>
                 ))}
@@ -425,36 +425,36 @@ export default function OverviewCommandDeck({
             </div>
 
             {/* Ingestion & Telemetry Health Strip */}
-            <div className="mt-3 pt-2 border-t border-[#232D42]/70 flex items-center justify-between text-[11px] text-[#94A3B8]">
-              <span className="flex items-center gap-1.5 text-[#10B981] font-semibold">
+            <div className="mt-3 pt-2 border-t border-uf-border/70 flex items-center justify-between text-[11px] text-uf-muted">
+              <span className="flex items-center gap-1.5 text-uf-ok-ink font-semibold">
                 <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
                 Sensor Stream: 1,420 pkts/s
               </span>
-              <span className="font-mono text-[#94A3B8]">Drift: 0.012 PSI</span>
+              <span className="font-mono text-uf-muted">Drift: 0.012 PSI</span>
             </div>
           </div>
         </div>
       </div>
 
       {/* 4. FULL-WIDTH DAYTIME HOURLY LOAD DISTRIBUTION */}
-      <div className="luxury-card p-4 rounded-2xl border border-[#232D42] shadow-xs">
+      <div className="luxury-card p-4 rounded-2xl border border-uf-border shadow-xs">
         <div className="flex items-center justify-between mb-2.5">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#94A3B8] flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-[#38BDF8]" />
+          <span className="text-[11px] font-bold uppercase tracking-wider text-uf-muted flex items-center gap-1.5">
+            <Clock className="w-3.5 h-3.5 text-uf-accent" />
             {shortName} Daytime Hourly Load (06:00 – 20:00)
           </span>
-          <span className="text-[10px] font-mono text-[#94A3B8]">Congestion Relative Index</span>
+          <span className="text-[10px] font-mono text-uf-muted">Congestion Relative Index</span>
         </div>
         <div className="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-[repeat(15,minmax(0,1fr))] gap-1.5 sm:gap-2">
           {peakHours.map((hour, idx) => (
-            <div key={idx} className="bg-[#0F141E] p-2 rounded-xl border border-[#232D42] text-center">
-              <span className="text-[10px] font-mono text-[#94A3B8] block truncate">{hour.hour}</span>
+            <div key={idx} className="bg-uf-well p-2 rounded-xl border border-uf-border text-center">
+              <span className="text-[10px] font-mono text-uf-muted block truncate">{hour.hour}</span>
               <span className={`text-xs font-mono font-bold block mt-0.5 ${
-                hour.level === 'critical' ? 'text-[#FB7185]' : hour.level === 'high' ? 'text-[#38BDF8]' : 'text-[#F8FAFC]'
+                hour.level === 'critical' ? 'text-uf-err-ink' : hour.level === 'high' ? 'text-uf-accent' : 'text-uf-ink'
               }`}>
                 {hour.count}%
               </span>
-              <div className="w-full bg-[#1E293B] rounded-full h-1 mt-1 overflow-hidden">
+              <div className="w-full bg-uf-elevated rounded-full h-1 mt-1 overflow-hidden">
                 <div
                   className={`h-full rounded-full ${
                     hour.level === 'critical' ? 'bg-[#FB7185]' : hour.level === 'high' ? 'bg-[#0284C7]' : 'bg-[#CBD5E1]'
@@ -475,50 +475,50 @@ export default function OverviewCommandDeck({
 
       {/* 5. METROPOLITAN NETWORK PACING & INFRASTRUCTURE TELEMETRY STRIP */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="luxury-card p-3 rounded-2xl border border-[#232D42] shadow-xs flex items-center justify-between">
+        <div className="luxury-card p-3 rounded-2xl border border-uf-border shadow-xs flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-[#0F141E] text-[#10B981] border border-[#232D42]">
+            <div className="p-2 rounded-xl bg-uf-well text-uf-ok-ink border border-uf-border">
               <Radio className="w-3.5 h-3.5" />
             </div>
             <div>
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8] block">Signal Headway</span>
-              <span className="text-sm font-mono font-extrabold text-[#F8FAFC] block">+14s Green Wave</span>
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-uf-muted block">Signal Headway</span>
+              <span className="text-sm font-mono font-extrabold text-uf-ink block">+14s Green Wave</span>
             </div>
           </div>
         </div>
 
-        <div className="luxury-card p-3 rounded-2xl border border-[#232D42] shadow-xs flex items-center justify-between">
+        <div className="luxury-card p-3 rounded-2xl border border-uf-border shadow-xs flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-[#0F141E] text-[#F8FAFC] border border-[#232D42]">
+            <div className="p-2 rounded-xl bg-uf-well text-uf-ink border border-uf-border">
               <Activity className="w-3.5 h-3.5" />
             </div>
             <div>
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8] block">Dynamic VSL</span>
-              <span className="text-sm font-mono font-extrabold text-[#F8FAFC] block">45 km/h Pacing</span>
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-uf-muted block">Dynamic VSL</span>
+              <span className="text-sm font-mono font-extrabold text-uf-ink block">45 km/h Pacing</span>
             </div>
           </div>
         </div>
 
-        <div className="luxury-card p-3 rounded-2xl border border-[#232D42] shadow-xs flex items-center justify-between">
+        <div className="luxury-card p-3 rounded-2xl border border-uf-border shadow-xs flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-[#0F141E] text-[#38BDF8] border border-[#232D42]">
+            <div className="p-2 rounded-xl bg-uf-well text-uf-accent border border-uf-border">
               <Zap className="w-3.5 h-3.5" />
             </div>
             <div>
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8] block">Ramp Ingress</span>
-              <span className="text-sm font-mono font-extrabold text-[#F8FAFC] block">18 veh / min</span>
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-uf-muted block">Ramp Ingress</span>
+              <span className="text-sm font-mono font-extrabold text-uf-ink block">18 veh / min</span>
             </div>
           </div>
         </div>
 
-        <div className="luxury-card p-3 rounded-2xl border border-[#232D42] shadow-xs flex items-center justify-between">
+        <div className="luxury-card p-3 rounded-2xl border border-uf-border shadow-xs flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-[#0F141E] text-[#10B981] border border-[#232D42]">
+            <div className="p-2 rounded-xl bg-uf-well text-uf-ok-ink border border-uf-border">
               <CheckCircle2 className="w-3.5 h-3.5" />
             </div>
             <div>
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8] block">Idle Conserved</span>
-              <span className="text-sm font-mono font-extrabold text-[#F8FAFC] block">-15.4% Emissions</span>
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-uf-muted block">Idle Conserved</span>
+              <span className="text-sm font-mono font-extrabold text-uf-ink block">-15.4% Emissions</span>
             </div>
           </div>
         </div>

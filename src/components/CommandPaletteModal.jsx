@@ -83,26 +83,26 @@ export default function CommandPaletteModal({
       className="fixed inset-0 z-50 bg-[#05070B]/75 backdrop-blur-sm flex items-start justify-center pt-24 px-4 animate-in fade-in duration-200"
     >
       <div 
-        className="w-full max-w-xl luxury-card rounded-3xl border border-[#38BDF8]/50 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 text-[#F8FAFC]"
+        className="w-full max-w-xl luxury-card rounded-3xl border border-uf-accent/50 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 text-uf-ink"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Search Input Bar in Obsidian Velvet */}
+        {/* Theme-Aware Search Chrome Bar */}
         <div className="relative noir-velvet flex items-center px-4 py-3.5 rounded-t-3xl">
-          <Search className="w-5 h-5 text-[#38BDF8] mr-3 flex-shrink-0" />
+          <Search className="w-5 h-5 text-uf-accent mr-3 flex-shrink-0" />
           <input
             type="text"
             autoFocus
             value={query}
             onChange={(e) => handleQueryChange(e.target.value)}
             placeholder="Search any Bengaluru sub-location, city, or view..."
-            className="w-full bg-transparent border-none text-sm font-medium text-[#F8FAFC] placeholder-[#94A3B8] focus:outline-none"
+            className="w-full bg-transparent border-none text-sm font-medium text-uf-chrome-ink placeholder:text-uf-chrome-muted focus:outline-none"
           />
-          {isSearching && <Loader2 className="w-4 h-4 text-[#38BDF8] animate-spin mr-2" />}
+          {isSearching && <Loader2 className="w-4 h-4 text-uf-accent animate-spin mr-2" />}
           <button 
             type="button"
             onClick={onClose}
             aria-label="Close command palette"
-            className="p-1 rounded-lg text-[#CBD5E1] hover:text-white hover:bg-[#161D2B]/15 cursor-pointer"
+            className="p-1 rounded-lg text-uf-chrome-muted hover:text-uf-chrome-ink hover:bg-uf-chrome-well cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -113,7 +113,7 @@ export default function CommandPaletteModal({
           {/* Real-Time Location Search Results if query exists */}
           {searchResults.length > 0 && (
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#38BDF8] px-3 flex items-center gap-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-uf-accent px-3 flex items-center gap-1">
                 <Globe className="w-3 h-3" />
                 Live Global Places ({searchResults.length})
               </span>
@@ -123,20 +123,20 @@ export default function CommandPaletteModal({
                     key={i}
                     type="button"
                     onClick={() => handleSelectArea(res, 'traffic_map')}
-                    className="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-[#0F141E] text-xs transition-all text-left cursor-pointer"
+                    className="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-uf-well text-xs transition-all text-left cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <MapPin className="w-4 h-4 text-[#38BDF8] flex-shrink-0" />
+                      <MapPin className="w-4 h-4 text-uf-accent flex-shrink-0" />
                       <div className="min-w-0">
-                        <span className="font-bold text-[#F8FAFC] block truncate">
+                        <span className="font-bold text-uf-ink block truncate">
                           {res.shortName ? `${res.shortName} (${res.name})` : res.name}
                         </span>
-                        <span className="text-[10px] text-[#94A3B8] truncate block">
+                        <span className="text-[10px] text-uf-muted truncate block">
                           {res.landmark ? `${res.landmark} • ${res.code}` : res.address}
                         </span>
                       </div>
                     </div>
-                    <span className="text-[10px] font-mono font-bold text-[#38BDF8] bg-[#0F141E] border border-[#232D42] px-2 py-0.5 rounded flex-shrink-0">
+                    <span className="text-[10px] font-mono font-bold text-uf-accent bg-uf-well border border-uf-border px-2 py-0.5 rounded flex-shrink-0">
                       {res.code ? `${res.code} • Map` : 'Jump to Map'}
                     </span>
                   </button>
@@ -147,7 +147,7 @@ export default function CommandPaletteModal({
 
           {/* Quick Views */}
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#94A3B8] px-3">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-uf-muted px-3">
               Quick Views
             </span>
             <div className="grid grid-cols-2 gap-1.5 mt-1">
@@ -167,9 +167,9 @@ export default function CommandPaletteModal({
                       onSelectTab(item.tab);
                       onClose();
                     }}
-                    className="flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-[#0F141E] text-[#F8FAFC] hover:text-[#F8FAFC] text-xs font-semibold text-left transition-colors cursor-pointer"
+                    className="flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-uf-well text-uf-ink hover:text-uf-ink text-xs font-semibold text-left transition-colors cursor-pointer"
                   >
-                    <Icon className="w-4 h-4 text-[#38BDF8] flex-shrink-0" />
+                    <Icon className="w-4 h-4 text-uf-accent flex-shrink-0" />
                     <span className="truncate">{item.name}</span>
                   </button>
                 );
@@ -179,7 +179,7 @@ export default function CommandPaletteModal({
         </div>
 
         {/* Footer info */}
-        <div className="bg-[#0F141E] px-4 py-2.5 border-t border-[#232D42]/60 flex items-center justify-between text-[11px] text-[#94A3B8]">
+        <div className="bg-uf-well px-4 py-2.5 border-t border-uf-border/60 flex items-center justify-between text-[11px] text-uf-muted">
           <span>Tip: Press <strong>Esc</strong> to close</span>
           <span className="font-mono">UrbanFlow Universal Telemetry</span>
         </div>

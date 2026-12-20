@@ -1,5 +1,5 @@
 import React, { useState, Component, useRef, useEffect, useCallback } from 'react';
-import { LayoutDashboard, Map, Cpu, AlertCircle, Layers, Database, Search } from 'lucide-react';
+import { LayoutDashboard, Map, Cpu, AlertCircle, Layers, Database, Search, Moon, Sun, Contrast } from 'lucide-react';
 import OverviewCommandDeck from './components/OverviewCommandDeck';
 import TrafficMap2D from './components/TrafficMap2D';
 import AiStudioSection from './components/AiStudioSection';
@@ -59,8 +59,24 @@ export default function App() {
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isDiagnosticsOpen, setIsDiagnosticsOpen] = useState(false);
   const [bgIntensity, setBgIntensity] = useState('standard');
+  const [theme, setTheme] = useState(() => {
+    try {
+      const saved = window.localStorage.getItem('urbanflow_theme_v1');
+      return ['dark', 'mixed', 'bright'].includes(saved) ? saved : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
   const [health, setHealth] = useState(null);
   const contentContainerRef = useRef(null);
+
+  // Persist and apply HTML data-theme attribute (dark | mixed | bright)
+  useEffect(() => {
+    try {
+      document.documentElement.setAttribute('data-theme', theme);
+      window.localStorage.setItem('urbanflow_theme_v1', theme);
+    } catch {}
+  }, [theme]);
 
   // Hydrate initial Bengaluru Indiranagar corridor and check backend/Supabase health on mount
   useEffect(() => {
@@ -133,6 +149,7 @@ export default function App() {
             currentLocation={activeLocation}
             onLocationChange={setActiveLocation}
             isVisible={currentWindowIndex === 1}
+            theme={theme}
           />
         </div>
       ),
@@ -174,25 +191,26 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [currentWindowIndex, windows.length, handleSelectTab]);
 
-  // Dynamic atmospheric opacity & filter calibration in Midnight Titanium Dark
+  // Dynamic atmospheric opacity & filter calibration adapting to dark, mixed & bright themes
+  const isLightBackdrop = theme !== 'dark';
   const bgConfigs = {
     subtle: {
       opacity: 0.08,
-      filter: 'brightness(0.75) contrast(1.1) saturate(0.7)',
+      filter: isLightBackdrop ? 'brightness(1.06) contrast(0.95) saturate(0.8)' : 'brightness(0.75) contrast(1.1) saturate(0.7)',
       label: 'Subtle',
-      scrim: 'bg-gradient-to-b from-[#0B0E14]/95 via-[#0B0E14]/92 to-[#090C12]/96',
+      scrim: 'bg-gradient-to-b from-uf-canvas/95 via-uf-canvas/90 to-uf-canvas/95',
     },
     standard: {
       opacity: 0.14,
-      filter: 'brightness(0.8) contrast(1.15) saturate(0.85)',
+      filter: isLightBackdrop ? 'brightness(1.04) contrast(0.98) saturate(0.9)' : 'brightness(0.8) contrast(1.15) saturate(0.85)',
       label: 'Balanced',
-      scrim: 'bg-gradient-to-b from-[#0B0E14]/90 via-[#0B0E14]/82 to-[#090C12]/92',
+      scrim: 'bg-gradient-to-b from-uf-canvas/90 via-uf-canvas/82 to-uf-canvas/92',
     },
     vivid: {
       opacity: 0.22,
-      filter: 'brightness(0.85) contrast(1.2) saturate(1.0)',
+      filter: isLightBackdrop ? 'brightness(1.02) contrast(1.02) saturate(1.0)' : 'brightness(0.85) contrast(1.2) saturate(1.0)',
       label: 'Atmospheric',
-      scrim: 'bg-gradient-to-b from-[#0B0E14]/80 via-[#0B0E14]/68 to-[#090C12]/88',
+      scrim: 'bg-gradient-to-b from-uf-canvas/80 via-uf-canvas/68 to-uf-canvas/88',
     },
   };
   const activeBg = bgConfigs[bgIntensity] || bgConfigs.standard;
@@ -200,9 +218,15 @@ export default function App() {
   const isBackendOnline = health?.status === 'ok';
   const isSupabaseLive = Boolean(health?.supabase?.connected);
 
+  const THEME_OPTIONS = [
+    { id: 'dark', label: 'Dark', icon: Moon, title: 'Midnight Titanium Dark Theme' },
+    { id: 'mixed', label: 'Mixed', icon: Contrast, title: 'Hybrid Dark Chrome + Bright Cards' },
+    { id: 'bright', label: 'Bright', icon: Sun, title: 'Executive Bright Light Theme' },
+  ];
+
   return (
     <ErrorBoundary>
-      <div className="h-screen w-full bg-[#0B0E14] text-[#F8FAFC] font-sans antialiased selection:bg-[#38BDF8] selection:text-[#090C12] flex flex-col relative overflow-hidden">
+      <div className="h-screen w-full bg-uf-canvas text-uf-ink font-sans antialiased selection:bg-uf-accent selection:text-uf-cta-ink flex flex-col relative overflow-hidden">
         {/* Ambient Smart City Infrastructure Background Layer */}
         <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none canvas-dots">
           <picture>
@@ -218,18 +242,18 @@ export default function App() {
             />
           </picture>
 
-          {/* Architectural Gradient Scrim in Midnight Carbon */}
+          {/* Architectural Gradient Scrim */}
           <div className={`absolute inset-0 ${activeBg.scrim} backdrop-blur-[1px] transition-all duration-700`} />
 
-          {/* Subtle Ambient Radial Lighting (Ice Sky & Slate Glow) */}
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#38BDF8]/10 via-transparent to-[#0284C7]/8 pointer-events-none" />
+          {/* Subtle Ambient Radial Lighting */}
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-uf-accent/10 via-transparent to-uf-accent-strong/8 pointer-events-none" />
         </div>
 
-        {/* Midnight Titanium Brand Header */}
-        <header className="w-full bg-gradient-to-r from-[#0B0E14]/95 via-[#111827]/95 to-[#0F172A]/95 backdrop-blur-xl border-b border-[#1E293B] px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2 z-30 shrink-0 shadow-[0_8px_28px_-8px_rgba(0,0,0,0.65)] text-[#F8FAFC]">
+        {/* Theme-Aware Brand Header (Midnight Dark in dark/mixed, Bright Pearl in bright) */}
+        <header className="w-full bg-uf-chrome/95 backdrop-blur-xl border-b border-uf-chrome-border px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2 z-30 shrink-0 shadow-subtle text-uf-chrome-ink">
           <div className="flex items-center gap-3 min-w-0">
             <div className="relative shrink-0">
-              <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-[#090C12] via-[#131823] to-[#1E293B] flex items-center justify-center text-[#38BDF8] shadow-md ring-1 ring-[#38BDF8]/50">
+              <div className="w-9 h-9 rounded-full bg-uf-chrome-well flex items-center justify-center text-uf-accent shadow-md ring-1 ring-uf-accent/50">
                 <svg
                   className="w-4 h-4"
                   viewBox="0 0 24 24"
@@ -243,45 +267,72 @@ export default function App() {
                   <circle cx="12" cy="12" r="10" />
                   <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
                   <path d="M2 12h20" />
-                  <circle cx="12" cy="12" r="2.6" fill="#38BDF8" stroke="#38BDF8" />
+                  <circle cx="12" cy="12" r="2.6" fill="currentColor" />
                 </svg>
               </div>
               <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5" aria-hidden="true">
                 <span
                   className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
-                    isBackendOnline ? 'bg-emerald-400' : 'bg-[#38BDF8]'
+                    isBackendOnline ? 'bg-emerald-400' : 'bg-uf-accent'
                   }`}
                 ></span>
                 <span
-                  className={`relative inline-flex rounded-full h-2.5 w-2.5 border border-[#0B0E14] ${
-                    isBackendOnline ? 'bg-emerald-400' : 'bg-[#38BDF8]'
+                  className={`relative inline-flex rounded-full h-2.5 w-2.5 border border-uf-chrome ${
+                    isBackendOnline ? 'bg-emerald-500' : 'bg-uf-accent'
                   }`}
                 ></span>
               </span>
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 leading-none">
-                <span className="font-bold text-[#F8FAFC] text-lg tracking-tight">UrbanFlow</span>
-                <span className="text-[9px] font-mono font-extrabold bg-gradient-to-r from-[#38BDF8] to-[#0EA5E9] text-[#090C12] px-1.5 py-0.5 rounded-md tracking-wider shadow-xs">AI</span>
+                <span className="font-bold text-uf-chrome-ink text-lg tracking-tight">UrbanFlow</span>
+                <span className="text-[9px] font-mono font-extrabold bg-uf-cta text-uf-cta-ink px-1.5 py-0.5 rounded-md tracking-wider shadow-xs">AI</span>
               </div>
-              <span className="text-[10px] text-[#94A3B8] font-medium block truncate mt-0.5 tracking-wider uppercase">
+              <span className="text-[10px] text-uf-chrome-muted font-medium block truncate mt-0.5 tracking-wider uppercase">
                 Metropolitan Traffic Intelligence
               </span>
             </div>
           </div>
 
-          {/* Right Header Navigation & Status */}
-          <div className="flex items-center gap-2 shrink-0">
+          {/* Right Header Controls: Theme Switcher (Dark | Mixed | Bright), Diagnostics, Backdrop, Search */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* 3-Way Theme Switcher */}
+            <div role="group" aria-label="Color theme mode" className="flex items-center bg-uf-chrome-well p-0.5 rounded-xl border border-uf-chrome-border">
+              {THEME_OPTIONS.map((tOpt) => {
+                const Icon = tOpt.icon;
+                const active = theme === tOpt.id;
+                return (
+                  <button
+                    key={tOpt.id}
+                    type="button"
+                    onClick={() => setTheme(tOpt.id)}
+                    aria-pressed={active}
+                    title={tOpt.title}
+                    className={`flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                      active
+                        ? 'bg-uf-cta text-uf-cta-ink shadow-xs'
+                        : 'text-uf-chrome-muted hover:text-uf-chrome-ink'
+                    }`}
+                  >
+                    <Icon className="w-3 h-3 shrink-0" />
+                    <span className="hidden sm:inline">{tOpt.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
             {/* Live Backend & Database Status Indicator (click for System Diagnostics) */}
             <button
               type="button"
               onClick={() => setIsDiagnosticsOpen(true)}
-              className={`hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[11px] font-semibold transition-all cursor-pointer ${
+              className={`hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold transition-all cursor-pointer ${
                 isSupabaseLive
-                  ? 'bg-[#064E3B]/60 border-[#10B981]/45 text-[#34D399] hover:bg-[#065F46]/80'
+                  ? theme === 'bright'
+                    ? 'bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100'
+                    : 'bg-emerald-950/60 border-emerald-500/45 text-emerald-300 hover:bg-emerald-900/70'
                   : isBackendOnline
-                    ? 'bg-[#131823] border-[#263248] text-[#E2E8F0] hover:border-[#38BDF8]/60 hover:bg-[#1E293B]'
-                    : 'bg-[#1E293B] border-[#38BDF8]/40 text-[#38BDF8] hover:bg-[#243045]'
+                    ? 'bg-uf-chrome-well border-uf-chrome-border text-uf-chrome-ink hover:border-uf-accent/60'
+                    : 'bg-uf-chrome-well border-uf-accent/40 text-uf-accent'
               }`}
               title={
                 isSupabaseLive
@@ -291,7 +342,7 @@ export default function App() {
                     : 'Connecting to backend (local fallback telemetry) — click for diagnostics'
               }
             >
-              <Database className="w-3.5 h-3.5 shrink-0 text-[#38BDF8]" />
+              <Database className="w-3.5 h-3.5 shrink-0 text-uf-accent" />
               <span>{isSupabaseLive ? 'Supabase Live' : isBackendOnline ? 'ST-GNN Live' : 'Local Mode'}</span>
             </button>
 
@@ -303,23 +354,22 @@ export default function App() {
                   prev === 'standard' ? 'vivid' : prev === 'vivid' ? 'subtle' : 'standard'
                 )
               }
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#131823] hover:bg-[#1E293B] text-[#E2E8F0] text-xs font-semibold transition-all border border-[#263248] hover:border-[#38BDF8]/50 cursor-pointer"
+              className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-uf-chrome-well hover:border-uf-accent/50 text-uf-chrome-ink text-xs font-semibold transition-all border border-uf-chrome-border cursor-pointer"
               title={`Cycle background backdrop atmosphere (${activeBg.label})`}
             >
-              <Layers className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" />
-              <span className="text-[11px] font-bold hidden sm:inline">{activeBg.label} Backdrop</span>
-              <span className="text-[11px] font-bold sm:hidden">{activeBg.label}</span>
+              <Layers className="w-3.5 h-3.5 text-uf-accent shrink-0" />
+              <span className="text-[11px] font-bold">{activeBg.label} Backdrop</span>
             </button>
 
             <button
               type="button"
               onClick={() => setIsCommandPaletteOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#38BDF8] hover:bg-[#7DD3FC] text-[#090C12] text-xs font-extrabold transition-all border border-[#7DD3FC]/50 shadow-sm cursor-pointer"
+              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-uf-cta hover:opacity-90 text-uf-cta-ink text-xs font-extrabold transition-all shadow-sm cursor-pointer"
               title="Open Command Palette (Ctrl+K)"
             >
               <Search className="w-3.5 h-3.5 sm:hidden" />
               <span className="hidden sm:inline">Search</span>
-              <kbd className="hidden sm:inline font-mono text-[9px] bg-[#090C12]/15 px-1.5 py-0.5 rounded border border-[#090C12]/20 text-[#090C12] font-bold">
+              <kbd className="hidden sm:inline font-mono text-[9px] bg-black/15 px-1.5 py-0.5 rounded font-bold">
                 Ctrl K
               </kbd>
             </button>

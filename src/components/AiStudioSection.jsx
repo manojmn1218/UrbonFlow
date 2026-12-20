@@ -42,21 +42,21 @@ export default function AiStudioSection({
       {/* Studio Sub-Navigation Bar in Obsidian Noir & Ivory */}
       <div className="noir-velvet p-3 sm:px-5 sm:py-3 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-[#38BDF8]/20 text-[#38BDF8] border border-[#38BDF8]/45">
+          <div className="p-2 rounded-xl bg-uf-accent/15 text-uf-accent border border-uf-accent/45">
             <Sparkles className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-[#F8FAFC] tracking-tight">
+            <h2 className="text-base font-bold text-uf-chrome-ink tracking-tight">
               AI Intelligence &amp; Analytics Studio
             </h2>
-            <p className="text-[11px] text-[#94A3B8]">
+            <p className="text-[11px] text-uf-chrome-muted">
               Consolidated neural inference, spatial telemetry heatmaps, and empirical validation
             </p>
           </div>
         </div>
 
         {/* 3-Way Sub-Tab Switcher */}
-        <div role="tablist" aria-label="AI Studio views" className="flex items-center bg-[#0F141E]/70 p-1 rounded-xl border border-[#38BDF8]/30 self-start sm:self-auto overflow-x-auto max-w-full">
+        <div role="tablist" aria-label="AI Studio views" className="flex items-center bg-uf-chrome-well p-1 rounded-xl border border-uf-chrome-border self-start sm:self-auto overflow-x-auto max-w-full">
           {SUB_TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = currentSubTab === tab.id;
@@ -69,8 +69,8 @@ export default function AiStudioSection({
                 onClick={() => setSubTab(tab.id)}
                 className={`flex items-center gap-2 px-3 py-1.5 text-xs font-bold rounded-lg transition-all whitespace-nowrap cursor-pointer ${
                   isActive
-                    ? 'bg-[#38BDF8] text-[#090C12] shadow-xs'
-                    : 'text-[#CBD5E1] hover:text-[#F8FAFC]'
+                    ? 'bg-uf-cta text-uf-cta-ink shadow-xs'
+                    : 'text-uf-chrome-muted hover:text-uf-chrome-ink'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />

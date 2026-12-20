@@ -24,10 +24,10 @@ const WEATHER_OPTIONS = [
 ];
 
 function getWeatherLabel(sev) {
-  if (sev >= 0.9) return { label: 'Heavy Rain', cls: 'bg-[#4C0519]/50 text-[#FB7185] border-[#F43F5E]/40' };
-  if (sev >= 0.5) return { label: 'Light Rain', cls: 'bg-[#0C4A6E]/35 text-[#38BDF8] border-[#38BDF8]/30' };
-  if (sev >= 0.2) return { label: 'Cloudy', cls: 'bg-[#0F141E] text-[#CBD5E1] border-[#232D42]' };
-  return { label: 'Clear', cls: 'bg-[#064E3B]/45 text-[#34D399] border-[#10B981]/35' };
+  if (sev >= 0.9) return { label: 'Heavy Rain', cls: 'bg-uf-err-bg/60 text-uf-err-ink border-uf-err-bdr/45' };
+  if (sev >= 0.5) return { label: 'Light Rain', cls: 'bg-uf-warn-bg/45 text-uf-accent border-uf-accent/30' };
+  if (sev >= 0.2) return { label: 'Cloudy', cls: 'bg-uf-well text-uf-secondary border-uf-border' };
+  return { label: 'Clear', cls: 'bg-uf-ok-bg/45 text-uf-ok-ink border-uf-ok-bdr/45' };
 }
 
 export default function HistoricalDataExplorer() {
@@ -114,22 +114,22 @@ export default function HistoricalDataExplorer() {
   const hasNext = offset + PAGE_SIZE < total;
 
   return (
-    <div className="luxury-card p-4 sm:p-5 rounded-2xl border border-[#232D42] shadow-sm">
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 mb-3 border-b border-[#232D42]/60">
+    <div className="luxury-card p-4 sm:p-5 rounded-2xl border border-uf-border shadow-sm">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 mb-3 border-b border-uf-border/60">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-[#0F141E] text-[#38BDF8] border border-[#232D42] shrink-0">
+          <div className="p-2 rounded-xl bg-uf-well text-uf-accent border border-uf-border shrink-0">
             <Database className="w-4 h-4" />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-sm font-bold text-[#F8FAFC]">
+              <h3 className="text-sm font-bold text-uf-ink">
                 Historical Traffic Observations Explorer
               </h3>
               <span
                 className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border ${
                   data.source === 'supabase'
-                    ? 'bg-[#064E3B]/45 text-[#34D399] border-[#10B981]/35'
-                    : 'bg-[#0F141E] text-[#94A3B8] border-[#232D42]'
+                    ? 'bg-uf-ok-bg/45 text-uf-ok-ink border-uf-ok-bdr/45'
+                    : 'bg-uf-well text-uf-muted border-uf-border'
                 }`}
               >
                 {data.source === 'supabase'
@@ -139,7 +139,7 @@ export default function HistoricalDataExplorer() {
                     : 'Offline'}
               </span>
             </div>
-            <p className="text-[11px] text-[#94A3B8]">
+            <p className="text-[11px] text-uf-muted">
               Query, filter, sort, and export from {total.toLocaleString()} unified 8-corridor records (2023–2026)
             </p>
           </div>
@@ -147,8 +147,8 @@ export default function HistoricalDataExplorer() {
 
         {/* Filters & Export */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5 bg-[#0F141E] border border-[#232D42] rounded-xl px-2 py-1">
-            <Filter className="w-3.5 h-3.5 text-[#94A3B8]" />
+          <div className="flex items-center gap-1.5 bg-uf-well border border-uf-border rounded-xl px-2 py-1">
+            <Filter className="w-3.5 h-3.5 text-uf-muted" />
             <select
               aria-label="Filter by corridor"
               value={area}
@@ -156,7 +156,7 @@ export default function HistoricalDataExplorer() {
                 setArea(e.target.value);
                 setOffset(0);
               }}
-              className="bg-transparent text-xs font-semibold text-[#F8FAFC] focus:outline-none cursor-pointer"
+              className="bg-transparent text-xs font-semibold text-uf-ink focus:outline-none cursor-pointer"
             >
               <option value="ALL">All Corridors (8)</option>
               {TRAINED_LOCATIONS.map((c) => (
@@ -167,8 +167,8 @@ export default function HistoricalDataExplorer() {
             </select>
           </div>
 
-          <div className="flex items-center gap-1.5 bg-[#0F141E] border border-[#232D42] rounded-xl px-2 py-1">
-            <CloudRain className="w-3.5 h-3.5 text-[#94A3B8]" />
+          <div className="flex items-center gap-1.5 bg-uf-well border border-uf-border rounded-xl px-2 py-1">
+            <CloudRain className="w-3.5 h-3.5 text-uf-muted" />
             <select
               aria-label="Filter by weather condition"
               value={weather}
@@ -176,7 +176,7 @@ export default function HistoricalDataExplorer() {
                 setWeather(e.target.value);
                 setOffset(0);
               }}
-              className="bg-transparent text-xs font-semibold text-[#F8FAFC] focus:outline-none cursor-pointer"
+              className="bg-transparent text-xs font-semibold text-uf-ink focus:outline-none cursor-pointer"
             >
               {WEATHER_OPTIONS.map((opt) => (
                 <option key={opt.id} value={opt.id}>
@@ -194,8 +194,8 @@ export default function HistoricalDataExplorer() {
             }}
             className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all flex items-center gap-1.5 cursor-pointer ${
               incidentOnly
-                ? 'bg-[#4C0519]/50 border-[#F43F5E]/40 text-[#FB7185]'
-                : 'bg-[#0F141E] border-[#232D42] text-[#CBD5E1] hover:bg-[#161D2B]'
+                ? 'bg-uf-err-bg/60 border-uf-err-bdr/45 text-uf-err-ink'
+                : 'bg-uf-well border-uf-border text-uf-secondary hover:bg-uf-card'
             }`}
           >
             <AlertTriangle className="w-3.5 h-3.5" />
@@ -206,7 +206,7 @@ export default function HistoricalDataExplorer() {
             type="button"
             onClick={handleExportCsv}
             disabled={!sortedRows.length}
-            className="px-3 py-1.5 rounded-xl bg-[#0369A1] hover:bg-[#0284C7] text-white text-xs font-semibold flex items-center gap-1.5 transition-all disabled:opacity-40 cursor-pointer"
+            className="px-3 py-1.5 rounded-xl bg-uf-cta hover:opacity-90 text-uf-cta-ink text-xs font-semibold flex items-center gap-1.5 transition-all disabled:opacity-40 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export CSV</span>
@@ -215,9 +215,9 @@ export default function HistoricalDataExplorer() {
       </div>
 
       {/* Responsive Table */}
-      <div className="overflow-x-auto rounded-xl border border-[#232D42]/80">
+      <div className="overflow-x-auto rounded-xl border border-uf-border/80">
         <table className="w-full text-left text-xs min-w-[680px]">
-          <thead className="bg-[#0F141E] border-b border-[#232D42] text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">
+          <thead className="bg-uf-well border-b border-uf-border text-[10px] font-bold uppercase tracking-wider text-uf-muted">
             <tr>
               {[
                 { key: 'timestamp', label: 'Timestamp' },
@@ -232,26 +232,26 @@ export default function HistoricalDataExplorer() {
                   <button
                     type="button"
                     onClick={() => toggleSort(col.key)}
-                    className="inline-flex items-center gap-1 hover:text-[#F8FAFC] cursor-pointer"
+                    className="inline-flex items-center gap-1 hover:text-uf-ink cursor-pointer"
                   >
                     <span>{col.label}</span>
-                    <ArrowUpDown className={`w-3 h-3 ${sortBy.key === col.key ? 'text-[#38BDF8]' : 'opacity-50'}`} />
+                    <ArrowUpDown className={`w-3 h-3 ${sortBy.key === col.key ? 'text-uf-accent' : 'opacity-50'}`} />
                   </button>
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#232D42]/50 font-mono text-[11px] bg-[#161D2B]">
+          <tbody className="divide-y divide-uf-border/50 font-mono text-[11px] bg-uf-card">
             {loading ? (
               <tr>
-                <td colSpan={7} className="py-10 text-center text-[#94A3B8] font-sans">
-                  <Loader2 className="w-5 h-5 animate-spin mx-auto mb-1.5 text-[#38BDF8]" />
+                <td colSpan={7} className="py-10 text-center text-uf-muted font-sans">
+                  <Loader2 className="w-5 h-5 animate-spin mx-auto mb-1.5 text-uf-accent" />
                   Loading historical traffic records...
                 </td>
               </tr>
             ) : sortedRows.length === 0 ? (
               <tr>
-                <td colSpan={7} className="py-10 text-center text-[#94A3B8] font-sans">
+                <td colSpan={7} className="py-10 text-center text-uf-muted font-sans">
                   No observations match your current filters. Try clearing Weather or Incidents Only.
                 </td>
               </tr>
@@ -260,16 +260,16 @@ export default function HistoricalDataExplorer() {
                 const w = getWeatherLabel(row.weather_sev || 0);
                 const hasIncident = (row.incident_flag || 0) >= 0.5;
                 return (
-                  <tr key={`${row.timestamp}-${row.area}-${idx}`} className="hover:bg-[#0F141E] transition-colors">
-                    <td className="px-3 py-2 text-[#CBD5E1] whitespace-nowrap">{String(row.timestamp).replace('T', ' ').slice(0, 16)}</td>
+                  <tr key={`${row.timestamp}-${row.area}-${idx}`} className="hover:bg-uf-well transition-colors">
+                    <td className="px-3 py-2 text-uf-secondary whitespace-nowrap">{String(row.timestamp).replace('T', ' ').slice(0, 16)}</td>
                     <td className="px-3 py-2">
-                      <span className="px-1.5 py-0.5 rounded bg-[#064E3B]/45 text-[#34D399] font-bold text-[10px]">
+                      <span className="px-1.5 py-0.5 rounded bg-uf-ok-bg/45 text-uf-ok-ink font-bold text-[10px]">
                         {row.area}
                       </span>
                     </td>
-                    <td className="px-3 py-2 text-[#F8FAFC] font-semibold">{Math.round(row.volume_15m)}</td>
-                    <td className="px-3 py-2 text-[#F8FAFC] font-bold">{Number(row.speed_kmph).toFixed(1)} km/h</td>
-                    <td className="px-3 py-2 text-[#10B981] font-semibold">{Number(row.target_speed_next_15m).toFixed(1)} km/h</td>
+                    <td className="px-3 py-2 text-uf-ink font-semibold">{Math.round(row.volume_15m)}</td>
+                    <td className="px-3 py-2 text-uf-ink font-bold">{Number(row.speed_kmph).toFixed(1)} km/h</td>
+                    <td className="px-3 py-2 text-uf-ok-ink font-semibold">{Number(row.target_speed_next_15m).toFixed(1)} km/h</td>
                     <td className="px-3 py-2 font-sans">
                       <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${w.cls}`}>
                         {w.label}
@@ -277,11 +277,11 @@ export default function HistoricalDataExplorer() {
                     </td>
                     <td className="px-3 py-2 font-sans">
                       {hasIncident ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#4C0519]/50 text-[#FB7185] border border-[#F43F5E]/40">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-uf-err-bg/60 text-uf-err-ink border border-uf-err-bdr/45">
                           <AlertTriangle className="w-2.5 h-2.5" /> Yes
                         </span>
                       ) : (
-                        <span className="text-[#94A3B8] text-[10px]">None</span>
+                        <span className="text-uf-muted text-[10px]">None</span>
                       )}
                     </td>
                   </tr>
@@ -293,17 +293,17 @@ export default function HistoricalDataExplorer() {
       </div>
 
       {/* Pagination Footer */}
-      <div className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#94A3B8]">
+      <div className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-uf-muted">
         <span className="font-mono">
-          Showing <strong className="text-[#F8FAFC]">{pageStart}–{pageEnd}</strong> of{' '}
-          <strong className="text-[#F8FAFC]">{total.toLocaleString()}</strong> records
+          Showing <strong className="text-uf-ink">{pageStart}–{pageEnd}</strong> of{' '}
+          <strong className="text-uf-ink">{total.toLocaleString()}</strong> records
         </span>
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             disabled={!hasPrev || loading}
             onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
-            className="px-2.5 py-1 rounded-lg bg-[#0F141E] hover:bg-[#161D2B] border border-[#232D42] text-[#F8FAFC] font-semibold flex items-center gap-1 disabled:opacity-40 cursor-pointer transition-colors"
+            className="px-2.5 py-1 rounded-lg bg-uf-well hover:bg-uf-card border border-uf-border text-uf-ink font-semibold flex items-center gap-1 disabled:opacity-40 cursor-pointer transition-colors"
           >
             <ChevronLeft className="w-3.5 h-3.5" /> Prev
           </button>
@@ -311,7 +311,7 @@ export default function HistoricalDataExplorer() {
             type="button"
             disabled={!hasNext || loading}
             onClick={() => setOffset(offset + PAGE_SIZE)}
-            className="px-2.5 py-1 rounded-lg bg-[#0F141E] hover:bg-[#161D2B] border border-[#232D42] text-[#F8FAFC] font-semibold flex items-center gap-1 disabled:opacity-40 cursor-pointer transition-colors"
+            className="px-2.5 py-1 rounded-lg bg-uf-well hover:bg-uf-card border border-uf-border text-uf-ink font-semibold flex items-center gap-1 disabled:opacity-40 cursor-pointer transition-colors"
           >
             Next <ChevronRight className="w-3.5 h-3.5" />
           </button>

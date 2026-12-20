@@ -27,7 +27,7 @@ export default function SlidingWindowControls({
       {currentIndex > 0 && (
         <button
           onClick={onPrev}
-          className="fixed left-3 top-1/2 -translate-y-1/2 z-40 p-2.5 rounded-full bg-[#131823]/95 hover:bg-[#161D2B] text-slate-700 shadow-float border border-slate-200/90 backdrop-blur-xl transition-all duration-200 hover:scale-110 group hidden sm:flex items-center justify-center"
+          className="fixed left-3 top-1/2 -translate-y-1/2 z-40 p-2.5 rounded-full bg-uf-card/95 hover:bg-uf-well text-uf-ink shadow-float border border-uf-border backdrop-blur-xl transition-all duration-200 hover:scale-110 group hidden sm:flex items-center justify-center cursor-pointer"
           title="Previous Window (←)"
         >
           <ChevronLeft className="w-5 h-5 group-hover:-translate-x-0.5 transition-transform" />
@@ -37,7 +37,7 @@ export default function SlidingWindowControls({
       {currentIndex < windows.length - 1 && (
         <button
           onClick={onNext}
-          className="fixed right-3 top-1/2 -translate-y-1/2 z-40 p-2.5 rounded-full bg-[#131823]/95 hover:bg-[#161D2B] text-slate-700 shadow-float border border-slate-200/90 backdrop-blur-xl transition-all duration-200 hover:scale-110 group hidden sm:flex items-center justify-center"
+          className="fixed right-3 top-1/2 -translate-y-1/2 z-40 p-2.5 rounded-full bg-uf-card/95 hover:bg-uf-well text-uf-ink shadow-float border border-uf-border backdrop-blur-xl transition-all duration-200 hover:scale-110 group hidden sm:flex items-center justify-center cursor-pointer"
           title="Next Window (→)"
         >
           <ChevronRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />
@@ -45,17 +45,17 @@ export default function SlidingWindowControls({
       )}
 
       <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 max-w-[95vw] pointer-events-auto select-none">
-        <div className="bg-[#131823]/95 backdrop-blur-2xl border border-slate-200/90 rounded-full px-2.5 py-1.5 shadow-[0_20px_60px_-15px_rgba(15,23,42,0.18),0_0_1px_1px_rgba(15,23,42,0.06)] flex items-center gap-1.5 sm:gap-2">
+        <div className="bg-uf-card/95 backdrop-blur-2xl border border-uf-border rounded-full px-2.5 py-1.5 shadow-card flex items-center gap-1.5 sm:gap-2">
           <button
             onClick={onPrev}
             disabled={currentIndex === 0}
-            className="p-1.5 sm:p-2 rounded-full hover:bg-slate-100 disabled:opacity-30 disabled:hover:bg-transparent text-slate-600 transition-colors"
+            className="p-1.5 sm:p-2 rounded-full hover:bg-uf-well disabled:opacity-30 disabled:hover:bg-transparent text-uf-muted hover:text-uf-ink transition-colors cursor-pointer"
             title="Slide Left (←)"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
 
-          <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-2xl overflow-x-auto">
+          <div className="flex items-center gap-1 bg-uf-well p-1 rounded-2xl overflow-x-auto border border-uf-border">
             {windows.map((win, idx) => {
               const Icon = win.icon;
               const isActive = currentIndex === idx;
@@ -66,19 +66,19 @@ export default function SlidingWindowControls({
                   <button
                     onClick={() => onSelectIndex(idx)}
                     className={`
-                      flex items-center gap-1.5 px-3 py-1.5 sm:px-3 sm:py-1.5 rounded-xl text-xs font-semibold transition-all duration-300 whitespace-nowrap
-                      ${isActive 
-                        ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30 font-bold scale-[1.02]' 
+                      flex items-center gap-1.5 px-3 py-1.5 sm:px-3 sm:py-1.5 rounded-xl text-xs font-semibold transition-all duration-300 whitespace-nowrap cursor-pointer
+                      ${isActive
+                        ? 'bg-uf-cta text-uf-cta-ink shadow-xs font-bold scale-[1.02]'
                         : isPast
-                          ? 'bg-emerald-50 text-emerald-800 border border-emerald-200/80 hover:bg-emerald-100/80'
-                          : 'text-slate-600 hover:text-slate-900 hover:bg-[#131823]/95'
+                          ? 'bg-uf-ok-bg/60 text-uf-ok-ink border border-uf-ok-bdr/55 hover:bg-uf-ok-bg'
+                          : 'text-uf-muted hover:text-uf-ink hover:bg-uf-card'
                       }
                     `}
                   >
-                    <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-white' : isPast ? 'text-emerald-600' : 'text-slate-500'}`} />
+                    <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-uf-cta-ink' : isPast ? 'text-uf-ok-ink' : 'text-uf-muted'}`} />
                     <span className="hidden sm:inline">{win.label}</span>
                     <span className={`text-[9px] font-mono px-1 py-0.2 rounded ${
-                      isActive ? 'bg-[#161D2B]/20 text-white' : isPast ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200/80 text-slate-500'
+                      isActive ? 'bg-black/15 text-uf-cta-ink' : isPast ? 'bg-uf-ok-bg text-uf-ok-ink' : 'bg-uf-elevated text-uf-muted'
                     }`}>
                       0{idx + 1}
                     </span>
@@ -86,11 +86,11 @@ export default function SlidingWindowControls({
 
                   {idx < windows.length - 1 && (
                     <span className={`text-[9px] font-mono select-none px-0.5 ${
-                      isPast 
-                        ? 'text-emerald-500 font-bold' 
-                        : isActive 
-                          ? 'text-blue-500 font-bold' 
-                          : 'text-slate-300'
+                      isPast
+                        ? 'text-uf-ok-ink font-bold'
+                        : isActive
+                          ? 'text-uf-accent font-bold'
+                          : 'text-uf-muted/60'
                     }`}>
                       ➔
                     </span>
@@ -103,13 +103,13 @@ export default function SlidingWindowControls({
           <button
             onClick={onNext}
             disabled={currentIndex === windows.length - 1}
-            className="p-1.5 sm:p-2 rounded-full hover:bg-slate-100 disabled:opacity-30 disabled:hover:bg-transparent text-slate-600 transition-colors"
+            className="p-1.5 sm:p-2 rounded-full hover:bg-uf-well disabled:opacity-30 disabled:hover:bg-transparent text-uf-muted hover:text-uf-ink transition-colors cursor-pointer"
             title="Slide Right (→)"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
 
-          <div className="hidden lg:flex items-center pl-1 pr-2 border-l border-slate-200 text-[10px] font-mono text-slate-400">
+          <div className="hidden lg:flex items-center pl-1 pr-2 border-l border-uf-border text-[10px] font-mono text-uf-muted">
             <span>USE ARROWS ← →</span>
           </div>
         </div>

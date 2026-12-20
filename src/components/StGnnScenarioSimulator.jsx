@@ -63,31 +63,31 @@ export default function StGnnScenarioSimulator() {
   const predCong = result?.predicted_congestion ?? Math.min(98, Math.max(8, Math.round((1 - speedKmph / 60) * 100 + weatherSev * 18 + (incidentFlag ? 14 : 0))));
   const statusBadge =
     predCong >= 70
-      ? { label: 'Critical', cls: 'bg-[#4C0519]/50 text-[#FB7185] border-[#F43F5E]/40' }
+      ? { label: 'Critical', cls: 'bg-uf-err-bg/60 text-uf-err-ink border-uf-err-bdr/45' }
       : predCong >= 48
-        ? { label: 'Heavy Flow', cls: 'bg-[#0C4A6E]/35 text-[#38BDF8] border-[#38BDF8]/30' }
-        : { label: 'Optimal Flow', cls: 'bg-[#064E3B]/45 text-[#34D399] border-[#10B981]/35' };
+        ? { label: 'Heavy Flow', cls: 'bg-uf-warn-bg/45 text-uf-accent border-uf-accent/30' }
+        : { label: 'Optimal Flow', cls: 'bg-uf-ok-bg/45 text-uf-ok-ink border-uf-ok-bdr/45' };
 
   return (
-    <div className="luxury-card p-4 sm:p-5 rounded-2xl border border-[#232D42] shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-[#232D42]/60">
+    <div className="luxury-card p-4 sm:p-5 rounded-2xl border border-uf-border shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-uf-border/60">
         <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-lg bg-[#0284C7] text-white">
+          <div className="p-1.5 rounded-lg bg-uf-cta text-uf-cta-ink">
             <Sliders className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-[#F8FAFC]">ST-GNN What-If Scenario Simulator</h3>
-            <p className="text-[11px] text-[#94A3B8]">
+            <h3 className="text-sm font-bold text-uf-ink">ST-GNN What-If Scenario Simulator</h3>
+            <p className="text-[11px] text-uf-muted">
               Adjust corridor speed, volume, weather severity, and incident flags to test live PyTorch inference
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          {loading && <Loader2 className="w-3.5 h-3.5 animate-spin text-[#38BDF8]" />}
+          {loading && <Loader2 className="w-3.5 h-3.5 animate-spin text-uf-accent" />}
           <button
             type="button"
             onClick={handleReset}
-            className="px-2.5 py-1 rounded-lg bg-[#0F141E] hover:bg-[#161D2B] border border-[#232D42] text-[11px] font-semibold text-[#94A3B8] hover:text-[#F8FAFC] flex items-center gap-1 cursor-pointer transition-colors"
+            className="px-2.5 py-1 rounded-lg bg-uf-well hover:bg-uf-card border border-uf-border text-[11px] font-semibold text-uf-muted hover:text-uf-ink flex items-center gap-1 cursor-pointer transition-colors"
           >
             <RotateCcw className="w-3 h-3" />
             Reset
@@ -100,14 +100,14 @@ export default function StGnnScenarioSimulator() {
         <div className="lg:col-span-7 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor="sim-corridor" className="block text-[10px] font-bold uppercase tracking-wider text-[#94A3B8] mb-1">
+              <label htmlFor="sim-corridor" className="block text-[10px] font-bold uppercase tracking-wider text-uf-muted mb-1">
                 Corridor Node
               </label>
               <select
                 id="sim-corridor"
                 value={area}
                 onChange={(e) => setArea(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-[#0F141E] border border-[#232D42] text-xs font-semibold text-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#38BDF8]/30 cursor-pointer"
+                className="w-full px-3 py-2 rounded-xl bg-uf-well border border-uf-border text-xs font-semibold text-uf-ink focus:outline-none focus:ring-2 focus:ring-uf-accent/30 cursor-pointer"
               >
                 {TRAINED_LOCATIONS.map((loc) => (
                   <option key={loc.code} value={loc.code}>
@@ -118,10 +118,10 @@ export default function StGnnScenarioSimulator() {
             </div>
 
             <div>
-              <span className="block text-[10px] font-bold uppercase tracking-wider text-[#94A3B8] mb-1">
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-uf-muted mb-1">
                 Forecast Horizon
               </span>
-              <div className="grid grid-cols-3 gap-1 bg-[#0F141E] p-1 rounded-xl border border-[#232D42]">
+              <div className="grid grid-cols-3 gap-1 bg-uf-well p-1 rounded-xl border border-uf-border">
                 {HORIZONS.map((h) => (
                   <button
                     key={h}
@@ -129,8 +129,8 @@ export default function StGnnScenarioSimulator() {
                     onClick={() => setHorizon(h)}
                     className={`py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                       horizon === h
-                        ? 'bg-[#0369A1] text-white shadow-2xs'
-                        : 'text-[#94A3B8] hover:text-[#F8FAFC]'
+                        ? 'bg-uf-cta text-uf-cta-ink shadow-2xs'
+                        : 'text-uf-muted hover:text-uf-ink'
                     }`}
                   >
                     +{h}
@@ -141,10 +141,10 @@ export default function StGnnScenarioSimulator() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="p-3 rounded-xl bg-[#0F141E] border border-[#232D42]">
+            <div className="p-3 rounded-xl bg-uf-well border border-uf-border">
               <div className="flex items-center justify-between text-xs mb-1.5">
-                <label htmlFor="sim-speed" className="font-semibold text-[#F8FAFC]">Input Speed</label>
-                <span className="font-mono font-bold text-[#38BDF8]">{speedKmph} km/h</span>
+                <label htmlFor="sim-speed" className="font-semibold text-uf-ink">Input Speed</label>
+                <span className="font-mono font-bold text-uf-accent">{speedKmph} km/h</span>
               </div>
               <input
                 id="sim-speed"
@@ -153,19 +153,19 @@ export default function StGnnScenarioSimulator() {
                 max="70"
                 value={speedKmph}
                 onChange={(e) => setSpeedKmph(Number(e.target.value))}
-                className="w-full accent-[#38BDF8] cursor-pointer"
+                className="w-full accent-uf-accent cursor-pointer"
               />
-              <div className="flex justify-between text-[10px] font-mono text-[#94A3B8] mt-0.5">
+              <div className="flex justify-between text-[10px] font-mono text-uf-muted mt-0.5">
                 <span>8</span>
                 <span>39</span>
                 <span>70 km/h</span>
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-[#0F141E] border border-[#232D42]">
+            <div className="p-3 rounded-xl bg-uf-well border border-uf-border">
               <div className="flex items-center justify-between text-xs mb-1.5">
-                <label htmlFor="sim-volume" className="font-semibold text-[#F8FAFC]">15m Volume</label>
-                <span className="font-mono font-bold text-[#38BDF8]">{volume15m} veh</span>
+                <label htmlFor="sim-volume" className="font-semibold text-uf-ink">15m Volume</label>
+                <span className="font-mono font-bold text-uf-accent">{volume15m} veh</span>
               </div>
               <input
                 id="sim-volume"
@@ -175,9 +175,9 @@ export default function StGnnScenarioSimulator() {
                 step="10"
                 value={volume15m}
                 onChange={(e) => setVolume15m(Number(e.target.value))}
-                className="w-full accent-[#38BDF8] cursor-pointer"
+                className="w-full accent-uf-accent cursor-pointer"
               />
-              <div className="flex justify-between text-[10px] font-mono text-[#94A3B8] mt-0.5">
+              <div className="flex justify-between text-[10px] font-mono text-uf-muted mt-0.5">
                 <span>60</span>
                 <span>600</span>
                 <span>1200 veh</span>
@@ -187,8 +187,8 @@ export default function StGnnScenarioSimulator() {
 
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#94A3B8] flex items-center gap-1 mr-1">
-                <CloudRain className="w-3.5 h-3.5 text-[#38BDF8]" />
+              <span className="text-[10px] font-bold uppercase tracking-wider text-uf-muted flex items-center gap-1 mr-1">
+                <CloudRain className="w-3.5 h-3.5 text-uf-accent" />
                 Weather:
               </span>
               {WEATHER_LEVELS.map((w) => (
@@ -198,8 +198,8 @@ export default function StGnnScenarioSimulator() {
                   onClick={() => setWeatherSev(w.value)}
                   className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer ${
                     weatherSev === w.value
-                      ? 'bg-[#0284C7] border-[#38BDF8] text-white'
-                      : 'bg-[#161D2B] border-[#232D42] text-[#94A3B8] hover:border-[#38BDF8]'
+                      ? 'bg-uf-cta border-uf-cta text-uf-cta-ink'
+                      : 'bg-uf-card border-uf-border text-uf-muted hover:border-uf-accent'
                   }`}
                 >
                   {w.label}
@@ -212,8 +212,8 @@ export default function StGnnScenarioSimulator() {
               onClick={() => setIncidentFlag((prev) => !prev)}
               className={`px-3 py-1 rounded-lg text-[11px] font-bold border flex items-center gap-1.5 transition-all cursor-pointer ${
                 incidentFlag
-                  ? 'bg-[#4C0519]/50 border-[#F43F5E]/40 text-[#FB7185]'
-                  : 'bg-[#161D2B] border-[#232D42] text-[#94A3B8] hover:border-[#FB7185]'
+                  ? 'bg-uf-err-bg/60 border-uf-err-bdr/45 text-uf-err-ink'
+                  : 'bg-uf-card border-uf-border text-uf-muted hover:border-[#FB7185]'
               }`}
             >
               <AlertTriangle className="w-3.5 h-3.5" />
@@ -223,9 +223,9 @@ export default function StGnnScenarioSimulator() {
         </div>
 
         {/* Output Column */}
-        <div className="lg:col-span-5 flex flex-col justify-between gap-2.5 p-3.5 rounded-2xl bg-[#0F141E] border border-[#232D42]">
+        <div className="lg:col-span-5 flex flex-col justify-between gap-2.5 p-3.5 rounded-2xl bg-uf-well border border-uf-border">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-uf-muted">
               Predicted +{horizon} Output ({area})
             </span>
             <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${statusBadge.cls}`}>
@@ -234,34 +234,34 @@ export default function StGnnScenarioSimulator() {
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
-            <div className="p-2.5 rounded-xl bg-[#161D2B] border border-[#232D42]">
-              <span className="text-[10px] text-[#94A3B8] flex items-center gap-1">
-                <Gauge className="w-3 h-3 text-[#38BDF8]" />
+            <div className="p-2.5 rounded-xl bg-uf-card border border-uf-border">
+              <span className="text-[10px] text-uf-muted flex items-center gap-1">
+                <Gauge className="w-3 h-3 text-uf-accent" />
                 Predicted Speed
               </span>
               <div className="flex items-baseline gap-1 mt-0.5">
-                <span className="text-xl font-mono font-black text-[#F8FAFC]">
+                <span className="text-xl font-mono font-black text-uf-ink">
                   {result?.predicted_speed !== undefined ? Number(result.predicted_speed).toFixed(1) : '—'}
                 </span>
-                <span className="text-[10px] font-semibold text-[#94A3B8]">km/h</span>
+                <span className="text-[10px] font-semibold text-uf-muted">km/h</span>
               </div>
               {result?.speed_change && (
-                <span className="text-[10px] font-mono font-bold text-[#38BDF8]">{result.speed_change}</span>
+                <span className="text-[10px] font-mono font-bold text-uf-accent">{result.speed_change}</span>
               )}
             </div>
 
-            <div className="p-2.5 rounded-xl bg-[#161D2B] border border-[#232D42]">
-              <span className="text-[10px] text-[#94A3B8] flex items-center gap-1">
-                <Activity className="w-3 h-3 text-[#10B981]" />
+            <div className="p-2.5 rounded-xl bg-uf-card border border-uf-border">
+              <span className="text-[10px] text-uf-muted flex items-center gap-1">
+                <Activity className="w-3 h-3 text-uf-ok-ink" />
                 Predicted Volume
               </span>
               <div className="flex items-baseline gap-1 mt-0.5">
-                <span className="text-xl font-mono font-black text-[#F8FAFC]">
+                <span className="text-xl font-mono font-black text-uf-ink">
                   {result?.predicted_volume_15m !== undefined ? Math.round(result.predicted_volume_15m) : '—'}
                 </span>
-                <span className="text-[10px] font-semibold text-[#94A3B8]">veh/15m</span>
+                <span className="text-[10px] font-semibold text-uf-muted">veh/15m</span>
               </div>
-              <span className="text-[10px] font-mono text-[#94A3B8]">Congestion: {predCong}%</span>
+              <span className="text-[10px] font-mono text-uf-muted">Congestion: {predCong}%</span>
             </div>
           </div>
 
@@ -275,21 +275,21 @@ export default function StGnnScenarioSimulator() {
                   <div
                     key={h}
                     className={`px-2 py-1.5 rounded-lg border text-center ${
-                      horizon === h ? 'bg-[#064E3B]/45 border-[#10B981]/35' : 'bg-[#161D2B] border-[#232D42]'
+                      horizon === h ? 'bg-uf-ok-bg/45 border-uf-ok-bdr/45' : 'bg-uf-card border-uf-border'
                     }`}
                   >
-                    <span className="block text-[9px] font-bold text-[#94A3B8]">+{h}</span>
-                    <span className="block font-mono text-xs font-extrabold text-[#F8FAFC]">
+                    <span className="block text-[9px] font-bold text-uf-muted">+{h}</span>
+                    <span className="block font-mono text-xs font-extrabold text-uf-ink">
                       {Number(hd.speed ?? hd.predicted_speed ?? 0).toFixed(1)}
                     </span>
-                    <span className="block text-[9px] text-[#94A3B8]">km/h</span>
+                    <span className="block text-[9px] text-uf-muted">km/h</span>
                   </div>
                 );
               })}
             </div>
           )}
 
-          <div className="flex items-center justify-between text-[10px] text-[#94A3B8] pt-1 border-t border-[#232D42]/80">
+          <div className="flex items-center justify-between text-[10px] text-uf-muted pt-1 border-t border-uf-border/80">
             <span>
               {offlineNote ? 'Backend offline — awaiting connection' : `Confidence: ${result?.confidence ?? '—'}%`}
             </span>
