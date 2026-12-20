@@ -33,16 +33,9 @@ import {
 import { API_BASE, searchLocations, getLocationTraffic, calculateRoutes } from '../services/api';
 import { generateLocationTelemetry } from '../services/trafficGenerator';
 import { TRAINED_LOCATIONS, ALL_LOCATIONS, filterTrainedLocations, getSubLocations, mergeSearchResults } from '../services/trainedLocations';
+import { formatDuration, ensureAccurateBadges } from '../utils/routeUtils';
 
 const FAVORITE_ROUTES_KEY = 'urbanflow_favorite_routes_v1';
-
-const formatDuration = (totalMin) => {
-  const mins = Math.max(1, Math.round(totalMin || 0));
-  if (mins < 60) return `${mins} min`;
-  const h = Math.floor(mins / 60);
-  const m = mins % 60;
-  return `${h}h ${String(m).padStart(2, '0')}m`;
-};
 
 const loadFavoriteRoutes = () => {
   try {
@@ -58,48 +51,6 @@ const saveFavoriteRoutes = (items) => {
   try {
     window.localStorage.setItem(FAVORITE_ROUTES_KEY, JSON.stringify(items.slice(0, 12)));
   } catch {}
-};
-
-// Dynamically assign accurate route badges based on real numbers
-const ensureAccurateBadges = (routesList) => {
-  if (!routesList || routesList.length === 0) return routesList;
-  const minDur = Math.min(...routesList.map(r => r.duration_min || 99999));
-  const minDist = Math.min(...routesList.map(r => r.distance_km || 99999));
-  const minDelay = Math.min(...routesList.map(r => r.delay_min ?? 999));
-  let fastestClaimed = false;
-  let shortestClaimed = false;
-
-  return routesList.map((r, idx) => {
-    const isFastest = r.duration_min === minDur && !fastestClaimed;
-    const isShortest = r.distance_km === minDist && !shortestClaimed;
-    let badge = r.badge || 'Alternative Route';
-    let color = r.color || '#64748B';
-
-    if (isFastest && isShortest) {
-      badge = 'Fastest & Shortest';
-      color = '#2563EB';
-      fastestClaimed = true;
-      shortestClaimed = true;
-    } else if (isFastest) {
-      badge = 'Fastest Route';
-      color = '#2563EB';
-      fastestClaimed = true;
-    } else if (isShortest) {
-      badge = 'Shortest Distance';
-      color = '#0D9488';
-      shortestClaimed = true;
-    } else if (r.delay_min === minDelay && r.delay_min === 0) {
-      badge = 'Lowest Delay';
-      color = '#059669';
-    } else if (idx === 1) {
-      badge = 'Alternative Arterial';
-      color = '#0D9488';
-    } else {
-      badge = 'Alternative Route';
-      color = '#7C3AED';
-    }
-    return { ...r, badge, color };
-  });
 };
 
 export default function TrafficMap2D({ 

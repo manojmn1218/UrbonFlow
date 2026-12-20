@@ -60,6 +60,13 @@ CREATE INDEX IF NOT EXISTS idx_traffic_obs_area_ts
 CREATE INDEX IF NOT EXISTS idx_traffic_obs_slot_key
     ON public.traffic_observations (slot_key);
 
+CREATE INDEX IF NOT EXISTS idx_traffic_obs_weather
+    ON public.traffic_observations (weather_sev);
+
+CREATE INDEX IF NOT EXISTS idx_traffic_obs_incidents
+    ON public.traffic_observations (incident_flag)
+    WHERE incident_flag >= 0.5;
+
 -- =============================================================================
 -- Row Level Security (RLS)
 -- Read-only public access for dashboard display; writes require service_role key

@@ -13,6 +13,7 @@ import {
   Layers
 } from 'lucide-react';
 import UnifiedSearchBar from './UnifiedSearchBar';
+import PolicyImpactSimulator from './PolicyImpactSimulator';
 import { getLocationTraffic } from '../services/api';
 import { generateLocationTelemetry } from '../services/trafficGenerator';
 
@@ -141,8 +142,9 @@ export default function AiPredictionsSection({
               {['15m', '30m', '60m'].map((horizon) => (
                 <button
                   key={horizon}
+                  type="button"
                   onClick={() => setActiveHorizon(horizon)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                     activeHorizon === horizon ? 'bg-[#A86032] text-[#FFFFFF] shadow-sm' : 'text-[#64564B] hover:text-[#231E1A]'
                   }`}
                 >
@@ -152,9 +154,10 @@ export default function AiPredictionsSection({
             </div>
 
             <button
+              type="button"
               onClick={handleRunSimulation}
               disabled={isSimulating}
-              className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#A86032] to-[#422213] hover:from-[#4A2818] hover:to-[#361A0E] text-[#FFFFFF] text-xs font-semibold flex items-center gap-2 shadow-sm transition-all disabled:opacity-50"
+              className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#A86032] to-[#422213] hover:from-[#4A2818] hover:to-[#361A0E] text-[#FFFFFF] text-xs font-semibold flex items-center gap-2 shadow-sm transition-all disabled:opacity-50 cursor-pointer"
             >
               <RotateCw className={`w-3.5 h-3.5 ${isSimulating ? 'animate-spin text-[#D5CCC0]' : ''}`} />
               <span>{isSimulating ? 'Computing...' : 'Recalculate'}</span>
@@ -163,14 +166,14 @@ export default function AiPredictionsSection({
         </div>
 
         {simulationSuccess && (
-          <div className="mt-3.5 p-3 rounded-xl bg-[#EAF2EC] border border-[#C4DFC8] text-[#2D6A4F] text-xs flex items-center justify-between animate-in fade-in slide-in-from-top-1">
+          <div role="status" aria-live="polite" className="mt-3.5 p-3 rounded-xl bg-[#EAF2EC] border border-[#C4DFC8] text-[#1E5631] text-xs flex items-center justify-between animate-in fade-in slide-in-from-top-1">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#2D6A4F]" />
+              <CheckCircle2 className="w-4 h-4 text-[#1E5631]" />
               <span className="font-medium">
-                Inference model refreshed with latest probe telemetry: Loss 0.0124 (Optimal).
+                Forecast refreshed with latest ST-GNN corridor telemetry.
               </span>
             </div>
-            <span className="text-[11px] font-mono text-[#2D6A4F] font-bold">{latencyMs} compute ({currentLocation?.dataSource})</span>
+            <span className="text-[11px] font-mono text-[#1E5631] font-bold">{latencyMs} ({currentLocation?.dataSource})</span>
           </div>
         )}
 
@@ -202,7 +205,7 @@ export default function AiPredictionsSection({
             <div className="flex items-baseline gap-2">
               <span className="text-2xl font-extrabold font-mono text-[#231E1A] tracking-tight">{pred.congestion}%</span>
               <span className={`text-[10px] px-2 py-0.5 rounded-md font-semibold ${
-                pred.congestion > 70 ? 'bg-[#FBEAEA] text-[#9E2A2B]' : 'bg-[#FDF2E9] text-[#C47D3B]'
+                pred.congestion > 70 ? 'bg-[#FBEAEA] text-[#9E2A2B]' : 'bg-[#FDF2E9] text-[#8E4F28]'
               }`}>
                 {pred.risk}
               </span>
@@ -469,6 +472,9 @@ export default function AiPredictionsSection({
           </div>
         </div>
       </div>
+
+      {/* Interactive Signal Pacing & CO2 Policy Impact Simulator */}
+      <PolicyImpactSimulator currentLocation={currentLocation} />
     </div>
   );
 }

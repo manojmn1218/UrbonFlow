@@ -43,7 +43,7 @@ export default function CompactAiWorkbench({
             <div>
               <h3 className="text-sm font-bold text-[#231E1A] tracking-tight">AI Prediction Workbench</h3>
               <p className="text-[11px] text-[#64564B] font-mono">
-                {currentLocation?.isRealtime ? 'TomTom Live Telemetry' : 'ST-GNN v4.2 Inference'}
+                {currentLocation?.isRealtime ? 'TomTom Live Telemetry' : 'PyTorch ST-GNN (8 Nodes)'}
               </p>
             </div>
           </div>
@@ -52,8 +52,9 @@ export default function CompactAiWorkbench({
               {['15m', '30m', '60m'].map((h) => (
                 <button
                   key={h}
+                  type="button"
                   onClick={() => setActiveHorizon(h)}
-                  className={`px-2 py-0.5 text-[11px] font-semibold rounded-md transition-all ${
+                  className={`px-2 py-0.5 text-[11px] font-semibold rounded-md transition-all cursor-pointer ${
                     activeHorizon === h ? 'bg-[#362E28] text-white shadow-xs' : 'text-[#64564B] hover:text-[#231E1A]'
                   }`}
                 >
@@ -62,10 +63,12 @@ export default function CompactAiWorkbench({
               ))}
             </div>
             <button
+              type="button"
               onClick={handleSimulate}
               disabled={isSimulating}
-              className="p-1.5 rounded-xl bg-[#FAF8F5] hover:bg-white text-[#4C4138] text-xs transition-colors border border-[#E8E2D9]"
+              className="p-1.5 rounded-xl bg-[#FAF8F5] hover:bg-white text-[#4C4138] text-xs transition-colors border border-[#E8E2D9] cursor-pointer disabled:opacity-50"
               title="Recalculate Inference"
+              aria-label="Recalculate Inference"
             >
               <RotateCw className={`w-3.5 h-3.5 ${isSimulating ? 'animate-spin text-[#A86032]' : ''}`} />
             </button>
@@ -101,8 +104,8 @@ export default function CompactAiWorkbench({
               <span className="text-xl font-extrabold font-mono text-[#231E1A] tracking-tight">
                 {pred.congestion}%
               </span>
-              <span className={`text-[9px] px-1.5 py-0.2 rounded font-bold ${
-                pred.congestion > 70 ? 'bg-[#FDF0F0] text-[#B91C1C]' : 'bg-[#FEF6F0] text-[#A86032]'
+              <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold ${
+                pred.congestion > 70 ? 'bg-[#FDF0F0] text-[#9E2A2B]' : 'bg-[#FEF6F0] text-[#8E4F28]'
               }`}>
                 {pred.risk}
               </span>
@@ -132,8 +135,9 @@ export default function CompactAiWorkbench({
           {currentLocation?.dataSource || "Real-Time Telemetry"}
         </span>
         <button
+          type="button"
           onClick={onOpenFullPredictions}
-          className="text-xs font-bold text-[#A86032] hover:text-[#8E4F28] flex items-center gap-1 whitespace-nowrap"
+          className="text-xs font-bold text-[#8E4F28] hover:text-[#723E1E] flex items-center gap-1 whitespace-nowrap cursor-pointer"
         >
           <span>Deep Forecast Studio</span>
           <ArrowRight className="w-3.5 h-3.5" />

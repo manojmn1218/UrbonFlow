@@ -1,0 +1,149 @@
+"""Automated backend API & validation tests for UrbanFlow AI."""
+import os
+import sys
+import unittest
+from pathlib import Path
+
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
+
+from fastapi.testclient import TestClient  # noqa: E402
+import main  # noqa: E402
+import seed_supabase  # noqa: E402
+
+
+class UrbanFlowBackendTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.client = TestClient(main.app)
+
+    def test_root_lists_core_endpoints(self):
+        r = self.client.get("/")
+        self.assertEqual(r.status_code, 200)
+        eps = r.json().get("endpoints", {})
+        for key in ("health", "corridors", "corridors_snapshot", "observations", "area_predict", "calculate_routes"):
+            self.assertIn(key, eps, f"Missing endpoint key: {key}")
+
+    def test_health_and_model_ready(self):
+        r = self.client.get("/api/health")
+        self.assertEqual(r.status_code, 200)
+        data = r.json()
+        self.assertEqual(data["status"], "ok")
+        self.assertTrue(data["model_ready"])
+        self.assertIn("supabase", data)
+
+    def test_corridors_and_supabase_seed_integrity(self):
+        corridors = seed_supabase.build_corridor_rows()
+        subs = seed_supabase.build_sub_location_rows()
+        self.assertEqual(len(corridors), 8)
+        self.assertEqual(len(subs), 40)
+        valid_codes = {c["code"] for c in corridors}
+        for s in subs:
+            self.assertIn(s["corridor_code"], valid_codes)
+
+        r = self.client.get("/api/corridors")
+        self.assertEqual(r.status_code, 200)
+        d = r.json()
+        self.assertEqual(d["count"], 8)
+        self.assertEqual(sum(len(c["sub_locations"]) for c in d["corridors"]), 40)
+
+    def test_observations_pagination_and_filters(self):
+        r_all = self.client.get("/api/observations?area=ALL&limit=10&offset=0")
+        self.assertEqual(r_all.status_code, 200)
+        self.assertEqual(r_all.json()["total"], 17536)
+        self.assertEqual(len(r_all.json()["rows"]), 10)
+
+        r_ind = self.client.get("/api/observations?area=IND&limit=5&offset=0")
+        self.assertEqual(r_ind.status_code, 200)
+        self.assertTrue(all(row["area"] == "IND" for row in r_ind.json()["rows"]))
+
+        r_inc = self.client.get("/api/observations?area=ALL&weather=heavy_rain&incident_only=true&limit=20")
+        self.assertEqual(r_inc.status_code, 200)
+        for row in r_inc.json()["rows"]:
+            self.assertGreaterEqual(row["incident_flag"], 0.5)
+            self.assertGreaterEqual(row["weather_sev"], 0.9)
+
+        # Out-of-bounds query params rejected
+        self.assertEqual(self.client.get("/api/observations?limit=0").status_code, 422)
+        self.assertEqual(self.client.get("/api/observations?limit=9999").status_code, 422)
+        self.assertEqual(self.client.get("/api/observations?offset=-1").status_code, 422)
+
+    def test_corridors_snapshot_weather_stress_drop(self):
+        clear = self.client.get("/api/corridors/snapshot?weather_sev=0.0&incident_flag=0.0").json()
+        storm = self.client.get("/api/corridors/snapshot?weather_sev=1.0&incident_flag=1.0").json()
+        self.assertEqual(clear["count"], 8)
+        self.assertEqual(storm["count"], 8)
+        avg_clear = sum(c["predicted_speed_15m"] for c in clear["corridors"]) / 8.0
+        avg_storm = sum(c["predicted_speed_15m"] for c in storm["corridors"]) / 8.0
+        self.assertGreater(avg_clear, avg_storm)
+
+    def test_sensors_and_predict_endpoints(self):
+        self.assertEqual(self.client.get("/api/sensors/SN-402").status_code, 200)
+        self.assertEqual(self.client.get("/api/sensors/NOPE").status_code, 404)
+        self.assertEqual(self.client.get("/api/predict?sensor_id=SN-402&horizon=15m").status_code, 200)
+        post = self.client.post("/api/predict", json={"sensor_id": "SN-402", "horizon": "30m"})
+        self.assertEqual(post.status_code, 200)
+        self.assertEqual(post.json()["horizon"], "30m")
+
+    def test_area_predict_horizons(self):
+        r = self.client.get("/api/model/area-predict?area=BEL&speed_kmph=25&volume_15m=600&weather_sev=0.6&incident_flag=1.0&horizon=60m")
+        self.assertEqual(r.status_code, 200)
+        data = r.json()
+        self.assertIn("predicted_speed", data)
+        self.assertIn("predicted_volume_15m", data)
+        self.assertIn("all_horizons", data)
+        self.assertIn("60m", data["all_horizons"])
+
+    def test_route_coordinate_validation(self):
+        r_bad = self.client.get("/api/routes/calculate?origin_lat=999&origin_lon=77.6&dest_lat=12.9&dest_lon=77.6")
+        self.assertEqual(r_bad.status_code, 422)
+
+    def test_route_badges_accuracy(self):
+        r = self.client.get(
+            "/api/routes/calculate?origin_lat=12.9780&origin_lon=77.6382"
+            "&dest_lat=12.9340&dest_lon=77.6210&origin_name=100+Feet+Rd&dest_name=Sony+World"
+        )
+        self.assertEqual(r.status_code, 200)
+        routes = r.json()["routes"]
+        self.assertGreaterEqual(len(routes), 2)
+        min_dist = min(rt["distance_km"] for rt in routes)
+        min_dur = min(rt["duration_min"] for rt in routes)
+        for rt in routes:
+            if "Shortest" in rt["badge"]:
+                self.assertEqual(rt["distance_km"], min_dist)
+            if "Fastest" in rt["badge"]:
+                self.assertEqual(rt["duration_min"], min_dur)
+
+    def test_production_guards_block_mutating_endpoints(self):
+        prev_env = os.environ.get("ENVIRONMENT")
+        prev_allow = os.environ.get("ALLOW_PROD_RETRAIN")
+        try:
+            os.environ["ENVIRONMENT"] = "production"
+            os.environ["ALLOW_PROD_RETRAIN"] = "false"
+            self.assertEqual(self.client.post("/api/model/train").status_code, 403)
+            self.assertEqual(self.client.post("/api/settings/tomtom", json={"api_key": "fake"}).status_code, 403)
+            self.assertEqual(self.client.post("/api/settings/google", json={"api_key": "fake"}).status_code, 403)
+        finally:
+            if prev_env is None:
+                os.environ.pop("ENVIRONMENT", None)
+            else:
+                os.environ["ENVIRONMENT"] = prev_env
+            if prev_allow is None:
+                os.environ.pop("ALLOW_PROD_RETRAIN", None)
+            else:
+                os.environ["ALLOW_PROD_RETRAIN"] = prev_allow
+
+    def test_cors_preflight(self):
+        r = self.client.options(
+            "/api/health",
+            headers={
+                "Origin": "https://urbanflow-frontend.onrender.com",
+                "Access-Control-Request-Method": "GET",
+            },
+        )
+        self.assertIn(r.status_code, (200, 204))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

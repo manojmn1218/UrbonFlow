@@ -56,6 +56,7 @@ def root():
             "health": "/api/health",
             "db_status": "/api/db/status",
             "corridors": "/api/corridors",
+            "corridors_snapshot": "/api/corridors/snapshot",
             "observations": "/api/observations",
             "kpi": "/api/kpi",
             "zones": "/api/zones",
@@ -64,6 +65,7 @@ def root():
             "trends": "/api/analytics/trend",
             "hotspots": "/api/analytics/hotspots",
             "model_metrics": "/api/model/metrics",
+            "area_predict": "/api/model/area-predict",
             "predict": "/api/predict",
             "location_search": "/api/location/search",
             "location_traffic": "/api/location/traffic",
@@ -182,11 +184,15 @@ def get_observations(
     offset: int = Query(0, ge=0, description="Pagination offset"),
 ):
     """Return historical traffic observations from Supabase (or cached local CSV fallback)."""
-    # Only delegate directly to Supabase when no extra client-side weather/incident filters are active
-    if not weather and not incident_only:
-        remote = supabase_service.fetch_observations(area=area, limit=limit, offset=offset)
-        if remote is not None and len(remote.get("rows", [])) > 0:
-            return remote
+    remote = supabase_service.fetch_observations(
+        area=area,
+        limit=limit,
+        offset=offset,
+        weather=weather,
+        incident_only=incident_only,
+    )
+    if remote is not None and remote.get("total") is not None:
+        return remote
 
     all_rows = _load_local_observations_cached()
     if not all_rows:
@@ -359,6 +365,14 @@ def retrain_stgnn_model():
     Re-run the PyTorch ST-GNN training pipeline on the 8-corridor Bengaluru dataset
     (HEB, IND, KOR, WHI, BEL, HSR, JAY, KRP) and reload updated weights into live inference.
     """
+    if (
+        os.getenv("ENVIRONMENT", "development").lower() == "production"
+        and os.getenv("ALLOW_PROD_RETRAIN", "false").lower() != "true"
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="On-demand retraining is disabled in production to protect Render Free Tier memory limits. Run python backend/train_model.py locally and deploy updated weights.",
+        )
     payload = train_model.train_and_evaluate()
     ml_service.invalidate_cache()
     ml_service.is_model_ready()
@@ -483,8 +497,8 @@ def search_locations_endpoint(query: str = Query(..., min_length=1, description=
 
 @app.get("/api/location/traffic")
 def get_location_traffic_endpoint(
-    lat: float = Query(..., description="Latitude of chosen location"),
-    lon: float = Query(..., description="Longitude of chosen location"),
+    lat: float = Query(..., ge=-90.0, le=90.0, description="Latitude of chosen location"),
+    lon: float = Query(..., ge=-180.0, le=180.0, description="Longitude of chosen location"),
     name: str = Query("Selected Location", description="Display label for location"),
     horizon: str = Query("15m", description="Forecast horizon: 15m, 30m, 60m")
 ):
@@ -496,10 +510,10 @@ def get_location_traffic_endpoint(
 
 @app.get("/api/routes/calculate")
 def calculate_routes_endpoint(
-    origin_lat: float = Query(..., description="Latitude of Origin Point A"),
-    origin_lon: float = Query(..., description="Longitude of Origin Point A"),
-    dest_lat: float = Query(..., description="Latitude of Destination Point B"),
-    dest_lon: float = Query(..., description="Longitude of Destination Point B"),
+    origin_lat: float = Query(..., ge=-90.0, le=90.0, description="Latitude of Origin Point A"),
+    origin_lon: float = Query(..., ge=-180.0, le=180.0, description="Longitude of Origin Point A"),
+    dest_lat: float = Query(..., ge=-90.0, le=90.0, description="Latitude of Destination Point B"),
+    dest_lon: float = Query(..., ge=-180.0, le=180.0, description="Longitude of Destination Point B"),
     origin_name: str = Query("Origin Point", description="Label of origin"),
     dest_name: str = Query("Destination Point", description="Label of destination")
 ):
@@ -533,8 +547,13 @@ def get_tomtom_settings():
 @app.post("/api/settings/tomtom")
 def save_tomtom_key(req: TomTomKeyRequest):
     """
-    Save or update TomTom API Key dynamically in backend environment.
+    Save or update TomTom API Key dynamically in backend environment (development only).
     """
+    if os.getenv("ENVIRONMENT", "development").lower() == "production":
+        raise HTTPException(
+            status_code=403,
+            detail="Updating API keys via HTTP is disabled in production. Configure TOMTOM_API_KEY in Render Dashboard.",
+        )
     return tomtom_service.set_api_key(req.api_key)
 
 
@@ -554,8 +573,13 @@ def get_google_settings():
 @app.post("/api/settings/google")
 def save_google_key(req: GoogleKeyRequest):
     """
-    Save or update Google Maps & Location API Key dynamically in backend environment.
+    Save or update Google Maps & Location API Key dynamically in backend environment (development only).
     """
+    if os.getenv("ENVIRONMENT", "development").lower() == "production":
+        raise HTTPException(
+            status_code=403,
+            detail="Updating API keys via HTTP is disabled in production. Configure GOOGLE_MAPS_API_KEY in Render Dashboard.",
+        )
     return google_service.set_google_api_key(req.api_key)
 
 

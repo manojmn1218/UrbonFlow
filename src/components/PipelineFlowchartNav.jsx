@@ -73,8 +73,9 @@ export default function PipelineFlowchartNav({
               type="button"
               onClick={() => onSelectIndex(Math.max(0, currentIndex - 1))}
               disabled={currentIndex === 0}
-              className="p-1 rounded-lg text-[#64564B] hover:text-[#231E1A] hover:bg-[#FAF8F5] disabled:opacity-25 disabled:pointer-events-none transition-all"
+              className="p-1 rounded-lg text-[#64564B] hover:text-[#231E1A] hover:bg-[#FAF8F5] disabled:opacity-25 disabled:pointer-events-none transition-all cursor-pointer"
               title="Previous Pipeline Stage (←)"
+              aria-label="Previous Pipeline Stage"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -85,17 +86,21 @@ export default function PipelineFlowchartNav({
               type="button"
               onClick={() => onSelectIndex(Math.min(PIPELINE_STEPS.length - 1, currentIndex + 1))}
               disabled={currentIndex === PIPELINE_STEPS.length - 1}
-              className="p-1 rounded-lg text-[#64564B] hover:text-[#231E1A] hover:bg-[#FAF8F5] disabled:opacity-25 disabled:pointer-events-none transition-all"
+              className="p-1 rounded-lg text-[#64564B] hover:text-[#231E1A] hover:bg-[#FAF8F5] disabled:opacity-25 disabled:pointer-events-none transition-all cursor-pointer"
               title="Next Pipeline Stage (→)"
+              aria-label="Next Pipeline Stage"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
 
           <button
+            type="button"
             onClick={() => setIsCollapsed(!isCollapsed)}
-            className="p-1 rounded-lg text-[#64564B] hover:text-[#231E1A] hover:bg-[#FAF8F5] transition-colors"
+            className="p-1 rounded-lg text-[#64564B] hover:text-[#231E1A] hover:bg-[#FAF8F5] transition-colors cursor-pointer"
             title={isCollapsed ? "Expand Flowchart" : "Collapse Flowchart"}
+            aria-label={isCollapsed ? "Expand Flowchart" : "Collapse Flowchart"}
+            aria-expanded={!isCollapsed}
           >
             {isCollapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
           </button>
@@ -125,9 +130,10 @@ export default function PipelineFlowchartNav({
                   {/* Flowchart Node Box */}
                   <button
                     type="button"
+                    aria-current={isActive ? 'step' : undefined}
                     onClick={() => onSelectIndex(step.index)}
                     className={`
-                      group relative flex-1 text-left p-2.5 sm:p-3 rounded-2xl border transition-all duration-300
+                      group relative flex-1 text-left p-2.5 sm:p-3 rounded-2xl border transition-all duration-300 cursor-pointer
                       ${isActive 
                         ? 'bg-white text-[#231E1A] border-[#A86032] shadow-sm ring-2 ring-[#A86032]/25 scale-[1.01] backdrop-blur-md' 
                         : isCompleted

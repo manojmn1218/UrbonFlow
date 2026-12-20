@@ -14,10 +14,12 @@ import {
   GitFork,
   Radio,
   Database,
-  AlertCircle
+  AlertCircle,
+  Download
 } from 'lucide-react';
 import UnifiedSearchBar from './UnifiedSearchBar';
 import StGnnScenarioSimulator from './StGnnScenarioSimulator';
+import ModelCardPanel from './ModelCardPanel';
 import { fetchApi, getDbStatus, retrainModel } from '../services/api';
 
 const METRICS_CARDS = [
@@ -33,6 +35,29 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
   const [dbStatus, setDbStatus] = useState(null);
   const [isRetraining, setIsRetraining] = useState(false);
   const [retrainError, setRetrainError] = useState(null);
+
+  const handleExportMetricsCsv = () => {
+    const perArea = backendReport?.evaluation?.per_area || {};
+    const header = ['code', 'speed_mae_kmph', 'speed_rmse_kmph', 'speed_r2', 'volume_mae', 'volume_r2', 'test_samples'];
+    const rows = Object.entries(perArea).map(([code, stat]) => [
+      code,
+      Number(stat?.speed?.mae ?? 0).toFixed(4),
+      Number(stat?.speed?.rmse ?? 0).toFixed(4),
+      Number(stat?.speed?.r2 ?? 0).toFixed(4),
+      Number(stat?.volume?.mae ?? 0).toFixed(2),
+      Number(stat?.volume?.r2 ?? 0).toFixed(4),
+      stat?.samples ?? stat?.speed?.n ?? '',
+    ]);
+    if (rows.length === 0) return;
+    const csv = [header.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'urbanflow_stgnn_corridor_metrics.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const handleRetrain = async () => {
     setIsRetraining(true);
@@ -463,9 +488,19 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
                 Held-out test split metrics for every trained Bengaluru corridor node (speed & 15-min volume)
               </p>
             </div>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded-md font-semibold bg-[#EAF2EC] text-[#1E5631] border border-[#C4DFC8]">
-              {Object.keys(backendReport.evaluation.per_area).length} Nodes Verified
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-md font-semibold bg-[#EAF2EC] text-[#1E5631] border border-[#C4DFC8]">
+                {Object.keys(backendReport.evaluation.per_area).length} Nodes Verified
+              </span>
+              <button
+                type="button"
+                onClick={handleExportMetricsCsv}
+                className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#FAF8F5] hover:bg-white border border-[#E8E2D9] text-[#4C4138] hover:text-[#231E1A] flex items-center gap-1 cursor-pointer transition-colors"
+              >
+                <Download className="w-3 h-3" />
+                Export CSV
+              </button>
+            </div>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
@@ -511,6 +546,9 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
 
       {/* Interactive ST-GNN What-If Scenario Simulator */}
       <StGnnScenarioSimulator />
+
+      {/* Collapsible Model Card & 26-Feature Dictionary */}
+      <ModelCardPanel backendReport={backendReport} />
     </div>
   );
 }

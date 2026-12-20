@@ -178,8 +178,10 @@ def fetch_observations(
     area: Optional[str] = None,
     limit: int = 100,
     offset: int = 0,
+    weather: Optional[str] = None,
+    incident_only: bool = False,
 ) -> Optional[Dict[str, Any]]:
-    """Fetch paginated historical traffic observations from Supabase."""
+    """Fetch paginated, filterable historical traffic observations from Supabase."""
     if not is_configured():
         return None
 
@@ -193,6 +195,20 @@ def fetch_observations(
     }
     if area and area.upper() != "ALL":
         params["area"] = f"eq.{area.upper()}"
+
+    if weather and weather.lower() != "all":
+        w = weather.lower()
+        if w == "clear":
+            params["weather_sev"] = "lt.0.1"
+        elif w == "cloudy":
+            params["and"] = "(weather_sev.gte.0.1,weather_sev.lt.0.4)"
+        elif w == "light_rain":
+            params["and"] = "(weather_sev.gte.0.4,weather_sev.lt.0.9)"
+        elif w == "heavy_rain":
+            params["weather_sev"] = "gte.0.9"
+
+    if incident_only:
+        params["incident_flag"] = "gte.0.5"
 
     url = f"{get_supabase_url()}/rest/v1/traffic_observations"
     try:

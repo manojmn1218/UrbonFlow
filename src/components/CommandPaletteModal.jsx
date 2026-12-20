@@ -76,6 +76,9 @@ export default function CommandPaletteModal({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="UrbanFlow Command Palette"
       onClick={onClose}
       className="fixed inset-0 z-50 bg-[#231E1A]/40 backdrop-blur-sm flex items-start justify-center pt-24 px-4 animate-in fade-in duration-200"
     >
@@ -96,8 +99,10 @@ export default function CommandPaletteModal({
           />
           {isSearching && <Loader2 className="w-4 h-4 text-[#A86032] animate-spin mr-2" />}
           <button 
+            type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-[#64564B] hover:text-[#231E1A] hover:bg-[#FAF8F5]"
+            aria-label="Close command palette"
+            className="p-1 rounded-lg text-[#64564B] hover:text-[#231E1A] hover:bg-[#FAF8F5] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -116,18 +121,23 @@ export default function CommandPaletteModal({
                 {searchResults.map((res, i) => (
                   <button
                     key={i}
+                    type="button"
                     onClick={() => handleSelectArea(res, 'traffic_map')}
-                    className="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-[#FAF8F5] text-xs transition-all text-left"
+                    className="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-[#FAF8F5] text-xs transition-all text-left cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <MapPin className="w-4 h-4 text-[#A86032] flex-shrink-0" />
                       <div className="min-w-0">
-                        <span className="font-bold text-[#231E1A] block truncate">{res.name}</span>
-                        <span className="text-[10px] text-[#64564B] truncate block">{res.address}</span>
+                        <span className="font-bold text-[#231E1A] block truncate">
+                          {res.shortName ? `${res.shortName} (${res.name})` : res.name}
+                        </span>
+                        <span className="text-[10px] text-[#5C5047] truncate block">
+                          {res.landmark ? `${res.landmark} • ${res.code}` : res.address}
+                        </span>
                       </div>
                     </div>
-                    <span className="text-[10px] font-mono font-bold text-[#A86032] bg-[#FAF8F5] border border-[#E8E2D9] px-2 py-0.5 rounded flex-shrink-0">
-                      Jump to GIS Map
+                    <span className="text-[10px] font-mono font-bold text-[#8E4F28] bg-[#FAF8F5] border border-[#E8E2D9] px-2 py-0.5 rounded flex-shrink-0">
+                      {res.code ? `${res.code} • Map` : 'Jump to Map'}
                     </span>
                   </button>
                 ))}
@@ -152,11 +162,12 @@ export default function CommandPaletteModal({
                 return (
                   <button
                     key={idx}
+                    type="button"
                     onClick={() => {
                       onSelectTab(item.tab);
                       onClose();
                     }}
-                    className="flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-[#FAF8F5] text-[#362E28] hover:text-[#1A0D08] text-xs font-semibold text-left transition-colors"
+                    className="flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-[#FAF8F5] text-[#362E28] hover:text-[#1A0D08] text-xs font-semibold text-left transition-colors cursor-pointer"
                   >
                     <Icon className="w-4 h-4 text-[#A86032] flex-shrink-0" />
                     <span className="truncate">{item.name}</span>

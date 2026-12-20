@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import UnifiedSearchBar from './UnifiedSearchBar';
 import HistoricalDataExplorer from './HistoricalDataExplorer';
+import CorridorComparisonLab from './CorridorComparisonLab';
 
 export default function AnalyticsSection({ currentLocation, onLocationChange }) {
   const [hoveredHour, setHoveredHour] = useState(null);
@@ -205,7 +206,7 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
                 <div key={i} className="p-2.5 rounded-xl bg-[#FAF8F5]/60 border border-[#E8E2D9]/70 hover:border-[#A86032] transition-all">
                   <div className="flex items-center justify-between text-xs mb-1">
                     <span className="font-bold text-[#231E1A] truncate">{h.name}</span>
-                    <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded ${h.color === '#EF4444' ? 'bg-[#FBEAEA] text-[#9E2A2B]' : 'bg-[#FDF2E9] text-[#C47D3B]'}`}>
+                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${h.color === '#EF4444' ? 'bg-[#FBEAEA] text-[#9E2A2B]' : 'bg-[#FDF2E9] text-[#8E4F28]'}`}>
                       {h.severity}
                     </span>
                   </div>
@@ -240,7 +241,7 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
             <div key={idx} className="bg-[#FAF8F5]/60 p-2.5 rounded-xl border border-[#E8E2D9]/70 text-center">
               <span className="text-[10px] font-mono text-[#64564B] block truncate">{hour.hour}</span>
               <span className={`text-xs font-mono font-bold block mt-0.5 ${
-                hour.level === 'critical' ? 'text-[#9E2A2B]' : hour.level === 'high' ? 'text-[#C47D3B]' : 'text-[#231E1A]'
+                hour.level === 'critical' ? 'text-[#9E2A2B]' : hour.level === 'high' ? 'text-[#8E4F28]' : 'text-[#231E1A]'
               }`}>
                 {hour.count}%
               </span>
@@ -310,7 +311,7 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
 
                     const getCellBadge = (cong) => {
                       if (cong > 65) return 'bg-[#FBEAEA] text-[#9E2A2B] border-[#F4C7C7]';
-                      if (cong > 35) return 'bg-[#FDF2E9] text-[#C47D3B] border-[#E8E2D9]';
+                      if (cong > 35) return 'bg-[#FDF2E9] text-[#8E4F28] border-[#E8E2D9]';
                       return 'bg-[#EAF2EC] text-[#2D6A4F] border-[#C4DFC8]';
                     };
 
@@ -391,7 +392,7 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
 
               <div className="p-2.5 rounded-xl bg-[#FAF8F5]/50 border border-[#E8E2D9]/60 flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2.5">
-                  <div className="p-1.5 rounded-lg bg-[#FFFFFF] text-[#C47D3B] border border-[#E8E2D9]">
+                  <div className="p-1.5 rounded-lg bg-[#FFFFFF] text-[#8E4F28] border border-[#E8E2D9]">
                     <Truck className="w-3.5 h-3.5" />
                   </div>
                   <div>
@@ -400,7 +401,7 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
                   </div>
                 </div>
                 <div className="text-right">
-                  <span className="font-mono font-extrabold text-[#C47D3B] text-sm">22%</span>
+                  <span className="font-mono font-extrabold text-[#8E4F28] text-sm">22%</span>
                   <span className="text-[10px] text-[#64564B] block">Volume</span>
                 </div>
               </div>
@@ -448,6 +449,9 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
           </div>
         </div>
       </div>
+
+      {/* Side-by-Side Corridor Comparison Lab */}
+      <CorridorComparisonLab />
 
       {/* Historical Traffic Observations Explorer (Supabase Live / Local CSV Fallback) */}
       <HistoricalDataExplorer />

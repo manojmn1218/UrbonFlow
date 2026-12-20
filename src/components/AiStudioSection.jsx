@@ -33,7 +33,7 @@ export default function AiStudioSection({
       id: 'insights',
       label: 'Model Evaluation & Verification',
       icon: Network,
-      badge: 'INT8 Quantization'
+      badge: 'PyTorch FP32 CPU'
     }
   ];
 
@@ -56,15 +56,18 @@ export default function AiStudioSection({
         </div>
 
         {/* 3-Way Sub-Tab Switcher */}
-        <div className="flex items-center bg-[#FAF8F5] p-1 rounded-xl border border-[#E8E2D9] self-start sm:self-auto overflow-x-auto max-w-full">
+        <div role="tablist" aria-label="AI Studio views" className="flex items-center bg-[#FAF8F5] p-1 rounded-xl border border-[#E8E2D9] self-start sm:self-auto overflow-x-auto max-w-full">
           {SUB_TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = currentSubTab === tab.id;
             return (
               <button
                 key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
                 onClick={() => setSubTab(tab.id)}
-                className={`flex items-center gap-2 px-3 py-1.5 text-xs font-bold rounded-lg transition-all whitespace-nowrap ${
+                className={`flex items-center gap-2 px-3 py-1.5 text-xs font-bold rounded-lg transition-all whitespace-nowrap cursor-pointer ${
                   isActive
                     ? 'bg-[#362E28] text-white shadow-xs'
                     : 'text-[#64564B] hover:text-[#231E1A]'
