@@ -27,7 +27,7 @@ export function generateLocationTelemetry(location, rawTraffic = null) {
 
   // Status & severity tags
   let status = "Free Flow";
-  let statusColor = "#1C5E44";
+  let statusColor = "#15803D";
   let statusBg = "bg-emerald-50";
   let statusText = "text-emerald-700";
   let riskLevel = "Nominal / Optimal Flow";
@@ -35,21 +35,21 @@ export function generateLocationTelemetry(location, rawTraffic = null) {
 
   if (congestionPct >= 75) {
     status = "Severe Congestion";
-    statusColor = "#8B1E2E";
+    statusColor = "#BE123C";
     statusBg = "bg-red-50";
     statusText = "text-red-700";
     riskLevel = "Critical Gridlock";
     prescriptiveAction = "Trigger adaptive signal green wave & dynamic diversion via perimeter artery";
   } else if (congestionPct >= 50) {
     status = "Heavy Traffic";
-    statusColor = "#A8522E";
+    statusColor = "#C2410C";
     statusBg = "bg-orange-50";
     statusText = "text-orange-700";
     riskLevel = "Heavy Flow Surge";
     prescriptiveAction = "Ramp metering adjustment to 12 veh/min & update Variable Message Signs";
   } else if (congestionPct >= 25) {
     status = "Moderate Delay";
-    statusColor = "#A47E3B";
+    statusColor = "#B08A3E";
     statusBg = "bg-amber-50";
     statusText = "text-amber-700";
     riskLevel = "Moderate Queueing";
@@ -103,7 +103,7 @@ export function generateLocationTelemetry(location, rawTraffic = null) {
       name: `${shortName} Central Spine`,
       length: `${Math.round((5.2 + (Math.abs(lat) % 6)) * 10) / 10} km`,
       status: congestionPct >= 60 ? "Severe" : "Heavy",
-      color: congestionPct >= 60 ? "#8B1E2E" : "#A8522E",
+      color: congestionPct >= 60 ? "#BE123C" : "#C2410C",
       colorClass: congestionPct >= 60 ? "bg-red-500" : "bg-orange-500",
       speed: Math.round(currentSpeed * 0.92 * 10) / 10,
       normalSpeed: freeFlowSpeed,
@@ -115,7 +115,7 @@ export function generateLocationTelemetry(location, rawTraffic = null) {
       name: `${shortName} Express Bypass`,
       length: `${Math.round((8.5 + (Math.abs(lon) % 8)) * 10) / 10} km`,
       status: congestionPct >= 70 ? "Heavy" : "Moderate",
-      color: congestionPct >= 70 ? "#A8522E" : "#A47E3B",
+      color: congestionPct >= 70 ? "#C2410C" : "#B08A3E",
       colorClass: congestionPct >= 70 ? "bg-orange-500" : "bg-amber-500",
       speed: Math.round(currentSpeed * 1.25 * 10) / 10,
       normalSpeed: Math.round(freeFlowSpeed * 1.15),
@@ -127,7 +127,7 @@ export function generateLocationTelemetry(location, rawTraffic = null) {
       name: `Metropolitan Transit Loop`,
       length: "14.8 km",
       status: congestionPct >= 50 ? "Heavy" : "Free Flow",
-      color: congestionPct >= 50 ? "#A8522E" : "#1C5E44",
+      color: congestionPct >= 50 ? "#C2410C" : "#15803D",
       colorClass: congestionPct >= 50 ? "bg-orange-500" : "bg-emerald-500",
       speed: Math.round(currentSpeed * 1.05 * 10) / 10,
       normalSpeed: freeFlowSpeed,
@@ -139,7 +139,7 @@ export function generateLocationTelemetry(location, rawTraffic = null) {
       name: `Outer Perimeter Arterial`,
       length: "21.4 km",
       status: "Free Flow",
-      color: "#1C5E44",
+      color: "#15803D",
       colorClass: "bg-emerald-500",
       speed: Math.round(currentSpeed * 1.4 * 10) / 10,
       normalSpeed: Math.round(freeFlowSpeed * 1.25),
@@ -213,7 +213,7 @@ export function generateLocationTelemetry(location, rawTraffic = null) {
       name: `${shortName} Main Crossing`,
       delayIndex: Math.min(98, congestionPct + 12),
       severity: congestionPct >= 60 ? "Severe" : "Heavy",
-      color: congestionPct >= 60 ? "#8B1E2E" : "#A8522E",
+      color: congestionPct >= 60 ? "#BE123C" : "#C2410C",
       speed: Math.round(currentSpeed * 0.85 * 10) / 10,
       trend: "+14.2% delay",
       action: "Adaptive Signal Phasing",
@@ -223,7 +223,7 @@ export function generateLocationTelemetry(location, rawTraffic = null) {
       name: `${shortName} Radial Junction`,
       delayIndex: Math.min(95, congestionPct + 4),
       severity: congestionPct >= 60 ? "Severe" : "Heavy",
-      color: congestionPct >= 60 ? "#8B1E2E" : "#A8522E",
+      color: congestionPct >= 60 ? "#BE123C" : "#C2410C",
       speed: Math.round(currentSpeed * 0.94 * 10) / 10,
       trend: "+8.5% delay",
       action: "Ramp Inflow Limiter",
@@ -233,7 +233,7 @@ export function generateLocationTelemetry(location, rawTraffic = null) {
       name: `${shortName} Bridge / Tunnel Portal`,
       delayIndex: Math.max(18, congestionPct - 10),
       severity: congestionPct >= 70 ? "Heavy" : "Moderate",
-      color: congestionPct >= 70 ? "#A8522E" : "#A47E3B",
+      color: congestionPct >= 70 ? "#C2410C" : "#B08A3E",
       speed: Math.round(currentSpeed * 1.15 * 10) / 10,
       trend: "-2.1% clearing",
       action: "Variable Speed 60 km/h",
@@ -243,7 +243,7 @@ export function generateLocationTelemetry(location, rawTraffic = null) {
       name: `Transit Depot Approach`,
       delayIndex: Math.max(12, congestionPct - 22),
       severity: "Moderate",
-      color: "#1C5E44",
+      color: "#15803D",
       speed: Math.round(currentSpeed * 1.3 * 10) / 10,
       trend: "-6.4% optimal",
       action: "Bus Priority Lane",

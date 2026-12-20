@@ -39,24 +39,24 @@ export default function AiStudioSection({
 
   return (
     <div className="space-y-3.5">
-      {/* Studio Sub-Navigation Bar in Royal Emerald & Ivory */}
-      <div className="emerald-velvet p-3 sm:px-5 sm:py-3 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      {/* Studio Sub-Navigation Bar in Obsidian Noir & Ivory */}
+      <div className="noir-velvet p-3 sm:px-5 sm:py-3 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div className="flex items-center gap-2.5">
           <div className="p-2 rounded-xl bg-[#C9A45C]/20 text-[#DFBD74] border border-[#C9A45C]/45">
             <Sparkles className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="font-serif text-base font-bold text-[#F7F3EA] tracking-tight">
+            <h2 className="font-serif text-base font-bold text-[#FAFAFC] tracking-tight">
               AI Intelligence &amp; Analytics Studio
             </h2>
-            <p className="text-[11px] text-[#C9C2B2]">
+            <p className="text-[11px] text-[#A1A1AA]">
               Consolidated neural inference, spatial telemetry heatmaps, and empirical validation
             </p>
           </div>
         </div>
 
         {/* 3-Way Sub-Tab Switcher */}
-        <div role="tablist" aria-label="AI Studio views" className="flex items-center bg-[#081611]/70 p-1 rounded-xl border border-[#C9A45C]/30 self-start sm:self-auto overflow-x-auto max-w-full">
+        <div role="tablist" aria-label="AI Studio views" className="flex items-center bg-[#0B0D11]/70 p-1 rounded-xl border border-[#C9A45C]/30 self-start sm:self-auto overflow-x-auto max-w-full">
           {SUB_TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = currentSubTab === tab.id;
@@ -69,8 +69,8 @@ export default function AiStudioSection({
                 onClick={() => setSubTab(tab.id)}
                 className={`flex items-center gap-2 px-3 py-1.5 text-xs font-bold rounded-lg transition-all whitespace-nowrap cursor-pointer ${
                   isActive
-                    ? 'bg-gradient-to-r from-[#DFBD74] to-[#B89040] text-[#0A1E17] shadow-xs'
-                    : 'text-[#D6CEBC] hover:text-[#F7F3EA]'
+                    ? 'bg-gradient-to-r from-[#DFBD74] to-[#B89040] text-[#111318] shadow-xs'
+                    : 'text-[#D4D4D8] hover:text-[#FAFAFC]'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />

@@ -13,79 +13,79 @@ export default function ModelCardPanel({ backendReport }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="luxury-card rounded-2xl border border-[#E2DDD2] shadow-sm overflow-hidden">
+    <div className="luxury-card rounded-2xl border border-[#E6E6EA] shadow-sm overflow-hidden">
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
-        className="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between text-left hover:bg-[#F4F1EA]/70 transition-colors cursor-pointer"
+        className="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between text-left hover:bg-[#F4F4F6]/70 transition-colors cursor-pointer"
       >
         <div className="flex items-center gap-2.5">
-          <div className="p-1.5 rounded-lg bg-[#F4F1EA] border border-[#E2DDD2] text-[#7C5C22]">
+          <div className="p-1.5 rounded-lg bg-[#F4F4F6] border border-[#E6E6EA] text-[#8A651D]">
             <BookOpen className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-[#121C18]">ST-GNN Model Card & Feature Dictionary</h3>
-            <p className="text-[11px] text-[#4A5A53]">
+            <h3 className="text-sm font-bold text-[#111318]">ST-GNN Model Card & Feature Dictionary</h3>
+            <p className="text-[11px] text-[#52525B]">
               Documentation of architecture, 26 input features, chronological split, baselines, and known limitations
             </p>
           </div>
         </div>
-        <span className="text-[#4A5A53] flex items-center gap-1 text-xs font-semibold shrink-0">
+        <span className="text-[#52525B] flex items-center gap-1 text-xs font-semibold shrink-0">
           {open ? 'Hide' : 'Inspect'}
           {open ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
         </span>
       </button>
 
       {open && (
-        <div className="px-4 sm:px-5 pb-4 pt-2 border-t border-[#E2DDD2]/60 space-y-3 text-xs text-[#121C18]">
+        <div className="px-4 sm:px-5 pb-4 pt-2 border-t border-[#E6E6EA]/60 space-y-3 text-xs text-[#111318]">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-            <div className="p-3 rounded-xl bg-[#F4F1EA] border border-[#E2DDD2]">
-              <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#4A5A53] mb-1">
-                <Layers className="w-3.5 h-3.5 text-[#7C5C22]" />
+            <div className="p-3 rounded-xl bg-[#F4F4F6] border border-[#E6E6EA]">
+              <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#52525B] mb-1">
+                <Layers className="w-3.5 h-3.5 text-[#8A651D]" />
                 Architecture
               </span>
               <p className="font-semibold">Spatial Diffusion GCN + 2-Layer GRU</p>
-              <p className="text-[11px] text-[#4A5A53] mt-0.5">
+              <p className="text-[11px] text-[#52525B] mt-0.5">
                 {backendReport?.architecture?.num_nodes || 8} nodes • {backendReport?.architecture?.seq_len || 6}-step sequence • {backendReport?.architecture?.parameters ? `${backendReport.architecture.parameters.toLocaleString()} params` : '85.5k params'} • Joint speed &amp; volume regression head.
               </p>
             </div>
 
-            <div className="p-3 rounded-xl bg-[#F4F1EA] border border-[#E2DDD2]">
-              <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#4A5A53] mb-1">
-                <Database className="w-3.5 h-3.5 text-[#1C5E44]" />
+            <div className="p-3 rounded-xl bg-[#F4F4F6] border border-[#E6E6EA]">
+              <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#52525B] mb-1">
+                <Database className="w-3.5 h-3.5 text-[#15803D]" />
                 Evaluation Protocol
               </span>
               <p className="font-semibold">Chronological 70 / 15 / 15 Split</p>
-              <p className="text-[11px] text-[#4A5A53] mt-0.5">
+              <p className="text-[11px] text-[#52525B] mt-0.5">
                 {backendReport?.dataset?.total_rows?.toLocaleString() || '17,536'} observations across 8 corridors; strict time-ordered holdout prevents future data leakage.
               </p>
             </div>
 
-            <div className="p-3 rounded-xl bg-[#F4F1EA] border border-[#E2DDD2]">
-              <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#4A5A53] mb-1">
-                <ShieldAlert className="w-3.5 h-3.5 text-[#7C5C22]" />
+            <div className="p-3 rounded-xl bg-[#F4F4F6] border border-[#E6E6EA]">
+              <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#52525B] mb-1">
+                <ShieldAlert className="w-3.5 h-3.5 text-[#8A651D]" />
                 Limitations &amp; Scope
               </span>
               <p className="font-semibold">Bengaluru Urban Core Only</p>
-              <p className="text-[11px] text-[#4A5A53] mt-0.5">
+              <p className="text-[11px] text-[#52525B] mt-0.5">
                 Training dataset includes synthetic 15-min corridor telemetry; intercity trips &gt; 80 km fall back to OSRM routing without ST-GNN speed badges.
               </p>
             </div>
           </div>
 
-          <div className="rounded-xl border border-[#E2DDD2] overflow-hidden">
-            <div className="px-3 py-2 bg-[#F4F1EA] border-b border-[#E2DDD2] text-[10px] font-bold uppercase tracking-wider text-[#4A5A53]">
+          <div className="rounded-xl border border-[#E6E6EA] overflow-hidden">
+            <div className="px-3 py-2 bg-[#F4F4F6] border-b border-[#E6E6EA] text-[10px] font-bold uppercase tracking-wider text-[#52525B]">
               Input Feature Groups ({backendReport?.architecture?.num_features || 26} total features per node per step)
             </div>
-            <div className="divide-y divide-[#E2DDD2]/60">
+            <div className="divide-y divide-[#E6E6EA]/60">
               {FEATURE_GROUPS.map((g) => (
                 <div key={g.name} className="px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <span className="font-bold text-[#121C18] flex items-center gap-1.5">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#1C5E44] shrink-0" />
+                  <span className="font-bold text-[#111318] flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#15803D] shrink-0" />
                     {g.name}
                   </span>
-                  <span className="text-[11px] text-[#4A5A53] sm:text-right">{g.detail}</span>
+                  <span className="text-[11px] text-[#52525B] sm:text-right">{g.detail}</span>
                 </div>
               ))}
             </div>
