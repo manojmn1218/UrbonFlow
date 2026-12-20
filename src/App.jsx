@@ -149,7 +149,6 @@ export default function App() {
             currentLocation={activeLocation}
             onLocationChange={setActiveLocation}
             isVisible={currentWindowIndex === 1}
-            theme={theme}
           />
         </div>
       ),

@@ -30,7 +30,7 @@ import {
   Trash2,
   Layers
 } from 'lucide-react';
-import { API_BASE, searchLocations, getLocationTraffic, calculateRoutes } from '../services/api';
+import { searchLocations, getLocationTraffic, calculateRoutes } from '../services/api';
 import { generateLocationTelemetry } from '../services/trafficGenerator';
 import { TRAINED_LOCATIONS, ALL_LOCATIONS, filterTrainedLocations, getSubLocations, mergeSearchResults } from '../services/trainedLocations';
 import { formatDuration, ensureAccurateBadges } from '../utils/routeUtils';
@@ -57,7 +57,6 @@ export default function TrafficMap2D({
   currentLocation, 
   onLocationChange,
   isVisible = true,
-  theme = 'dark',
 }) {
   const mapContainerRef = useRef(null);
   const mapInstanceRef = useRef(null);
@@ -71,11 +70,9 @@ export default function TrafficMap2D({
   const destInputRef = useRef(null);
   const plannerDockRef = useRef(null);
 
-  // Map Modes & High-Clarity Visual Styles synced cleanly with active theme
+  // Map Modes & High-Clarity Visual Styles
   const [mapMode, setMapMode] = useState('planner'); // 'planner' | 'telemetry'
-  const [tileOverride, setTileOverride] = useState(null); // { forTheme, mode }
-  const tileMode = tileOverride?.forTheme === theme ? tileOverride.mode : (theme === 'dark' ? 'dark' : 'osm');
-  const setTileMode = (mode) => setTileOverride({ forTheme: theme, mode });
+  const [tileMode, setTileMode] = useState('osm'); // 'osm' | 'satellite'
   const [isPanelCollapsed, setIsPanelCollapsed] = useState(false);
 
   // Single location search (for Telemetry mode)
@@ -412,37 +409,8 @@ export default function TrafficMap2D({
             attribution: 'Tiles &copy; Esri &mdash; World Imagery',
           }
         };
-      case 'tomtom':
-        return {
-          url: `${API_BASE}/map/tile/{z}/{x}/{y}.png`,
-          options: {
-            maxZoom: 22,
-            maxNativeZoom: 18,
-            keepBuffer: 8,
-            attribution: '&copy; TomTom &copy; UrbanFlow AI',
-          }
-        };
-      case 'esri_streets':
-        return {
-          url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
-          options: {
-            maxZoom: 22,
-            maxNativeZoom: 17, // Native tiles stop at 17 outside US; upscales smoothly for 18-22
-            keepBuffer: 8,
-            attribution: 'Tiles &copy; Esri &mdash; World Street Map',
-          }
-        };
-      case 'esri_canvas':
-        return {
-          url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
-          options: {
-            maxZoom: 22,
-            maxNativeZoom: 16, // Canvas only has native tiles up to 16; upscales smoothly for 17-22
-            keepBuffer: 8,
-            attribution: 'Tiles &copy; Esri &mdash; Light Gray Canvas',
-          }
-        };
       case 'osm':
+      default:
         return {
           url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
           options: {
@@ -450,18 +418,6 @@ export default function TrafficMap2D({
             maxNativeZoom: 19,
             keepBuffer: 8,
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-          }
-        };
-      case 'dark':
-      default:
-        return {
-          url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-          options: {
-            subdomains: 'abcd',
-            maxZoom: 22,
-            maxNativeZoom: 20,
-            keepBuffer: 8,
-            attribution: '&copy; OpenStreetMap &copy; CARTO',
           }
         };
     }
@@ -1209,11 +1165,8 @@ export default function TrafficMap2D({
           {/* Compact Basemap Selector */}
           <div className="hidden sm:flex items-center bg-uf-chrome-well p-0.5 rounded-xl border border-uf-chrome-border">
             {[
-              { id: 'dark', label: 'Dark' },
               { id: 'osm', label: 'OSM' },
               { id: 'satellite', label: 'Sat' },
-              { id: 'esri_canvas', label: 'Light' },
-              { id: 'tomtom', label: 'TomTom' }
             ].map((b) => (
               <button
                 key={b.id}
