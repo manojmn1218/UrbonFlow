@@ -3,19 +3,14 @@ import {
   Map, 
   BarChart3, 
   Sparkles, 
-  Car, 
   Flame, 
   ArrowRight, 
   ChevronRight, 
   Clock, 
-  Maximize2,
   Radio,
   CheckCircle2,
-  ShieldCheck,
   Activity,
-  Zap,
-  TrendingDown,
-  Layers
+  Zap
 } from 'lucide-react';
 import CompactAiWorkbench from './CompactAiWorkbench';
 import UnifiedSearchBar from './UnifiedSearchBar';
@@ -114,7 +109,7 @@ export default function OverviewCommandDeck({
             </span>
             <span className="text-xs font-semibold text-[#64564B]">km/h</span>
           </div>
-          <span className="text-[10px] text-[#8C827A] block mt-0.5">Free-Flow: {kpis.avgSpeed?.optimal || 60} km/h target</span>
+          <span className="text-[10px] text-[#64564B] block mt-0.5">Free-Flow: {kpis.avgSpeed?.optimal || 60} km/h target</span>
         </div>
 
         <div 
@@ -162,7 +157,7 @@ export default function OverviewCommandDeck({
             </span>
             <span className="text-xs text-[#64564B]">/ {kpis.activeSensors?.total || 860}</span>
           </div>
-          <span className="text-[10px] text-[#8C827A] block mt-0.5 truncate">
+          <span className="text-[10px] text-[#64564B] block mt-0.5 truncate">
             {currentLocation?.isRealtime ? "TomTom Flow API Verified" : "Autonomous Radar Loops"}
           </span>
         </div>
@@ -185,7 +180,7 @@ export default function OverviewCommandDeck({
               {currentLocation?.predictions?.[activeHorizon]?.confidence ? `${currentLocation.predictions[activeHorizon].confidence}%` : (kpis.predictedTraffic?.confidence || "95.4%")}
             </span>
           </div>
-          <span className="text-[10px] text-[#8C827A] block mt-0.5 truncate">
+          <span className="text-[10px] text-[#64564B] block mt-0.5 truncate">
             {currentLocation?.predictions?.[activeHorizon]?.risk || kpis.predictedTraffic?.description || "ST-GNN forecast profile"}
           </span>
         </div>
@@ -240,7 +235,7 @@ export default function OverviewCommandDeck({
                     </span>
                   )}
                 </div>
-                <span className="font-mono text-[11px] text-[#8C827A] font-medium">
+                <span className="font-mono text-[11px] text-[#64564B] font-medium">
                   {currentLocation?.dataSource || "Real-Time Telemetry"}
                 </span>
               </div>
@@ -265,10 +260,10 @@ export default function OverviewCommandDeck({
                   <line x1="45" y1="126" x2="585" y2="126" stroke="#EFEAE3" strokeDasharray="3 3" />
                   <line x1="45" y1="180" x2="585" y2="180" stroke="#DACFC2" />
 
-                  <text x="35" y="24" fill="#8C827A" fontSize="10" fontWeight="600" textAnchor="end" fontFamily="monospace">80</text>
-                  <text x="35" y="77" fill="#8C827A" fontSize="10" fontWeight="600" textAnchor="end" fontFamily="monospace">50</text>
-                  <text x="35" y="130" fill="#8C827A" fontSize="10" fontWeight="600" textAnchor="end" fontFamily="monospace">25</text>
-                  <text x="35" y="183" fill="#8C827A" fontSize="10" fontWeight="600" textAnchor="end" fontFamily="monospace">0</text>
+                  <text x="35" y="24" fill="#64564B" fontSize="10" fontWeight="600" textAnchor="end" fontFamily="monospace">80</text>
+                  <text x="35" y="77" fill="#64564B" fontSize="10" fontWeight="600" textAnchor="end" fontFamily="monospace">50</text>
+                  <text x="35" y="130" fill="#64564B" fontSize="10" fontWeight="600" textAnchor="end" fontFamily="monospace">25</text>
+                  <text x="35" y="183" fill="#64564B" fontSize="10" fontWeight="600" textAnchor="end" fontFamily="monospace">0</text>
 
                   {(activeCurveFilter === 'both' || activeCurveFilter === 'speed') && (
                     <g>
@@ -315,7 +310,7 @@ export default function OverviewCommandDeck({
                   {hourlyTrend.map((p, i) => {
                     const x = 55 + i * stepX;
                     return (
-                      <text key={i} x={x} y="196" fill="#8C827A" fontSize="10" fontWeight="600" textAnchor="middle" fontFamily="monospace">
+                      <text key={i} x={x} y="196" fill="#64564B" fontSize="10" fontWeight="600" textAnchor="middle" fontFamily="monospace">
                         {p.hour}
                       </text>
                     );
@@ -348,7 +343,7 @@ export default function OverviewCommandDeck({
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#64564B]">
                 Connected Arterial Corridors ({shortName})
               </span>
-              <span className="text-[10px] font-mono text-[#8C827A]">Real-Time Speed & Delays</span>
+              <span className="text-[10px] font-mono text-[#64564B]">Real-Time Speed & Delays</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {(corridors.length > 0 ? corridors : [
@@ -430,7 +425,7 @@ export default function OverviewCommandDeck({
                 <span className="w-2 h-2 rounded-full bg-[#2D6A4F] animate-pulse"></span>
                 Sensor Stream: 1,420 pkts/s
               </span>
-              <span className="font-mono text-[#8C827A]">Drift: 0.012 PSI</span>
+              <span className="font-mono text-[#64564B]">Drift: 0.012 PSI</span>
             </div>
           </div>
         </div>
@@ -443,7 +438,7 @@ export default function OverviewCommandDeck({
             <Clock className="w-3.5 h-3.5 text-[#A86032]" />
             {shortName} Daytime Hourly Load (06:00 – 20:00)
           </span>
-          <span className="text-[10px] font-mono text-[#8C827A]">Congestion Relative Index</span>
+          <span className="text-[10px] font-mono text-[#64564B]">Congestion Relative Index</span>
         </div>
         <div className="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-[repeat(15,minmax(0,1fr))] gap-1.5 sm:gap-2">
           {peakHours.map((hour, idx) => (

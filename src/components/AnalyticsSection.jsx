@@ -3,19 +3,13 @@ import {
   BarChart3, 
   Clock, 
   Flame, 
-  ArrowUpRight, 
-  ArrowDownRight, 
-  Layers, 
   Activity,
   Grid,
   Truck,
   Bus,
   Car,
   Fuel,
-  TrendingDown,
-  CheckCircle2,
-  ShieldAlert,
-  Zap
+  CheckCircle2
 } from 'lucide-react';
 import UnifiedSearchBar from './UnifiedSearchBar';
 
@@ -174,7 +168,7 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
               {hourlyTrend.map((d, i) => {
                 const x = 60 + i * stepX;
                 return (
-                  <text key={i} x={x} y="222" fill="#8C827A" fontSize="10" textAnchor="middle" fontFamily="monospace">
+                  <text key={i} x={x} y="222" fill="#64564B" fontSize="10" textAnchor="middle" fontFamily="monospace">
                     {d.hour}
                   </text>
                 );
@@ -190,7 +184,7 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
             ) : (
               <span>Hover over markers along the trajectory for precise velocity & volume</span>
             )}
-            <span className="font-mono text-[11px] text-[#8C827A]">{rangeCfg.peakDesc}</span>
+            <span className="font-mono text-[11px] text-[#64564B]">{rangeCfg.peakDesc}</span>
           </div>
         </div>
 
@@ -202,7 +196,7 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
                 <Flame className="w-4 h-4 text-[#9E2A2B]" />
                 <h3 className="text-sm font-bold text-[#231E1A]">Critical Congestion Hotspots</h3>
               </div>
-              <span className="text-[10px] font-mono text-[#8C827A]">Top 4</span>
+              <span className="text-[10px] font-mono text-[#64564B]">Top 4</span>
             </div>
 
             <div className="space-y-2">
@@ -224,7 +218,7 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
             </div>
           </div>
 
-          <div className="mt-3 pt-2.5 border-t border-[#E8E2D9]/50 flex items-center justify-between text-xs text-[#8C827A]">
+          <div className="mt-3 pt-2.5 border-t border-[#E8E2D9]/50 flex items-center justify-between text-xs text-[#64564B]">
             <span>Coordinates: {currentLocation?.lat?.toFixed(3)}, {currentLocation?.lon?.toFixed(3)}</span>
             <span className="text-[#A86032] font-bold">Live Flow Sync</span>
           </div>
@@ -449,7 +443,7 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
               <CheckCircle2 className="w-3.5 h-3.5 text-[#2D6A4F]" />
               Eco-Wave Transit Priority Active
             </span>
-            <span className="font-mono text-[11px] text-[#8C827A]">EPA Modeled</span>
+            <span className="font-mono text-[11px] text-[#64564B]">EPA Modeled</span>
           </div>
         </div>
       </div>

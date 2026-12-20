@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Cpu, ChevronDown, TrendingUp, TrendingDown, Sparkles, RotateCw, ArrowRight, MapPin, Globe } from 'lucide-react';
+import { Cpu, TrendingUp, TrendingDown, Sparkles, RotateCw, ArrowRight } from 'lucide-react';
 import { getLocationTraffic } from '../services/api';
 import { generateLocationTelemetry } from '../services/trafficGenerator';
 
@@ -12,7 +12,6 @@ export default function CompactAiWorkbench({
 }) {
   const [isSimulating, setIsSimulating] = useState(false);
 
-  const shortName = currentLocation?.shortName || "Selected Area";
   const pred = currentLocation?.predictions?.[activeHorizon] || currentLocation?.predictions?.['15m'] || {
     speed: 40.0,
     congestion: 35,
@@ -43,7 +42,7 @@ export default function CompactAiWorkbench({
             </div>
             <div>
               <h3 className="text-sm font-bold text-[#231E1A] tracking-tight">AI Prediction Workbench</h3>
-              <p className="text-[11px] text-[#8C827A] font-mono">
+              <p className="text-[11px] text-[#64564B] font-mono">
                 {currentLocation?.isRealtime ? 'TomTom Live Telemetry' : 'ST-GNN v4.2 Inference'}
               </p>
             </div>
@@ -92,7 +91,7 @@ export default function CompactAiWorkbench({
                   <TrendingUp className="w-3 h-3" /> {pred.change}
                 </span>
               )}
-              <span className="text-[#8C827A] truncate">vs {currentSpeed} km/h</span>
+              <span className="text-[#64564B] truncate">vs {currentSpeed} km/h</span>
             </div>
           </div>
 
@@ -129,7 +128,7 @@ export default function CompactAiWorkbench({
       </div>
 
       <div className="pt-2.5 border-t border-[#E8E2D9]/70 flex items-center justify-between text-xs mt-2.5">
-        <span className="text-[#8C827A] font-mono text-[10px] truncate max-w-[180px]">
+        <span className="text-[#64564B] font-mono text-[10px] truncate max-w-[180px]">
           {currentLocation?.dataSource || "Real-Time Telemetry"}
         </span>
         <button

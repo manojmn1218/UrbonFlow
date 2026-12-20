@@ -19,7 +19,6 @@ export default function CommandPaletteModal({
   isOpen, 
   onClose, 
   onSelectTab, 
-  currentLocation,
   onLocationChange 
 }) {
   const [query, setQuery] = useState('');
@@ -38,25 +37,29 @@ export default function CommandPaletteModal({
 
   // Debounced search for global places + instant trained node/sub-location matching
   useEffect(() => {
-    if (!query || query.trim().length < 2) {
-      setSearchResults([]);
-      return;
-    }
+    const trimmed = query.trim();
+    if (trimmed.length < 2) return;
 
-    const localMatches = filterTrainedLocations(query);
-    if (localMatches.length > 0) {
-      setSearchResults(localMatches);
-    }
-
+    const localMatches = filterTrainedLocations(trimmed);
     const timer = setTimeout(async () => {
       setIsSearching(true);
-      const res = await searchLocations(query.trim());
+      const res = await searchLocations(trimmed);
       setSearchResults(mergeSearchResults(localMatches, res));
       setIsSearching(false);
     }, 240);
 
     return () => clearTimeout(timer);
   }, [query]);
+
+  const handleQueryChange = (val) => {
+    setQuery(val);
+    const trimmed = val.trim();
+    if (trimmed.length < 2) {
+      setSearchResults([]);
+      return;
+    }
+    setSearchResults(filterTrainedLocations(trimmed));
+  };
 
   if (!isOpen) return null;
 
@@ -82,14 +85,14 @@ export default function CommandPaletteModal({
       >
         {/* Search Input Bar */}
         <div className="relative border-b border-[#E8E2D9]/60 flex items-center px-4 py-3.5">
-          <Search className="w-5 h-5 text-[#8C827A] mr-3 flex-shrink-0" />
+          <Search className="w-5 h-5 text-[#64564B] mr-3 flex-shrink-0" />
           <input
             type="text"
             autoFocus
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search any global city, landmark, or view... (e.g. London, Paris, Tokyo, MAE)"
-            className="w-full bg-transparent border-none text-sm font-medium text-[#231E1A] placeholder-[#8C827A]/60 focus:outline-none"
+            onChange={(e) => handleQueryChange(e.target.value)}
+            placeholder="Search any Bengaluru sub-location, city, or view..."
+            className="w-full bg-transparent border-none text-sm font-medium text-[#231E1A] placeholder-[#64564B]/70 focus:outline-none"
           />
           {isSearching && <Loader2 className="w-4 h-4 text-[#A86032] animate-spin mr-2" />}
           <button 

@@ -1,3 +1,5 @@
+import csv
+import os
 from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -7,25 +9,27 @@ import traffic_data
 import tomtom_service
 try:
     import google_service
-except ImportError:
-    from backend import google_service
-try:
     import ml_service
+    import supabase_service
     import train_model
 except ImportError:
-    from backend import ml_service, train_model
+    from backend import google_service, ml_service, supabase_service, train_model
 
 app = FastAPI(
     title="UrbanFlow AI - Smart City Traffic Prediction Engine",
-    version="1.0.0",
-    description="Backend API powering metropolitan traffic telemetry, ST-GNN inference, and spatial congestion analytics."
+    version="1.1.0",
+    description="Backend API powering metropolitan traffic telemetry, ST-GNN inference, Supabase persistence, and spatial congestion analytics."
 )
 
-# Enable CORS for frontend applications (Vite default :5173 and custom :8080)
+# Configurable CORS for local dev (Vite :5173/:8080) and Render production frontend URL
+_raw_cors = os.getenv("CORS_ORIGINS", "*").strip()
+_cors_origins = [o.strip().rstrip("/") for o in _raw_cors.split(",") if o.strip()] or ["*"]
+_allow_creds = "*" not in _cors_origins
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=_cors_origins,
+    allow_credentials=_allow_creds,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -46,9 +50,13 @@ def root():
     return {
         "service": "UrbanFlow AI Backend",
         "status": "online",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "endpoints": {
             "docs": "/docs",
+            "health": "/api/health",
+            "db_status": "/api/db/status",
+            "corridors": "/api/corridors",
+            "observations": "/api/observations",
             "kpi": "/api/kpi",
             "zones": "/api/zones",
             "sensors": "/api/sensors",
@@ -60,8 +68,126 @@ def root():
             "location_search": "/api/location/search",
             "location_traffic": "/api/location/traffic",
             "calculate_routes": "/api/routes/calculate",
-            "settings_tomtom": "/api/settings/tomtom"
+            "settings_tomtom": "/api/settings/tomtom",
+            "settings_google": "/api/settings/google",
         }
+    }
+
+
+@app.get("/api/health")
+def health_check():
+    """Render health check endpoint reporting model, Supabase, and optional map API status."""
+    supa = supabase_service.health_check()
+    return {
+        "status": "ok",
+        "environment": os.getenv("ENVIRONMENT", "development"),
+        "model_ready": ml_service.is_model_ready(),
+        "supabase": supa,
+        "google_maps_configured": bool(google_service.get_google_api_key()),
+        "tomtom_configured": bool(tomtom_service.get_api_key()),
+        "routing_default": "OpenStreetMap (Nominatim + OSRM) + ST-GNN",
+    }
+
+
+@app.get("/api/db/status")
+def get_database_status():
+    """Inspect Supabase connection status and table row counts."""
+    return supabase_service.get_status()
+
+
+def _local_corridors_payload():
+    place_by_code = {p["code"]: p for p in tomtom_service.TRAINED_CORRIDOR_PLACES}
+    subs_by_code = {}
+    for sub in tomtom_service.TRAINED_SUB_LOCATION_PLACES:
+        subs_by_code.setdefault(sub["code"], []).append({
+            "name": sub["name"],
+            "short_name": sub["name"].split(",")[0].strip(),
+            "landmark": sub["address"].split(",")[0].strip(),
+            "address": sub["address"],
+            "lat": sub["lat"],
+            "lon": sub["lon"],
+            "source": sub["source"],
+        })
+
+    items = []
+    for code, meta in train_model.AREA_META.items():
+        place = place_by_code.get(code, {})
+        items.append({
+            "code": code,
+            "name": meta["name"],
+            "full_name": place.get("name", f"{meta['name']}, Bengaluru"),
+            "address": place.get("address", ""),
+            "lat": meta["lat"],
+            "lon": meta["lon"],
+            "free_flow_speed": meta["free_flow_speed"],
+            "avg_vol_15m": meta.get("avg_vol_15m", 800.0),
+            "source": place.get("source", "ST-GNN Trained Node"),
+            "sub_locations": subs_by_code.get(code, []),
+        })
+    return items
+
+
+@app.get("/api/corridors")
+def get_corridors():
+    """Return all 8 trained Bengaluru corridors and 40 sub-locations (Supabase with local fallback)."""
+    remote = supabase_service.fetch_corridors_with_sub_locations()
+    if remote:
+        return {"source": "supabase", "count": len(remote), "corridors": remote}
+    local = _local_corridors_payload()
+    return {"source": "local_fallback", "count": len(local), "corridors": local}
+
+
+@app.get("/api/observations")
+def get_observations(
+    area: Optional[str] = Query(None, description="Optional corridor code filter (HEB..KRP)"),
+    limit: int = Query(50, ge=1, le=500, description="Max rows to return"),
+    offset: int = Query(0, ge=0, description="Pagination offset"),
+):
+    """Return historical traffic observations from Supabase (or local unified CSV fallback)."""
+    remote = supabase_service.fetch_observations(area=area, limit=limit, offset=offset)
+    if remote is not None and len(remote.get("rows", [])) > 0:
+        return remote
+
+    csv_path = train_model.UNIFIED_DATA_PATH
+    if not csv_path.exists():
+        return {"source": "local_fallback", "total": 0, "limit": limit, "offset": offset, "rows": []}
+
+    area_filter = area.upper() if (area and area.upper() != "ALL") else None
+    matched = []
+    with open(csv_path, "r", encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            if area_filter and row.get("area") != area_filter:
+                continue
+            matched.append(row)
+
+    total = len(matched)
+    # Return newest records first to match Supabase ordering
+    matched.reverse()
+    page = matched[offset: offset + limit]
+    parsed = [
+        {
+            "timestamp": r["timestamp"],
+            "slot_key": r["slot_key"],
+            "area": r["area"],
+            "volume_15m": float(r["volume_15m"]),
+            "speed_kmph": float(r["speed_kmph"]),
+            "target_volume_next_15m": float(r["target_volume_next_15m"]),
+            "target_speed_next_15m": float(r["target_speed_next_15m"]),
+            "weather_sev": float(r["weather_sev"]),
+            "incident_flag": float(r["incident_flag"]),
+            "has_explicit_next": float(r["has_explicit_next"]),
+            "data_status": r["data_status"],
+            "source_group": r["source_group"],
+        }
+        for r in page
+    ]
+    return {
+        "source": "local_csv",
+        "total": total,
+        "limit": limit,
+        "offset": offset,
+        "rows": parsed,
     }
 
 

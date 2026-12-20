@@ -1,6 +1,8 @@
-// UrbanFlow AI - Frontend API Client (Phase 2 Backend Integration)
+// UrbanFlow AI - Frontend API Client (Local Dev + Render Production)
 
-const API_BASE = 'http://localhost:8000/api';
+const RAW_API_ORIGIN = (import.meta.env?.VITE_API_BASE_URL || 'http://localhost:8000').trim();
+export const API_ORIGIN = RAW_API_ORIGIN.replace(/\/+$/, '').replace(/\/api$/i, '');
+export const API_BASE = `${API_ORIGIN}/api`;
 
 /**
  * Generic API fetch helper with automatic fallback to static data
@@ -8,12 +10,12 @@ const API_BASE = 'http://localhost:8000/api';
 export async function fetchApi(endpoint, fallbackData = null) {
   try {
     const res = await fetch(`${API_BASE}${endpoint}`, {
-      headers: { 'Accept': 'application/json' },
+      headers: { Accept: 'application/json' },
     });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     return await res.json();
-  } catch (err) {
-    // Graceful fallback to static data if backend is offline
+  } catch {
+    // Graceful fallback to static data if backend is offline or waking up
     return fallbackData;
   }
 }
@@ -23,11 +25,40 @@ export async function fetchApi(endpoint, fallbackData = null) {
  */
 export async function checkBackendHealth() {
   try {
-    const res = await fetch('http://localhost:8000/', { method: 'GET' });
+    const res = await fetch(`${API_ORIGIN}/api/health`, { method: 'GET' });
     return res.ok;
   } catch {
     return false;
   }
+}
+
+/**
+ * Fetch detailed backend health (ST-GNN readiness, Supabase status, map API flags)
+ */
+export async function getHealthStatus() {
+  return await fetchApi('/health', null);
+}
+
+/**
+ * Fetch Supabase connection status and table row counts
+ */
+export async function getDbStatus() {
+  return await fetchApi('/db/status', { configured: false, connected: false, mode: 'local_fallback' });
+}
+
+/**
+ * Fetch 8 trained corridors + 40 sub-locations (Supabase with local fallback)
+ */
+export async function getCorridors(fallback = null) {
+  return await fetchApi('/corridors', fallback);
+}
+
+/**
+ * Fetch paginated historical traffic observations (Supabase with local CSV fallback)
+ */
+export async function getObservations(area = 'ALL', limit = 50, offset = 0) {
+  const q = `area=${encodeURIComponent(area)}&limit=${limit}&offset=${offset}`;
+  return await fetchApi(`/observations?${q}`, { source: 'offline', total: 0, rows: [] });
 }
 
 /**
@@ -67,7 +98,7 @@ export async function getHourlyTrend(fallback = []) {
 }
 
 /**
- * Search global locations via TomTom Places API (with OSM fallback)
+ * Search global locations via Google/TomTom Places API (with OSM Nominatim default)
  */
 export async function searchLocations(query) {
   if (!query || query.trim().length === 0) return [];
@@ -75,7 +106,7 @@ export async function searchLocations(query) {
 }
 
 /**
- * Get real-time TomTom traffic flow and AI predictions for specific coordinates
+ * Get real-time traffic flow and ST-GNN predictions for specific coordinates
  */
 export async function getLocationTraffic(lat, lon, name = 'Custom Location', horizon = '15m') {
   return await fetchApi(
@@ -92,7 +123,7 @@ export async function calculateRoutes(originLat, originLon, destLat, destLon, or
     origin: { name: originName, lat: originLat, lon: originLon },
     destination: { name: destName, lat: destLat, lon: destLon },
     direct_distance_km: 12.0,
-    routes: []
+    routes: [],
   });
 }
 
@@ -119,7 +150,7 @@ export async function saveGoogleKey(apiKey) {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Accept': 'application/json',
+        Accept: 'application/json',
       },
       body: JSON.stringify({ api_key: apiKey }),
     });
@@ -140,7 +171,7 @@ export async function saveTomTomKey(apiKey) {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Accept': 'application/json',
+        Accept: 'application/json',
       },
       body: JSON.stringify({ api_key: apiKey }),
     });
@@ -158,9 +189,8 @@ export async function saveTomTomKey(apiKey) {
 export async function retrainModel() {
   const res = await fetch(`${API_BASE}/model/train`, {
     method: 'POST',
-    headers: { 'Accept': 'application/json' },
+    headers: { Accept: 'application/json' },
   });
   if (!res.ok) throw new Error(`HTTP error ${res.status}`);
   return await res.json();
 }
-

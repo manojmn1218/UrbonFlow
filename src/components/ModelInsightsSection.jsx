@@ -8,19 +8,16 @@ import {
   Layers, 
   ArrowUpRight,
   TrendingDown,
-  Cpu,
-  Server,
   Gauge,
   RefreshCw,
-  BarChart2,
   ShieldCheck,
   GitFork,
   Radio,
-  Sliders,
-  Sparkles
+  Database,
+  AlertCircle
 } from 'lucide-react';
 import UnifiedSearchBar from './UnifiedSearchBar';
-import { fetchApi, retrainModel } from '../services/api';
+import { fetchApi, getDbStatus, retrainModel } from '../services/api';
 
 const METRICS_CARDS = [
   { label: 'Mean Absolute Error (MAE)', key: 'mae', icon: Target, iconColor: 'text-blue-600', trendIcon: TrendingDown, trendColor: 'text-emerald-600' },
@@ -31,19 +28,24 @@ const METRICS_CARDS = [
 
 export default function ModelInsightsSection({ currentLocation, onLocationChange }) {
   const [hoveredPoint, setHoveredPoint] = useState(null);
-  const [showConfidenceBand, setShowConfidenceBand] = useState(true);
   const [backendReport, setBackendReport] = useState(null);
+  const [dbStatus, setDbStatus] = useState(null);
   const [isRetraining, setIsRetraining] = useState(false);
+  const [retrainError, setRetrainError] = useState(null);
 
   const handleRetrain = async () => {
     setIsRetraining(true);
+    setRetrainError(null);
     try {
       const data = await retrainModel();
       if (data && data.mae) {
         setBackendReport(data);
+      } else {
+        setRetrainError('Retraining completed without updated metrics.');
       }
     } catch (err) {
       console.warn('Model retraining failed:', err);
+      setRetrainError('Unable to retrain right now. On Render Free Tier, run python backend/train_model.py locally.');
     } finally {
       setIsRetraining(false);
     }
@@ -55,6 +57,9 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
       if (active && data && data.mae) {
         setBackendReport(data);
       }
+    });
+    getDbStatus().then((status) => {
+      if (active) setDbStatus(status);
     });
     return () => { active = false; };
   }, []);
@@ -111,17 +116,45 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={handleRetrain}
-          disabled={isRetraining}
-          className="px-3 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-[#F3ECE4] border border-[#E8E2D9] text-[#A86032] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-60 shrink-0"
-          title="Retrain PyTorch ST-GNN on 8-corridor Bengaluru dataset (HEB, IND, KOR, WHI, BEL, HSR, JAY, KRP)"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${isRetraining ? 'animate-spin' : ''}`} />
-          <span>{isRetraining ? 'Training ST-GNN...' : 'Retrain ST-GNN'}</span>
-        </button>
+        <div className="flex items-center gap-2 shrink-0 flex-wrap">
+          <div
+            className={`px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold flex items-center gap-1.5 ${
+              dbStatus?.connected
+                ? 'bg-[#EAF2EC] border-[#C4DFC8] text-[#1E5631]'
+                : 'bg-[#FAF8F5] border-[#E8E2D9] text-[#5C5047]'
+            }`}
+            title={
+              dbStatus?.connected
+                ? `Supabase connected (${dbStatus?.tables?.traffic_observations ?? '—'} rows)`
+                : 'Using local CSV & model artifacts until Supabase env vars are configured'
+            }
+          >
+            <Database className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              {dbStatus?.connected
+                ? `Supabase: ${dbStatus?.tables?.traffic_observations?.toLocaleString() || 'Live'} rows`
+                : 'Local CSV Mode'}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={handleRetrain}
+            disabled={isRetraining}
+            className="px-3 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-[#F3ECE4] border border-[#E8E2D9] text-[#A86032] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-60 shrink-0"
+            title="Retrain PyTorch ST-GNN on 8-corridor Bengaluru dataset (HEB, IND, KOR, WHI, BEL, HSR, JAY, KRP)"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isRetraining ? 'animate-spin' : ''}`} />
+            <span>{isRetraining ? 'Training ST-GNN...' : 'Retrain ST-GNN'}</span>
+          </button>
+        </div>
       </div>
+
+      {retrainError && (
+        <div className="p-3 rounded-xl bg-[#FBEAEA] border border-[#F4C7C7] text-[#9E2A2B] text-xs flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{retrainError}</span>
+        </div>
+      )}
 
       {/* KPI METRICS ROW: MAE, RMSE, R2, LATENCY */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -171,10 +204,10 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
             <line x1="40" y1="130" x2="650" y2="130" stroke="#E8E2D9" strokeDasharray="3 3" />
             <line x1="40" y1="190" x2="650" y2="190" stroke="#C49A80" />
 
-            <text x="32" y="24" fill="#8C827A" fontSize="10" textAnchor="end" fontFamily="monospace">80</text>
-            <text x="32" y="79" fill="#8C827A" fontSize="10" textAnchor="end" fontFamily="monospace">50</text>
-            <text x="32" y="134" fill="#8C827A" fontSize="10" textAnchor="end" fontFamily="monospace">25</text>
-            <text x="32" y="194" fill="#8C827A" fontSize="10" textAnchor="end" fontFamily="monospace">0</text>
+            <text x="32" y="24" fill="#64564B" fontSize="10" textAnchor="end" fontFamily="monospace">80</text>
+            <text x="32" y="79" fill="#64564B" fontSize="10" textAnchor="end" fontFamily="monospace">50</text>
+            <text x="32" y="134" fill="#64564B" fontSize="10" textAnchor="end" fontFamily="monospace">25</text>
+            <text x="32" y="194" fill="#64564B" fontSize="10" textAnchor="end" fontFamily="monospace">0</text>
 
             <path d={actualLine} fill="none" stroke="#A86032" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
             <path d={predLine} fill="none" stroke="#2D6A4F" strokeWidth="2" strokeDasharray="4 4" strokeLinecap="round" strokeLinejoin="round" />
@@ -212,7 +245,7 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
               if (i % stride !== 0 && i !== actualVsPredicted.length - 1) return null;
               const x = 50 + i * stepX;
               return (
-                <text key={i} x={x} y="210" fill="#8C827A" fontSize="9.5" textAnchor="middle" fontFamily="monospace">
+                <text key={i} x={x} y="210" fill="#64564B" fontSize="9.5" textAnchor="middle" fontFamily="monospace">
                   {d.time}
                 </text>
               );
@@ -228,7 +261,7 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
           ) : (
             <span>{backendReport?.dataset ? `Held-out test trajectory (${backendReport.dataset.split?.test_rows || '2,632'} test rows across 8 Bengaluru corridors)` : 'Hover over nodes to inspect prediction delta & variance'}</span>
           )}
-          <span className="font-mono text-[11px] text-[#8C827A]">R² = {modelMetrics.r2Score?.value || "0.902"}</span>
+          <span className="font-mono text-[11px] text-[#64564B]">R² = {modelMetrics.r2Score?.value || "0.902"}</span>
         </div>
       </div>
 
@@ -333,7 +366,7 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
               <Radio className="w-3.5 h-3.5 text-[#2D6A4F]" />
               Trained at: {backendReport?.trained_at || 'Saved Checkpoint Active'}
             </span>
-            <span className="font-mono text-[11px] text-[#8C827A]">{backendReport?.dataset?.date_range || '2023–2026'}</span>
+            <span className="font-mono text-[11px] text-[#64564B]">{backendReport?.dataset?.date_range || '2023–2026'}</span>
           </div>
         </div>
 
@@ -404,7 +437,7 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
               </div>
               <div className="text-right">
                 <span className="font-mono font-bold text-[#2D6A4F] text-xs">{backendReport?.evaluation?.volume?.mape_pct?.toFixed(2) || '4.92'}% MAPE</span>
-                <span className="text-[10px] text-[#8C827A] block">RMSE: {backendReport?.evaluation?.volume?.rmse?.toFixed(1) || '70.4'} veh/15m</span>
+                <span className="text-[10px] text-[#64564B] block">RMSE: {backendReport?.evaluation?.volume?.rmse?.toFixed(1) || '70.4'} veh/15m</span>
               </div>
             </div>
           </div>
@@ -414,7 +447,7 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
               <ShieldCheck className="w-3.5 h-3.5 text-[#2D6A4F]" />
               Trained on {backendReport?.dataset?.split?.train_rows?.toLocaleString() || '6,120'} rows ({backendReport?.training_duration_sec || '30.4'}s)
             </span>
-            <span className="font-mono text-[11px] text-[#8C827A]">PyTorch CPU Runtime</span>
+            <span className="font-mono text-[11px] text-[#64564B]">PyTorch CPU Runtime</span>
           </div>
         </div>
       </div>

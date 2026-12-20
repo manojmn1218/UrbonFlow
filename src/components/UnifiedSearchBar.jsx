@@ -98,7 +98,7 @@ export default function UnifiedSearchBar({
               <div className="flex items-center gap-1.5 leading-none mb-0.5">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#64564B]">Active Area</span>
                 {currentLocation?.lat && (
-                  <span className="text-[10px] font-mono text-[#8C827A]">
+                  <span className="text-[10px] font-mono text-[#64564B]">
                     ({Number(currentLocation.lat).toFixed(3)}, {Number(currentLocation.lon).toFixed(3)})
                   </span>
                 )}
@@ -121,14 +121,14 @@ export default function UnifiedSearchBar({
                   if (!query.trim()) setSearchResults(ALL_LOCATIONS);
                 }}
                 onChange={(e) => handleQueryChange(e.target.value)}
-                className="w-full bg-[#FAF8F5]/80 hover:bg-white border border-[#E8E2D9] text-[#231E1A] placeholder:text-[#8C827A] text-xs font-medium rounded-xl pl-8 pr-7 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#A86032]/20 focus:border-[#A86032] focus:bg-white transition-all backdrop-blur-sm"
+                className="w-full bg-[#FAF8F5]/80 hover:bg-white border border-[#E8E2D9] text-[#231E1A] placeholder:text-[#64564B] text-xs font-medium rounded-xl pl-8 pr-7 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#A86032]/20 focus:border-[#A86032] focus:bg-white transition-all backdrop-blur-sm"
               />
-              <Search className="w-3.5 h-3.5 text-[#8C827A] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-3.5 h-3.5 text-[#64564B] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               {query && (
                 <button
                   type="button"
                   onClick={() => { setQuery(''); setSearchResults(ALL_LOCATIONS); }}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[#8C827A] hover:text-[#231E1A] cursor-pointer"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[#64564B] hover:text-[#231E1A] cursor-pointer"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -182,7 +182,7 @@ export default function UnifiedSearchBar({
                   <button
                     type="button"
                     onClick={(e) => toggleCorridorExpand(loc.code, e)}
-                    className={`pr-2 pl-0.5 py-1 rounded-r-lg transition-all cursor-pointer ${isActive ? 'text-white/80 hover:text-white hover:bg-white/10' : 'text-[#8C827A] hover:text-[#A86032] hover:bg-black/5'}`}
+                    className={`pr-2 pl-0.5 py-1 rounded-r-lg transition-all cursor-pointer ${isActive ? 'text-white/80 hover:text-white hover:bg-white/10' : 'text-[#64564B] hover:text-[#A86032] hover:bg-black/5'}`}
                     title={`Show ${loc.shortLabel} sub-locations`}
                     aria-label={`Show ${loc.shortLabel} sub-locations`}
                   >
@@ -199,7 +199,7 @@ export default function UnifiedSearchBar({
           {/* Expanded Sub-Locations Row */}
           {expandedCorridor && (
             <div className="flex items-center gap-1 flex-wrap pl-5 pb-0.5 animate-in fade-in slide-in-from-top-1 duration-150">
-              <span className="text-[9px] font-bold uppercase tracking-wider text-[#8C827A] mr-1 flex items-center gap-1">
+              <span className="text-[9px] font-bold uppercase tracking-wider text-[#64564B] mr-1 flex items-center gap-1">
                 <MapPin className="w-2.5 h-2.5 text-[#A86032]" />
                 {TRAINED_LOCATIONS.find(c => c.code === expandedCorridor)?.shortLabel} sub-locations:
               </span>
@@ -231,7 +231,7 @@ export default function UnifiedSearchBar({
         <div className="absolute left-0 right-0 top-full mt-1.5 bg-white/95 backdrop-blur-2xl border border-[#E8E2D9] rounded-2xl shadow-float z-50 max-h-72 overflow-y-auto animate-in fade-in zoom-in-95 duration-150">
           <div className="px-3 py-2 bg-[#FAF8F5] text-[10px] font-bold uppercase tracking-wider text-[#64564B] flex justify-between items-center sticky top-0 z-10 border-b border-[#E8E2D9]">
             <span>{query.trim() ? 'Matching Locations' : 'All Trained Bengaluru Locations'}</span>
-            <button type="button" onClick={() => setIsDropdownOpen(false)} className="text-[#8C827A] hover:text-[#231E1A] cursor-pointer">
+            <button type="button" onClick={() => setIsDropdownOpen(false)} className="text-[#64564B] hover:text-[#231E1A] cursor-pointer">
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -257,7 +257,7 @@ export default function UnifiedSearchBar({
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
                   {res.parentCorridor && (
-                    <span className="text-[9px] font-medium text-[#8C827A] hidden sm:inline">
+                    <span className="text-[9px] font-medium text-[#64564B] hidden sm:inline">
                       {res.parentCorridor}
                     </span>
                   )}
@@ -292,7 +292,7 @@ export default function UnifiedSearchBar({
                   <button
                     type="button"
                     onClick={(e) => { e.stopPropagation(); toggleCorridorExpand(corridor.code, e); }}
-                    className="px-2 py-2.5 text-[#8C827A] hover:text-[#A86032] hover:bg-[#FAF8F5] transition-colors cursor-pointer"
+                    className="px-2 py-2.5 text-[#64564B] hover:text-[#A86032] hover:bg-[#FAF8F5] transition-colors cursor-pointer"
                     title={`Show ${corridor.shortLabel} sub-locations`}
                   >
                     {expandedCorridor === corridor.code
@@ -316,10 +316,10 @@ export default function UnifiedSearchBar({
                           <span className="w-1.5 h-1.5 rounded-full bg-[#A86032]/50 shrink-0"></span>
                           <div className="min-w-0">
                             <span className="text-[11px] font-semibold text-[#362E28] block truncate">{sub.shortName}</span>
-                            <span className="text-[10px] text-[#8C827A] block truncate">{sub.landmark}</span>
+                            <span className="text-[10px] text-[#64564B] block truncate">{sub.landmark}</span>
                           </div>
                         </div>
-                        <span className="text-[9px] font-mono text-[#8C827A] shrink-0">
+                        <span className="text-[9px] font-mono text-[#64564B] shrink-0">
                           {sub.lat.toFixed(3)}, {sub.lon.toFixed(3)}
                         </span>
                       </button>

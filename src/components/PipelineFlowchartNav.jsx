@@ -3,11 +3,7 @@ import {
   LayoutDashboard, 
   Map, 
   Cpu, 
-  BarChart3, 
-  Network, 
   ArrowRight, 
-  CheckCircle2, 
-  Zap,
   Workflow,
   ChevronDown,
   ChevronUp,
@@ -15,7 +11,7 @@ import {
   ChevronRight
 } from 'lucide-react';
 
-export const PIPELINE_STEPS = [
+const PIPELINE_STEPS = [
   {
     index: 0,
     id: 'overview',
@@ -50,8 +46,7 @@ export const PIPELINE_STEPS = [
 
 export default function PipelineFlowchartNav({
   currentIndex,
-  onSelectIndex,
-  currentLocation
+  onSelectIndex
 }) {
   const [isCollapsed, setIsCollapsed] = React.useState(false);
 
@@ -144,7 +139,7 @@ export default function PipelineFlowchartNav({
                     {/* Top Phase Ribbon */}
                     <div className="flex items-center justify-between mb-1">
                       <span className={`text-[9px] font-mono font-bold tracking-wider uppercase ${
-                        isActive ? 'text-[#A86032]' : isCompleted ? 'text-[#2D6A4F]' : 'text-[#8C827A]'
+                        isActive ? 'text-[#A86032]' : isCompleted ? 'text-[#2D6A4F]' : 'text-[#64564B]'
                       }`}>
                         STEP {step.number} • {step.phase}
                       </span>
@@ -166,7 +161,7 @@ export default function PipelineFlowchartNav({
                           {step.title}
                         </h4>
                         <p className={`text-[10px] truncate leading-tight ${
-                          isActive ? 'text-[#837367]' : 'text-[#8C827A]'
+                          isActive ? 'text-[#5C5047]' : 'text-[#64564B]'
                         }`}>
                           {step.subtitle}
                         </p>

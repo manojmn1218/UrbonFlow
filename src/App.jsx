@@ -1,12 +1,11 @@
-import React, { useState, Component, useRef, useEffect } from 'react';
-import { LayoutDashboard, Map, Cpu, BarChart3, Network, AlertCircle, Layers } from 'lucide-react';
+import React, { useState, Component, useRef, useEffect, useCallback } from 'react';
+import { LayoutDashboard, Map, Cpu, AlertCircle, Layers, Database, Search } from 'lucide-react';
 import OverviewCommandDeck from './components/OverviewCommandDeck';
 import TrafficMap2D from './components/TrafficMap2D';
 import AiStudioSection from './components/AiStudioSection';
 import PipelineFlowchartNav from './components/PipelineFlowchartNav';
 import CommandPaletteModal from './components/CommandPaletteModal';
-import UnifiedSearchBar from './components/UnifiedSearchBar';
-import { getLocationTraffic } from './services/api';
+import { getLocationTraffic, getHealthStatus } from './services/api';
 import { generateLocationTelemetry } from './services/trafficGenerator';
 
 class ErrorBoundary extends Component {
@@ -18,7 +17,7 @@ class ErrorBoundary extends Component {
     return { hasError: true, error };
   }
   componentDidCatch(error, errorInfo) {
-    console.error("ErrorBoundary caught error:", error, errorInfo);
+    console.error('ErrorBoundary caught error:', error, errorInfo);
   }
   render() {
     if (this.state.hasError) {
@@ -28,10 +27,11 @@ class ErrorBoundary extends Component {
             <AlertCircle className="w-5 h-5 text-red-600" />
             <span>UI Render Warning</span>
           </div>
-          <p className="text-xs text-red-700 font-mono mb-4">{this.state.error?.message || "Unknown error"}</p>
-          <button 
-            onClick={() => this.setState({ hasError: false })}
-            className="px-3.5 py-1.5 bg-red-600 text-white rounded-xl text-xs font-semibold"
+          <p className="text-xs text-red-700 font-mono mb-4">{this.state.error?.message || 'Unknown error'}</p>
+          <button
+            type="button"
+            onClick={() => this.setState({ hasError: false, error: null })}
+            className="px-3.5 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-semibold cursor-pointer transition-colors"
           >
             Retry Render
           </button>
@@ -44,35 +44,58 @@ class ErrorBoundary extends Component {
 
 export default function App() {
   const [currentWindowIndex, setCurrentWindowIndex] = useState(0);
-  const [slideDirection, setSlideDirection] = useState('forward'); // 'forward' | 'backward'
+  const [slideDirection, setSlideDirection] = useState('forward');
   const [activeHorizon, setActiveHorizon] = useState('15m');
-  const [aiStudioSubTab, setAiStudioSubTab] = useState('predictions'); // 'predictions' | 'analytics' | 'insights'
-  const [isLiveStream, setIsLiveStream] = useState(true);
-  const [activeLocation, setActiveLocation] = useState(() => generateLocationTelemetry({ name: "Indiranagar, Bengaluru", lat: 12.9784, lon: 77.6408, zone: "IND Corridor" }));
+  const [aiStudioSubTab, setAiStudioSubTab] = useState('predictions');
+  const [activeLocation, setActiveLocation] = useState(() =>
+    generateLocationTelemetry({
+      name: 'Indiranagar, Bengaluru',
+      lat: 12.9784,
+      lon: 77.6408,
+      zone: 'IND Corridor',
+    })
+  );
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
-  const [bgIntensity, setBgIntensity] = useState('standard'); // 'subtle' | 'standard' | 'vivid'
+  const [bgIntensity, setBgIntensity] = useState('standard');
+  const [health, setHealth] = useState(null);
   const contentContainerRef = useRef(null);
 
-  // Hydrate initial Bengaluru Indiranagar corridor with live backend ST-GNN telemetry on mount
+  // Hydrate initial Bengaluru Indiranagar corridor and check backend/Supabase health on mount
   useEffect(() => {
     let mounted = true;
-    const defaultLoc = { name: "Indiranagar, Bengaluru", lat: 12.9784, lon: 77.6408, zone: "IND Corridor" };
+    const defaultLoc = {
+      name: 'Indiranagar, Bengaluru',
+      lat: 12.9784,
+      lon: 77.6408,
+      zone: 'IND Corridor',
+    };
+
+    getHealthStatus().then((h) => {
+      if (mounted) setHealth(h);
+    });
+
     getLocationTraffic(defaultLoc.lat, defaultLoc.lon, defaultLoc.name, '15m').then((raw) => {
       if (mounted && raw && raw.current_speed !== undefined) {
         setActiveLocation(generateLocationTelemetry(defaultLoc, raw));
       }
     });
-    return () => { mounted = false; };
+
+    return () => {
+      mounted = false;
+    };
   }, []);
 
-  const handleSelectTab = (newIndex) => {
-    if (newIndex === currentWindowIndex) return;
-    setSlideDirection(newIndex > currentWindowIndex ? 'forward' : 'backward');
-    setCurrentWindowIndex(newIndex);
-    if (contentContainerRef.current) {
-      contentContainerRef.current.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  };
+  const handleSelectTab = useCallback(
+    (newIndex) => {
+      if (newIndex === currentWindowIndex) return;
+      setSlideDirection(newIndex > currentWindowIndex ? 'forward' : 'backward');
+      setCurrentWindowIndex(newIndex);
+      if (contentContainerRef.current) {
+        contentContainerRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    },
+    [currentWindowIndex]
+  );
 
   const windows = [
     {
@@ -80,7 +103,7 @@ export default function App() {
       label: 'Overview Deck',
       icon: LayoutDashboard,
       component: (
-        <OverviewCommandDeck 
+        <OverviewCommandDeck
           activeHorizon={activeHorizon}
           setActiveHorizon={setActiveHorizon}
           currentLocation={activeLocation}
@@ -104,7 +127,7 @@ export default function App() {
       icon: Map,
       component: (
         <div className="w-full h-full flex-1 min-h-0 flex flex-col">
-          <TrafficMap2D 
+          <TrafficMap2D
             currentLocation={activeLocation}
             onLocationChange={setActiveLocation}
             isVisible={currentWindowIndex === 1}
@@ -117,7 +140,7 @@ export default function App() {
       label: 'AI Studio & Analytics',
       icon: Cpu,
       component: (
-        <AiStudioSection 
+        <AiStudioSection
           activeHorizon={activeHorizon}
           setActiveHorizon={setActiveHorizon}
           currentLocation={activeLocation}
@@ -147,7 +170,7 @@ export default function App() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentWindowIndex, windows.length]);
+  }, [currentWindowIndex, windows.length, handleSelectTab]);
 
   // Dynamic atmospheric opacity & filter calibration in Refined Warm Porcelain & Soft Mocha
   const bgConfigs = {
@@ -155,22 +178,25 @@ export default function App() {
       opacity: 0.08,
       filter: 'brightness(1.05) contrast(0.95) saturate(0.8)',
       label: 'Subtle',
-      scrim: 'bg-gradient-to-b from-[#F9F8F6]/95 via-[#F9F8F6]/90 to-[#F4EFE9]/95'
+      scrim: 'bg-gradient-to-b from-[#F9F8F6]/95 via-[#F9F8F6]/90 to-[#F4EFE9]/95',
     },
     standard: {
       opacity: 0.14,
       filter: 'brightness(1.04) contrast(0.98) saturate(0.9)',
       label: 'Balanced',
-      scrim: 'bg-gradient-to-b from-[#F9F8F6]/90 via-[#F9F8F6]/80 to-[#F4EFE9]/90'
+      scrim: 'bg-gradient-to-b from-[#F9F8F6]/90 via-[#F9F8F6]/80 to-[#F4EFE9]/90',
     },
     vivid: {
       opacity: 0.22,
       filter: 'brightness(1.02) contrast(1.02) saturate(1.0)',
       label: 'Atmospheric',
-      scrim: 'bg-gradient-to-b from-[#F9F8F6]/80 via-[#F9F8F6]/65 to-[#F4EFE9]/85'
-    }
+      scrim: 'bg-gradient-to-b from-[#F9F8F6]/80 via-[#F9F8F6]/65 to-[#F4EFE9]/85',
+    },
   };
   const activeBg = bgConfigs[bgIntensity] || bgConfigs.standard;
+
+  const isBackendOnline = health?.status === 'ok';
+  const isSupabaseLive = Boolean(health?.supabase?.connected);
 
   return (
     <ErrorBoundary>
@@ -179,9 +205,9 @@ export default function App() {
         <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none">
           <picture>
             <source srcSet="/images/traffic-bg.webp" type="image/webp" />
-            <img 
-              src="/images/traffic-bg.jpg" 
-              alt="UrbanFlow Smart City Digital Twin Backdrop" 
+            <img
+              src="/images/traffic-bg.jpg"
+              alt="UrbanFlow Smart City Digital Twin Backdrop"
               className="absolute inset-0 w-full h-full object-cover object-center scale-[1.02] transition-all duration-700 ease-out"
               style={{
                 filter: activeBg.filter,
@@ -190,58 +216,106 @@ export default function App() {
             />
           </picture>
 
-          {/* High-End Architectural Gradient Scrim in Warm Cream */}
+          {/* Architectural Gradient Scrim in Warm Cream */}
           <div className={`absolute inset-0 ${activeBg.scrim} backdrop-blur-[1px] transition-all duration-700`} />
-          
-          {/* Subtle Ambient Radial Lighting with soft warm glow */}
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#C87A46]/4 via-transparent to-[#362E28]/6 pointer-events-none" />
+
+          {/* Subtle Ambient Radial Lighting */}
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#C87A46]/5 via-transparent to-[#362E28]/6 pointer-events-none" />
         </div>
 
-        {/* Sleek Enterprise Brand Header with UrbanFlow AI Clean & Decent Theme */}
-        <header className="w-full bg-white/85 backdrop-blur-xl border-b border-[#E8E2D9] px-4 sm:px-6 py-2.5 flex items-center justify-between z-30 shrink-0 shadow-xs">
-          <div className="flex items-center gap-3">
-            <div className="relative">
+        {/* Enterprise Brand Header */}
+        <header className="w-full bg-white/90 backdrop-blur-xl border-b border-[#E8E2D9] px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2 z-30 shrink-0 shadow-xs">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="relative shrink-0">
               <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#362E28] via-[#4C4138] to-[#64564B] flex items-center justify-center text-white shadow-xs">
-                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                  className="w-4 h-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
                   <circle cx="12" cy="12" r="10" />
                   <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
                   <path d="M2 12h20" />
                   <circle cx="12" cy="12" r="2.5" fill="#FFFFFF" />
                 </svg>
               </div>
-              <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#2D6A4F] border border-white"></span>
+              <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5" aria-hidden="true">
+                <span
+                  className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
+                    isBackendOnline ? 'bg-emerald-400' : 'bg-amber-400'
+                  }`}
+                ></span>
+                <span
+                  className={`relative inline-flex rounded-full h-2.5 w-2.5 border border-white ${
+                    isBackendOnline ? 'bg-[#2D6A4F]' : 'bg-[#A86032]'
+                  }`}
+                ></span>
               </span>
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-1.5 leading-none">
                 <span className="font-extrabold text-[#231E1A] text-sm tracking-tight">UrbanFlow</span>
                 <span className="text-[10px] font-mono font-bold bg-[#362E28] text-white px-1.5 py-0.5 rounded-md">AI</span>
               </div>
-              <span className="text-[10px] text-[#64564B] font-medium">Metropolitan Traffic Intelligence</span>
+              <span className="text-[10px] text-[#5C5047] font-medium block truncate">
+                Metropolitan Traffic Intelligence
+              </span>
             </div>
           </div>
 
-          {/* Right Header Navigation & Context */}
-          <div className="flex items-center gap-2.5">
+          {/* Right Header Navigation & Status */}
+          <div className="flex items-center gap-2 shrink-0">
+            {/* Live Backend & Database Status Indicator */}
+            <div
+              className={`hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-[11px] font-semibold ${
+                isSupabaseLive
+                  ? 'bg-[#EAF2EC] border-[#C4DFC8] text-[#1E5631]'
+                  : isBackendOnline
+                    ? 'bg-[#FAF8F5] border-[#E8E2D9] text-[#4C4138]'
+                    : 'bg-[#FDF2E9] border-[#E8D5C3] text-[#8E4F28]'
+              }`}
+              title={
+                isSupabaseLive
+                  ? 'FastAPI ST-GNN backend & Supabase PostgreSQL connected'
+                  : isBackendOnline
+                    ? 'FastAPI ST-GNN backend live (using local CSV fallback until Supabase keys are configured)'
+                    : 'Connecting to backend (using local fallback telemetry)'
+              }
+            >
+              <Database className="w-3.5 h-3.5 shrink-0" />
+              <span>{isSupabaseLive ? 'Supabase Live' : isBackendOnline ? 'ST-GNN Live' : 'Local Mode'}</span>
+            </div>
+
             {/* Ambient Backdrop Atmosphere Controller */}
             <button
-              onClick={() => setBgIntensity(prev => prev === 'standard' ? 'vivid' : prev === 'vivid' ? 'subtle' : 'standard')}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#FAF8F5] hover:bg-white text-[#4C4138] hover:text-[#231E1A] text-xs font-semibold transition-all border border-[#E8E2D9] shadow-2xs"
+              type="button"
+              onClick={() =>
+                setBgIntensity((prev) =>
+                  prev === 'standard' ? 'vivid' : prev === 'vivid' ? 'subtle' : 'standard'
+                )
+              }
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#FAF8F5] hover:bg-white text-[#4C4138] hover:text-[#231E1A] text-xs font-semibold transition-all border border-[#E8E2D9] shadow-2xs cursor-pointer"
               title={`Cycle background backdrop atmosphere (${activeBg.label})`}
             >
-              <Layers className="w-3.5 h-3.5 text-[#A86032]" />
-              <span className="text-[11px] font-bold">{activeBg.label} Backdrop</span>
+              <Layers className="w-3.5 h-3.5 text-[#A86032] shrink-0" />
+              <span className="text-[11px] font-bold hidden sm:inline">{activeBg.label} Backdrop</span>
+              <span className="text-[11px] font-bold sm:hidden">{activeBg.label}</span>
             </button>
 
             <button
+              type="button"
               onClick={() => setIsCommandPaletteOpen(true)}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#FAF8F5] hover:bg-white text-[#4C4138] text-xs font-medium transition-colors border border-[#E8E2D9]"
-              title="Open Command Palette"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#FAF8F5] hover:bg-white text-[#4C4138] hover:text-[#231E1A] text-xs font-semibold transition-colors border border-[#E8E2D9] cursor-pointer"
+              title="Open Command Palette (Ctrl+K)"
             >
-              <span>Search</span>
-              <kbd className="font-mono text-[9px] bg-white px-1 py-0.5 rounded border border-[#E8E2D9] text-[#64564B]">
+              <Search className="w-3.5 h-3.5 text-[#64564B] sm:hidden" />
+              <span className="hidden sm:inline">Search</span>
+              <kbd className="hidden sm:inline font-mono text-[9px] bg-white px-1 py-0.5 rounded border border-[#E8E2D9] text-[#5C5047]">
                 Ctrl K
               </kbd>
             </button>
@@ -249,42 +323,32 @@ export default function App() {
         </header>
 
         {/* Interactive AI Traffic Engineering Pipeline Flowchart Bar */}
-        <PipelineFlowchartNav 
-          currentIndex={currentWindowIndex}
-          onSelectIndex={handleSelectTab}
-          currentLocation={activeLocation}
-        />
+        <PipelineFlowchartNav currentIndex={currentWindowIndex} onSelectIndex={handleSelectTab} />
 
         {/* Fluid, Hardware-Accelerated Directional Tab Flow Container */}
         <div className="flex-1 w-full h-full overflow-hidden relative flex flex-col min-h-0">
-          <div 
+          <div
             ref={contentContainerRef}
             className={`flex-1 w-full h-full relative ${
-              currentWindowIndex === 1 
-                ? 'overflow-hidden flex flex-col' 
-                : 'overflow-y-auto overflow-x-hidden'
+              currentWindowIndex === 1 ? 'overflow-hidden flex flex-col' : 'overflow-y-auto overflow-x-hidden'
             }`}
           >
-            <div className={`max-w-[1520px] mx-auto px-3 sm:px-6 lg:px-8 w-full box-border ${
-              currentWindowIndex === 1 
-                ? 'h-full flex-1 flex flex-col pt-2 pb-2 min-h-0' 
-                : 'pt-4 pb-10'
-            }`}>
+            <div
+              className={`max-w-[1520px] mx-auto px-3 sm:px-6 lg:px-8 w-full box-border ${
+                currentWindowIndex === 1 ? 'h-full flex-1 flex flex-col pt-2 pb-2 min-h-0' : 'pt-4 pb-10'
+              }`}
+            >
               {windows.map((win, idx) => {
                 const isActive = currentWindowIndex === idx;
                 return (
-                  <div 
-                    key={win.id} 
+                  <div
+                    key={win.id}
                     style={{ display: isActive ? (currentWindowIndex === 1 ? 'flex' : 'block') : 'none' }}
                     className={`${
                       currentWindowIndex === 1 ? 'h-full flex-1 flex flex-col min-h-0 w-full' : 'w-full'
-                    } ${
-                      isActive ? (slideDirection === 'forward' ? 'tab-flow-forward' : 'tab-flow-backward') : ''
-                    }`}
+                    } ${isActive ? (slideDirection === 'forward' ? 'tab-flow-forward' : 'tab-flow-backward') : ''}`}
                   >
-                    <ErrorBoundary>
-                      {win.component}
-                    </ErrorBoundary>
+                    <ErrorBoundary>{win.component}</ErrorBoundary>
                   </div>
                 );
               })}
@@ -292,7 +356,7 @@ export default function App() {
           </div>
         </div>
 
-        <CommandPaletteModal 
+        <CommandPaletteModal
           isOpen={isCommandPaletteOpen}
           onClose={() => setIsCommandPaletteOpen(false)}
           onSelectTab={(tabId) => {
@@ -303,7 +367,6 @@ export default function App() {
               handleSelectTab(2);
             }
           }}
-          currentLocation={activeLocation}
           onLocationChange={setActiveLocation}
         />
       </div>

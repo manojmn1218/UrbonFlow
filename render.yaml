@@ -1,0 +1,65 @@
+# =============================================================================
+# UrbanFlow AI — Render Free Tier Blueprint (Backend + Frontend)
+# Deploy from GitHub via Render Dashboard -> Blueprints -> New Blueprint
+# =============================================================================
+services:
+  # 1. FastAPI + PyTorch ST-GNN (CPU-only) Backend Web Service
+  - type: web
+    name: urbanflow-backend
+    runtime: python
+    plan: free
+    region: singapore
+    rootDir: backend
+    buildCommand: >-
+      pip install --upgrade pip &&
+      pip install torch --index-url https://download.pytorch.org/whl/cpu &&
+      pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: ENVIRONMENT
+        value: production
+      - key: UVICORN_RELOAD
+        value: "false"
+      # Set this in Render Dashboard to your frontend URL, e.g.:
+      # https://urbanflow-frontend.onrender.com
+      - key: CORS_ORIGINS
+        value: "http://localhost:8080,http://localhost:5173,https://urbanflow-frontend.onrender.com"
+      # Supabase (fill in Render Dashboard -> Environment)
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      # Optional Map APIs (OpenStreetMap + ST-GNN works automatically with zero keys)
+      - key: GOOGLE_MAPS_API_KEY
+        sync: false
+      - key: TOMTOM_API_KEY
+        sync: false
+
+  # 2. React + Vite Frontend Static Site
+  - type: web
+    name: urbanflow-frontend
+    runtime: static
+    plan: free
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    autoDeploy: true
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      # Set this in Render Dashboard to your deployed backend URL (NO trailing /api), e.g.:
+      # https://urbanflow-backend.onrender.com
+      - key: VITE_API_BASE_URL
+        value: "https://urbanflow-backend.onrender.com"
+      # Optional frontend Supabase public config
+      - key: VITE_SUPABASE_URL
+        sync: false
+      - key: VITE_SUPABASE_ANON_KEY
+        sync: false

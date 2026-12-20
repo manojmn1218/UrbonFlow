@@ -10,15 +10,11 @@ import json
 import math
 import time
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Any, Dict, List, Tuple
 
 import numpy as np
-import pandas as pd
 import torch
 import torch.nn as nn
-from sklearn.ensemble import RandomForestRegressor
-from sklearn.linear_model import Ridge
-from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from torch.utils.data import DataLoader, TensorDataset
 
 # Reproducibility
@@ -155,8 +151,10 @@ class UrbanFlowSTGNN(nn.Module):
         return self.head(combined)  # [B, N, 2] -> [volume_norm, speed_norm]
 
 
-def load_unified_dataset() -> Tuple[pd.DataFrame, List[str]]:
+def load_unified_dataset() -> Tuple[Any, List[str]]:
     """Load both Bengaluru datasets into a unified 8-corridor schema and persist CSV."""
+    import pandas as pd
+
     if not DATA_PATH.exists():
         raise FileNotFoundError(f"Primary dataset not found at {DATA_PATH}")
 
@@ -211,7 +209,7 @@ def load_unified_dataset() -> Tuple[pd.DataFrame, List[str]]:
     return combined, source_files
 
 
-def build_feature_tensor(df: pd.DataFrame) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, List[str], List[str]]:
+def build_feature_tensor(df: Any) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, List[str], List[str]]:
     df = df.copy()
     slots = sorted(df["slot_key"].unique())
     slot_to_idx = {s: i for i, s in enumerate(slots)}
@@ -286,6 +284,8 @@ def build_feature_tensor(df: pd.DataFrame) -> Tuple[np.ndarray, np.ndarray, np.n
 
 
 def compute_regression_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> Dict[str, float]:
+    from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+
     mae = float(mean_absolute_error(y_true, y_pred))
     rmse = float(math.sqrt(mean_squared_error(y_true, y_pred)))
     r2 = float(r2_score(y_true, y_pred))
@@ -299,6 +299,10 @@ def compute_regression_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> Dict[s
 
 
 def train_and_evaluate():
+    from sklearn.ensemble import RandomForestRegressor
+    from sklearn.linear_model import Ridge
+    from sklearn.metrics import mean_absolute_error, mean_squared_error
+
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
     df, source_files = load_unified_dataset()
     seq_len = 6

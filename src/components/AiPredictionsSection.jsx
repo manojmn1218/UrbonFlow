@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { 
   Cpu, 
   Clock, 
-  ChevronDown, 
   TrendingUp, 
   TrendingDown, 
   ShieldCheck, 
@@ -11,14 +10,7 @@ import {
   RotateCw, 
   Sliders, 
   CheckCircle2, 
-  Globe, 
-  MapPin,
-  Play,
-  Zap,
-  ArrowRight,
-  Shield,
-  Layers,
-  ArrowUpRight
+  Layers
 } from 'lucide-react';
 import UnifiedSearchBar from './UnifiedSearchBar';
 import { getLocationTraffic } from '../services/api';
@@ -198,7 +190,7 @@ export default function AiPredictionsSection({
               ) : (
                 <span className="text-[#2D6A4F] flex items-center gap-0.5"><TrendingUp className="w-3.5 h-3.5" />{pred.change} recovery</span>
               )}
-              <span className="text-[#8C827A]">vs current {currentSpeed} km/h</span>
+              <span className="text-[#64564B]">vs current {currentSpeed} km/h</span>
             </div>
           </div>
 
@@ -329,9 +321,9 @@ export default function AiPredictionsSection({
                 <line x1="40" y1="20" x2="380" y2="20" stroke="#E8E2D9" strokeDasharray="3 3" />
                 <line x1="40" y1="65" x2="380" y2="65" stroke="#E8E2D9" strokeDasharray="3 3" />
                 <line x1="40" y1="110" x2="380" y2="110" stroke="#E8E2D9" strokeDasharray="3 3" />
-                <text x="32" y="24" fill="#8C827A" fontSize="10" textAnchor="end" fontFamily="monospace">80</text>
-                <text x="32" y="69" fill="#8C827A" fontSize="10" textAnchor="end" fontFamily="monospace">40</text>
-                <text x="32" y="114" fill="#8C827A" fontSize="10" textAnchor="end" fontFamily="monospace">0</text>
+                <text x="32" y="24" fill="#64564B" fontSize="10" textAnchor="end" fontFamily="monospace">80</text>
+                <text x="32" y="69" fill="#64564B" fontSize="10" textAnchor="end" fontFamily="monospace">40</text>
+                <text x="32" y="114" fill="#64564B" fontSize="10" textAnchor="end" fontFamily="monospace">0</text>
 
                 <g>
                   <path d={areaPath} fill="url(#predCurveGrad)" />
@@ -349,7 +341,7 @@ export default function AiPredictionsSection({
 
             <div className="mt-3 flex items-center justify-between text-xs text-[#64564B]">
               <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#A86032]"></span>Predicted velocity trajectory</span>
-              <span className="font-mono text-[11px] text-[#8C827A]">Telemetry: {currentLocation?.dataSource || "Live"}</span>
+              <span className="font-mono text-[11px] text-[#64564B]">Telemetry: {currentLocation?.dataSource || "Live"}</span>
             </div>
           </div>
         </div>

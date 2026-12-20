@@ -7,6 +7,24 @@
     overflow-x: hidden;
     @apply bg-[#F9F8F6] text-[#231E1A] font-sans tracking-tight;
   }
+
+  button, a, [role="button"] {
+    transition-duration: 150ms;
+  }
+
+  :focus-visible {
+    outline: 2px solid #A86032;
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Custom scrollbars in warm cream & soft mocha - hide horizontal scrollbars completely */
