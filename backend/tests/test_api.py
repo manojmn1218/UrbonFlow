@@ -218,6 +218,39 @@ class UrbanFlowBackendTests(unittest.TestCase):
             else:
                 os.environ["SUPABASE_SERVICE_ROLE_KEY"] = prev_svc
 
+    def test_privacy_no_key_substrings_or_write_flags_exposed(self):
+        prev_tt = os.environ.get("TOMTOM_API_KEY")
+        prev_gg = os.environ.get("GOOGLE_MAPS_API_KEY")
+        try:
+            os.environ["TOMTOM_API_KEY"] = "SECRET_TOMTOM_XYZ9"
+            os.environ["GOOGLE_MAPS_API_KEY"] = "AIzaSECRET_GOOGLE_999"
+
+            r_tt = self.client.get("/api/settings/tomtom")
+            self.assertEqual(r_tt.status_code, 200)
+            self.assertEqual(r_tt.json()["masked_key"], "Configured")
+            self.assertNotIn("SECRET", r_tt.text)
+            self.assertNotIn("XYZ9", r_tt.text)
+
+            r_gg = self.client.get("/api/settings/google")
+            self.assertEqual(r_gg.status_code, 200)
+            self.assertEqual(r_gg.json()["masked_key"], "Configured")
+            self.assertNotIn("AIza", r_gg.text)
+            self.assertNotIn("999", r_gg.text)
+
+            r_h = self.client.get("/api/health")
+            self.assertEqual(r_h.status_code, 200)
+            self.assertNotIn("write_enabled", r_h.json().get("supabase", {}))
+            self.assertEqual(r_h.headers.get("x-content-type-options"), "nosniff")
+        finally:
+            if prev_tt is None:
+                os.environ.pop("TOMTOM_API_KEY", None)
+            else:
+                os.environ["TOMTOM_API_KEY"] = prev_tt
+            if prev_gg is None:
+                os.environ.pop("GOOGLE_MAPS_API_KEY", None)
+            else:
+                os.environ["GOOGLE_MAPS_API_KEY"] = prev_gg
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

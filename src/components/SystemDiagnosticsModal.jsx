@@ -156,9 +156,7 @@ export default function SystemDiagnosticsModal({ isOpen, onClose, initialHealth 
               </div>
             ) : (
               <p className="text-[11px] text-uf-muted leading-relaxed">
-                Set <code className="font-mono text-uf-ink bg-uf-card px-1 rounded border border-uf-border">SUPABASE_URL</code> and{' '}
-                <code className="font-mono text-uf-ink bg-uf-card px-1 rounded border border-uf-border">SUPABASE_SERVICE_ROLE_KEY</code> in{' '}
-                <code className="font-mono text-uf-ink">backend/.env</code> (or Render Env), run <code className="font-mono text-uf-ink">supabase/schema.sql</code>, and execute <code className="font-mono text-uf-ink">python backend/seed_supabase.py</code>.
+                Database telemetry is running in local fallback mode while cloud storage is unavailable or still waking up.
               </p>
             )}
           </div>
@@ -182,7 +180,7 @@ export default function SystemDiagnosticsModal({ isOpen, onClose, initialHealth 
 
         <div className="px-5 py-3 bg-uf-well border-t border-uf-border flex items-center justify-between text-[11px] text-uf-muted">
           <span>Press <strong>Esc</strong> to close</span>
-          <span className="font-mono">Render Blueprint Ready</span>
+          <span className="font-mono">UrbanFlow AI Diagnostics</span>
         </div>
       </div>
     </div>

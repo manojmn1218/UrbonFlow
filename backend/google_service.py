@@ -17,7 +17,7 @@ def get_google_api_key() -> str:
         os.getenv("GOOGLE_MAPS_API_KEY", "") or
         os.getenv("GOOGLE_LOCATION_API_KEY", "") or
         os.getenv("GOOGLE_API_KEY", "")
-    ).strip()
+    ).strip().strip('"').strip("'")
 
 def set_google_api_key(new_key: str):
     """
@@ -29,7 +29,7 @@ def set_google_api_key(new_key: str):
     try:
         set_key(ENV_PATH, "GOOGLE_MAPS_API_KEY", new_key)
     except Exception as e:
-        print(f"Warning: could not write to .env file: {e}")
+        print(f"Warning: could not update Google key settings ({type(e).__name__})")
     return {"status": "success", "key_configured": bool(new_key)}
 
 def decode_google_polyline(polyline_str: str):
@@ -118,7 +118,7 @@ def search_locations_google(query: str):
             if results:
                 return results
     except Exception as e:
-        print(f"Google Places search error: {e}")
+        print(f"Google Places search error: {type(e).__name__}")
 
     if api_key in _DENIED_GOOGLE_KEYS:
         return []
@@ -151,7 +151,7 @@ def search_locations_google(query: str):
             if results:
                 return results
     except Exception as e:
-        print(f"Google Geocode search error: {e}")
+        print(f"Google Geocode search error: {type(e).__name__}")
 
     return results
 
@@ -296,6 +296,6 @@ def calculate_routes_google(origin_lat: float, origin_lon: float, dest_lat: floa
                 "routes": routes
             }
     except Exception as e:
-        print(f"Google Directions API error: {e}")
+        print(f"Google Directions API error: {type(e).__name__}")
 
     return None

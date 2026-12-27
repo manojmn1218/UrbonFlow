@@ -20,10 +20,15 @@ try:
 except ImportError:
     from backend import google_service, ml_service, supabase_service, train_model
 
+_is_prod = os.getenv("ENVIRONMENT", "development").lower() == "production"
+
 app = FastAPI(
     title="UrbanFlow AI - Smart City Traffic Prediction Engine",
     version="1.1.0",
-    description="Backend API powering metropolitan traffic telemetry, ST-GNN inference, Supabase persistence, and spatial congestion analytics."
+    description="Backend API powering metropolitan traffic telemetry, ST-GNN inference, Supabase persistence, and spatial congestion analytics.",
+    docs_url=None if _is_prod else "/docs",
+    redoc_url=None if _is_prod else "/redoc",
+    openapi_url=None if _is_prod else "/openapi.json",
 )
 
 # Configurable CORS for local dev (Vite :5173/:8080) and Vercel production/preview frontend URLs
@@ -44,6 +49,15 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+@app.middleware("http")
+async def add_security_headers(request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    return response
+
 class PredictionRequest(BaseModel):
     sensor_id: str
     horizon: str = "15m"  # 15m, 30m, 60m
@@ -57,32 +71,34 @@ class GoogleKeyRequest(BaseModel):
 
 @app.get("/")
 def root():
+    endpoints = {
+        "health": "/api/health",
+        "db_status": "/api/db/status",
+        "corridors": "/api/corridors",
+        "corridors_snapshot": "/api/corridors/snapshot",
+        "observations": "/api/observations",
+        "kpi": "/api/kpi",
+        "zones": "/api/zones",
+        "sensors": "/api/sensors",
+        "routes": "/api/routes",
+        "trends": "/api/analytics/trend",
+        "hotspots": "/api/analytics/hotspots",
+        "model_metrics": "/api/model/metrics",
+        "area_predict": "/api/model/area-predict",
+        "predict": "/api/predict",
+        "location_search": "/api/location/search",
+        "location_traffic": "/api/location/traffic",
+        "calculate_routes": "/api/routes/calculate",
+        "settings_tomtom": "/api/settings/tomtom",
+        "settings_google": "/api/settings/google",
+    }
+    if not _is_prod:
+        endpoints = {"docs": "/docs", **endpoints}
     return {
         "service": "UrbanFlow AI Backend",
         "status": "online",
         "version": "1.1.0",
-        "endpoints": {
-            "docs": "/docs",
-            "health": "/api/health",
-            "db_status": "/api/db/status",
-            "corridors": "/api/corridors",
-            "corridors_snapshot": "/api/corridors/snapshot",
-            "observations": "/api/observations",
-            "kpi": "/api/kpi",
-            "zones": "/api/zones",
-            "sensors": "/api/sensors",
-            "routes": "/api/routes",
-            "trends": "/api/analytics/trend",
-            "hotspots": "/api/analytics/hotspots",
-            "model_metrics": "/api/model/metrics",
-            "area_predict": "/api/model/area-predict",
-            "predict": "/api/predict",
-            "location_search": "/api/location/search",
-            "location_traffic": "/api/location/traffic",
-            "calculate_routes": "/api/routes/calculate",
-            "settings_tomtom": "/api/settings/tomtom",
-            "settings_google": "/api/settings/google",
-        }
+        "endpoints": endpoints,
     }
 
 
@@ -719,13 +735,12 @@ def calculate_routes_endpoint(
 @app.get("/api/settings/tomtom")
 def get_tomtom_settings():
     """
-    Check if a TomTom API key is active.
+    Check if a TomTom API key is active without disclosing key characters.
     """
     key = tomtom_service.get_api_key()
-    masked = f"{key[:4]}...{key[-4:]}" if len(key) > 8 else ("Configured" if key else "")
     return {
         "configured": bool(key),
-        "masked_key": masked
+        "masked_key": "Configured" if key else "",
     }
 
 
@@ -745,13 +760,12 @@ def save_tomtom_key(req: TomTomKeyRequest):
 @app.get("/api/settings/google")
 def get_google_settings():
     """
-    Check if a Google Location / Maps API key is configured.
+    Check if a Google Location / Maps API key is configured without disclosing key characters.
     """
     key = google_service.get_google_api_key()
-    masked = f"{key[:4]}...{key[-4:]}" if len(key) > 8 else ("Configured" if key else "")
     return {
         "configured": bool(key),
-        "masked_key": masked
+        "masked_key": "Configured" if key else "",
     }
 
 
@@ -783,7 +797,7 @@ def get_map_tile(z: int, x: int, y: int):
             elif res.status_code == 200 and len(res.content) > 500:
                 return Response(content=res.content, media_type="image/png")
         except Exception as e:
-            print(f"TomTom tile proxy error: {e}")
+            print(f"TomTom tile proxy error: {type(e).__name__}")
 
     # High-detail fallback to OpenStreetMap (supports up to zoom 19 globally)
     if z <= 19:

@@ -22,15 +22,15 @@ _HEALTH_TTL_SEC = 30.0
 
 
 def get_supabase_url() -> str:
-    return os.getenv("SUPABASE_URL", "").strip().rstrip("/")
+    return os.getenv("SUPABASE_URL", "").strip().strip('"').strip("'").rstrip("/")
 
 
 def get_anon_key() -> str:
-    return os.getenv("SUPABASE_ANON_KEY", "").strip()
+    return os.getenv("SUPABASE_ANON_KEY", "").strip().strip('"').strip("'")
 
 
 def get_service_role_key() -> str:
-    return os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+    return os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip().strip('"').strip("'")
 
 
 def get_read_key() -> str:
@@ -66,9 +66,8 @@ def health_check(force: bool = False) -> Dict[str, Any]:
         return {
             "configured": False,
             "connected": False,
-            "write_enabled": False,
             "mode": "local_fallback",
-            "message": "Set SUPABASE_URL and SUPABASE_ANON_KEY/SUPABASE_SERVICE_ROLE_KEY to enable Supabase.",
+            "message": "Database not configured; using local fallback.",
         }
 
     now = time.time()
@@ -76,7 +75,6 @@ def health_check(force: bool = False) -> Dict[str, Any]:
         return {
             "configured": True,
             "connected": _HEALTH_CACHE["connected"],
-            "write_enabled": is_write_configured(),
             "mode": "supabase" if _HEALTH_CACHE["connected"] else "local_fallback",
             "error": _HEALTH_CACHE["error"],
         }
@@ -102,7 +100,6 @@ def health_check(force: bool = False) -> Dict[str, Any]:
     return {
         "configured": True,
         "connected": connected,
-        "write_enabled": is_write_configured(),
         "mode": "supabase" if connected else "local_fallback",
         "error": err,
     }

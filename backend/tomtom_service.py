@@ -19,7 +19,7 @@ load_dotenv(ENV_PATH)
 _DENIED_TOMTOM_KEYS = set()
 
 def get_api_key() -> str:
-    return os.getenv("TOMTOM_API_KEY", "").strip()
+    return os.getenv("TOMTOM_API_KEY", "").strip().strip('"').strip("'")
 
 def get_active_api_key() -> str:
     key = get_api_key()
@@ -36,7 +36,7 @@ def set_api_key(new_key: str):
     try:
         set_key(ENV_PATH, "TOMTOM_API_KEY", new_key)
     except Exception as e:
-        print(f"Warning: could not write to .env file: {e}")
+        print(f"Warning: could not update TomTom key settings ({type(e).__name__})")
     return {"status": "success", "key_configured": bool(new_key)}
 
 def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -251,7 +251,7 @@ def search_locations(query: str):
                             "source": "TomTom Places API"
                         })
             except Exception as e:
-                print(f"TomTom search error: {e}")
+                print(f"TomTom search error: {type(e).__name__}")
 
         # 3. Fallback: OpenStreetMap Nominatim (skip remote call if local trained spots already satisfy)
         if not remote_results and len(trained_matches) < 3:
@@ -275,7 +275,7 @@ def search_locations(query: str):
                         for item in items
                     ]
             except Exception as e:
-                print(f"Fallback search error: {e}")
+                print(f"Fallback search error: {type(e).__name__}")
 
     # Merge trained corridor matches first, avoiding duplicate names
     seen_names = {p["name"].lower() for p in trained_matches}
@@ -332,7 +332,7 @@ def get_traffic_flow(lat: float, lon: float, location_name: str = "Selected Loca
                 is_live = True
                 source = "TomTom Real-Time Traffic Flow API"
         except Exception as e:
-            print(f"TomTom Flow API error: {e}")
+            print(f"TomTom Flow API error: {type(e).__name__}")
 
     # If TomTom wasn't used, derive realistic speed based on coordinate pseudo-entropy
     if not is_live:
@@ -579,7 +579,7 @@ def calculate_routes(
                     source = "TomTom Real-Time Routing Engine"
                     routes = _augment_single_route(routes, origin_lat, origin_lon, dest_lat, dest_lon)
         except Exception as e:
-            print(f"TomTom routing error: {e}")
+            print(f"TomTom routing error: {type(e).__name__}")
 
     # 2. Try OpenStreetMap OSRM Routing (with fast 3s timeout) if TomTom not used
     if not routes:
@@ -615,7 +615,7 @@ def calculate_routes(
                     source = "OpenStreetMap OSRM Vector Engine"
                     routes = _augment_single_route(routes, origin_lat, origin_lon, dest_lat, dest_lon)
         except Exception as e:
-            print(f"OSRM routing fallback failed/timed out: {e}")
+            print(f"OSRM routing fallback failed/timed out: {type(e).__name__}")
 
     # 3. Deterministic ST-GNN Corridor Simulation Fallback (Guaranteed to always work)
     if not routes:
