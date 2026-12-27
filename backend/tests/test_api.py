@@ -135,14 +135,16 @@ class UrbanFlowBackendTests(unittest.TestCase):
                 os.environ["ALLOW_PROD_RETRAIN"] = prev_allow
 
     def test_cors_preflight(self):
-        r = self.client.options(
-            "/api/health",
-            headers={
-                "Origin": "https://urbanflow-frontend.onrender.com",
-                "Access-Control-Request-Method": "GET",
-            },
-        )
-        self.assertIn(r.status_code, (200, 204))
+        for origin in ("https://urbanflow.vercel.app", "https://urbanflow-git-main-demo.vercel.app"):
+            r = self.client.options(
+                "/api/health",
+                headers={
+                    "Origin": origin,
+                    "Access-Control-Request-Method": "GET",
+                },
+            )
+            self.assertIn(r.status_code, (200, 204))
+            self.assertIn("access-control-allow-origin", r.headers)
 
     def test_dataset_summary_and_hourly_profile(self):
         rs = self.client.get("/api/analytics/dataset-summary")

@@ -1,9 +1,9 @@
 # =============================================================================
-# UrbanFlow AI — Render Free Tier Blueprint (Backend + Frontend)
+# UrbanFlow AI — Render Backend Blueprint (FastAPI + PyTorch ST-GNN CPU-only)
+# Frontend is deployed separately on Vercel (see vercel.json & DEPLOYMENT.md).
 # Deploy from GitHub via Render Dashboard -> Blueprints -> New Blueprint
 # =============================================================================
 services:
-  # 1. FastAPI + PyTorch ST-GNN (CPU-only) Backend Web Service
   - type: web
     name: urbanflow-backend
     runtime: python
@@ -24,10 +24,11 @@ services:
         value: production
       - key: UVICORN_RELOAD
         value: "false"
-      # Set this in Render Dashboard to your frontend URL, e.g.:
-      # https://urbanflow-frontend.onrender.com
+      # Exact frontend origins (add your custom domain if used; Vercel *.vercel.app is covered by CORS_ORIGIN_REGEX)
       - key: CORS_ORIGINS
-        value: "http://localhost:8080,http://localhost:5173,https://urbanflow-frontend.onrender.com"
+        value: "http://localhost:8080,http://localhost:5173"
+      - key: CORS_ORIGIN_REGEX
+        value: "^https://[a-zA-Z0-9-]+\\.vercel\\.app$"
       # Supabase (fill in Render Dashboard -> Environment)
       - key: SUPABASE_URL
         sync: false
@@ -39,27 +40,4 @@ services:
       - key: GOOGLE_MAPS_API_KEY
         sync: false
       - key: TOMTOM_API_KEY
-        sync: false
-
-  # 2. React + Vite Frontend Static Site
-  - type: web
-    name: urbanflow-frontend
-    runtime: static
-    plan: free
-    buildCommand: npm ci && npm run build
-    staticPublishPath: dist
-    autoDeploy: true
-    routes:
-      - type: rewrite
-        source: /*
-        destination: /index.html
-    envVars:
-      # Set this in Render Dashboard to your deployed backend URL (NO trailing /api), e.g.:
-      # https://urbanflow-backend.onrender.com
-      - key: VITE_API_BASE_URL
-        value: "https://urbanflow-backend.onrender.com"
-      # Optional frontend Supabase public config
-      - key: VITE_SUPABASE_URL
-        sync: false
-      - key: VITE_SUPABASE_ANON_KEY
         sync: false

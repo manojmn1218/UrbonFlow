@@ -1,8 +1,12 @@
 import csv
 from datetime import datetime
 import os
+from pathlib import Path
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
+
+load_dotenv(Path(__file__).resolve().parent / ".env")
 from pydantic import BaseModel
 from typing import Optional, List
 import requests
@@ -22,14 +26,19 @@ app = FastAPI(
     description="Backend API powering metropolitan traffic telemetry, ST-GNN inference, Supabase persistence, and spatial congestion analytics."
 )
 
-# Configurable CORS for local dev (Vite :5173/:8080) and Render production frontend URL
+# Configurable CORS for local dev (Vite :5173/:8080) and Vercel production/preview frontend URLs
 _raw_cors = os.getenv("CORS_ORIGINS", "*").strip()
 _cors_origins = [o.strip().rstrip("/") for o in _raw_cors.split(",") if o.strip()] or ["*"]
+_raw_cors_regex = os.getenv("CORS_ORIGIN_REGEX", "").strip()
+_cors_origin_regex = _raw_cors_regex or (
+    r"^https://[a-zA-Z0-9-]+\.vercel\.app$" if "*" not in _cors_origins else None
+)
 _allow_creds = "*" not in _cors_origins
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_cors_origins,
+    allow_origin_regex=_cors_origin_regex,
     allow_credentials=_allow_creds,
     allow_methods=["*"],
     allow_headers=["*"],

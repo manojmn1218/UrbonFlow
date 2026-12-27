@@ -1,6 +1,6 @@
 # UrbanFlow AI — Metropolitan Traffic Intelligence & Routing Platform
 
-> **An end-to-end Spatial-Temporal Graph Neural Network (ST-GNN) platform and real-time GIS digital twin for Bengaluru urban mobility, point-to-point trip optimization, historical traffic exploration, and cloud deployment on Supabase + Render.**
+> **An end-to-end Spatial-Temporal Graph Neural Network (ST-GNN) platform and real-time GIS digital twin for Bengaluru urban mobility, point-to-point trip optimization, historical traffic exploration, and cloud deployment on Supabase + Vercel (Frontend) + Render (Backend).**
 
 ---
 
@@ -17,7 +17,7 @@
 - **Toggleable 8 Trained Corridor Pins:** Green ST-GNN map markers with 1-click **Set Origin A** / **Set Dest B** actions.
 - **Optimal Departure Time Advisor:** Compares `Now`, `+15m`, `+30m`, and `+60m` ETA windows and highlights the fastest departure slot.
 - **Saved Favorite Routes & Share Summary:** Bookmark frequent trips to `localStorage` and copy formatted route summaries with one click.
-- **Retina GIS Basemaps:** OpenStreetMap, Esri Satellite HD, Esri Light Gray Canvas, and optional TomTom tiles (Zoom 2–22 with `maxNativeZoom` upscaling).
+- **Retina GIS Basemaps:** OpenStreetMap and Esri Satellite HD (Zoom 2–22 with `maxNativeZoom` upscaling).
 
 ### 3. AI Studio, Analytics & Diagnostics
 - **Multi-Horizon Forecasting:** `+15m`, `+30m`, and `+60m` speed, volume, and congestion predictions with prescriptive signal-pacing guidance.
@@ -52,7 +52,7 @@
 | **Backend API** | FastAPI, Uvicorn, Pydantic, Python |
 | **ML Engine** | PyTorch ST-GNN (2-layer GRU + Spatial Diffusion Graph Convolution, 8 nodes) |
 | **Database** | Supabase PostgreSQL (`supabase/schema.sql`, PostgREST HTTP client) with local CSV fallback |
-| **Deployment** | Render Free Tier (`render.yaml` blueprint — Vite Static Site + single-worker FastAPI Web Service) |
+| **Deployment** | Frontend on Vercel (`vercel.json`), Backend Web Service on Render (`render.yaml` — `urbanflow-backend`) |
 
 ---
 
@@ -94,12 +94,12 @@ python backend/seed_supabase.py --dry-run
 
 ---
 
-## Supabase Database & Render Deployment
+## Supabase Database, Render Backend & Vercel Frontend Deployment
 
 For step-by-step instructions covering:
 - Running `supabase/schema.sql` and seeding `17,536` observations + `8` corridors + `40` sub-locations with `backend/seed_supabase.py`
-- Environment variables (`VITE_API_BASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `CORS_ORIGINS`, optional `GOOGLE_MAPS_API_KEY` / `TOMTOM_API_KEY`)
-- Deploying both frontend and backend via `render.yaml` on Render Free Tier
+- Environment variables (`VITE_API_BASE_URL` for Vercel; `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `CORS_ORIGINS`, `CORS_ORIGIN_REGEX`, optional `GOOGLE_MAPS_API_KEY` / `TOMTOM_API_KEY` for Render)
+- Deploying the FastAPI backend via `render.yaml` on Render and the Vite frontend via `vercel.json` on Vercel
 
 See [DEPLOYMENT.md](DEPLOYMENT.md).
 
