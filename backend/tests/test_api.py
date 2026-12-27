@@ -189,6 +189,35 @@ class UrbanFlowBackendTests(unittest.TestCase):
             self.assertEqual(passed_params["weather_sev"], "gte.0.9")
             self.assertEqual(passed_params["incident_flag"], "gte.0.5")
 
+    def test_supabase_key_headers_and_write_guard(self):
+        import supabase_service
+
+        jwt_headers = supabase_service._headers("aaa.bbb.ccc")
+        self.assertEqual(jwt_headers["apikey"], "aaa.bbb.ccc")
+        self.assertEqual(jwt_headers["Authorization"], "Bearer aaa.bbb.ccc")
+
+        opaque_headers = supabase_service._headers("sb_secret_test_key_123")
+        self.assertEqual(opaque_headers["apikey"], "sb_secret_test_key_123")
+        self.assertNotIn("Authorization", opaque_headers)
+
+        prev_url = os.environ.get("SUPABASE_URL")
+        prev_svc = os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
+        try:
+            os.environ["SUPABASE_URL"] = "https://demo.supabase.co"
+            os.environ["SUPABASE_SERVICE_ROLE_KEY"] = "sb_publishable_wrong_key"
+            self.assertFalse(supabase_service.is_write_configured())
+            os.environ["SUPABASE_SERVICE_ROLE_KEY"] = "sb_secret_valid_key"
+            self.assertTrue(supabase_service.is_write_configured())
+        finally:
+            if prev_url is None:
+                os.environ.pop("SUPABASE_URL", None)
+            else:
+                os.environ["SUPABASE_URL"] = prev_url
+            if prev_svc is None:
+                os.environ.pop("SUPABASE_SERVICE_ROLE_KEY", None)
+            else:
+                os.environ["SUPABASE_SERVICE_ROLE_KEY"] = prev_svc
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

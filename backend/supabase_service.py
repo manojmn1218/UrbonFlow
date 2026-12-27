@@ -42,16 +42,19 @@ def is_configured() -> bool:
 
 
 def is_write_configured() -> bool:
-    return bool(get_supabase_url() and get_service_role_key())
+    key = get_service_role_key()
+    return bool(get_supabase_url() and key and not key.startswith("sb_publishable_"))
 
 
 def _headers(api_key: str, extra: Optional[Dict[str, str]] = None) -> Dict[str, str]:
     headers = {
         "apikey": api_key,
-        "Authorization": f"Bearer {api_key}",
         "Accept": "application/json",
         "Content-Type": "application/json",
     }
+    # Legacy Supabase JWT keys use Authorization: Bearer; new sb_publishable_/sb_secret_ keys use apikey only.
+    if api_key.count(".") == 2:
+        headers["Authorization"] = f"Bearer {api_key}"
     if extra:
         headers.update(extra)
     return headers
