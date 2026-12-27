@@ -44,6 +44,21 @@ def is_model_ready() -> bool:
     return _ensure_loaded()
 
 
+def _load_checkpoint_safe(path: Path):
+    """Load PyTorch checkpoint strictly with weights_only=True and minimal NumPy allowlist."""
+    safe = [np.ndarray, np.dtype]
+    core_mod = getattr(np, "_core", None) or getattr(np, "core", None)
+    multi = getattr(core_mod, "multiarray", None) if core_mod is not None else None
+    recon = getattr(multi, "_reconstruct", None) if multi is not None else None
+    if recon is not None:
+        safe.append(recon)
+    if hasattr(np, "dtypes") and hasattr(np.dtypes, "Float32DType"):
+        safe.append(np.dtypes.Float32DType)
+
+    with torch.serialization.safe_globals(safe):
+        return torch.load(path, map_location="cpu", weights_only=True)
+
+
 def _ensure_loaded() -> bool:
     if _CACHE["loaded"] and _CACHE["model"] is not None:
         return True
@@ -52,7 +67,7 @@ def _ensure_loaded() -> bool:
         return False
 
     try:
-        ckpt = torch.load(MODEL_WEIGHTS_PATH, map_location="cpu", weights_only=False)
+        ckpt = _load_checkpoint_safe(MODEL_WEIGHTS_PATH)
         areas = ckpt["areas"]
         adj_tensor = torch.tensor(ckpt["adj_matrix"], dtype=torch.float32)
         model = UrbanFlowSTGNN(
@@ -76,7 +91,7 @@ def _ensure_loaded() -> bool:
         _CACHE["loaded"] = True
         return True
     except Exception as exc:
-        print(f"Failed to load ST-GNN checkpoint: {exc}")
+        print(f"Failed to load ST-GNN checkpoint: {type(exc).__name__}")
         return False
 
 

@@ -34,6 +34,7 @@ import { searchLocations, getLocationTraffic, calculateRoutes } from '../service
 import { generateLocationTelemetry } from '../services/trafficGenerator';
 import { TRAINED_LOCATIONS, ALL_LOCATIONS, filterTrainedLocations, getSubLocations, mergeSearchResults } from '../services/trainedLocations';
 import { formatDuration, ensureAccurateBadges } from '../utils/routeUtils';
+import { escapeHtml, sanitizeHexColor, sanitizeFavoriteRoutes } from '../utils/sanitize';
 
 const FAVORITE_ROUTES_KEY = 'urbanflow_favorite_routes_v1';
 
@@ -41,7 +42,7 @@ const loadFavoriteRoutes = () => {
   try {
     const raw = window.localStorage.getItem(FAVORITE_ROUTES_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
+    return sanitizeFavoriteRoutes(parsed);
   } catch {
     return [];
   }
@@ -166,7 +167,7 @@ export default function TrafficMap2D({
         <span class="absolute w-12 h-12 rounded-full bg-blue-500 opacity-30 animate-ping"></span>
         <span class="absolute w-8 h-8 rounded-full bg-blue-600 opacity-50 animate-pulse"></span>
         <div class="relative w-9 h-9 rounded-full bg-blue-600 border-2 border-white flex items-center justify-center text-white shadow-xl shadow-blue-500/50 font-mono text-[10px] font-bold">
-          ${speed}
+          ${escapeHtml(speed)}
         </div>
       </div>
     `;
@@ -183,11 +184,11 @@ export default function TrafficMap2D({
       .bindPopup(`
         <div style="min-width: 200px; font-family: sans-serif; padding: 4px; color: rgb(var(--uf-ink));">
           <span style="font-size: 10px; font-weight: 700; color: rgb(var(--uf-accent)); text-transform: uppercase;">Real-Time Monitored Area</span>
-          <div style="font-weight: 700; font-size: 13px; color: rgb(var(--uf-ink)); margin: 2px 0 6px 0;">${targetName}</div>
+          <div style="font-weight: 700; font-size: 13px; color: rgb(var(--uf-ink)); margin: 2px 0 6px 0;">${escapeHtml(targetName)}</div>
           <div style="font-size: 11px; color: rgb(var(--uf-muted)); margin-bottom: 6px;">${targetLat.toFixed(4)}, ${targetLon.toFixed(4)}</div>
           <div style="display: flex; justify-content: space-between; font-size: 11px; color: rgb(var(--uf-secondary)); border-top: 1px solid rgb(var(--uf-border)); padding-top: 6px;">
-            <span>Speed: <strong style="color:rgb(var(--uf-ink));">${speed} km/h</strong></span>
-            <span>Congestion: <strong style="color:rgb(var(--uf-accent));">${cong}%</strong></span>
+            <span>Speed: <strong style="color:rgb(var(--uf-ink));">${escapeHtml(speed)} km/h</strong></span>
+            <span>Congestion: <strong style="color:rgb(var(--uf-accent));">${escapeHtml(cong)}%</strong></span>
           </div>
         </div>
       `);
@@ -234,8 +235,8 @@ export default function TrafficMap2D({
 
       altPolyline.bindTooltip(`
         <div style="font-family: sans-serif; font-size: 11px;">
-          <strong>${route.name}</strong><br/>
-          ${route.duration_min} min • ${route.distance_km} km
+          <strong>${escapeHtml(route.name)}</strong><br/>
+          ${escapeHtml(route.duration_min)} min • ${escapeHtml(route.distance_km)} km
         </div>
       `, { sticky: true });
 
@@ -265,7 +266,7 @@ export default function TrafficMap2D({
 
       // 2. High-vibrancy core route polyline
       const activePolyline = L.polyline(activeValidCoords, {
-        color: activeRoute.color || '#2563eb',
+        color: sanitizeHexColor(activeRoute.color, '#2563eb'),
         weight: 5.5,
         opacity: 1,
         lineCap: 'round',
@@ -274,8 +275,8 @@ export default function TrafficMap2D({
 
       activePolyline.bindTooltip(`
         <div style="font-family: sans-serif; font-size: 12px; font-weight: bold; color: #0F172A;">
-          ${activeRoute.name} (${activeRoute.badge})<br/>
-          <span style="color: #0284C7;">${activeRoute.duration_min} min</span> • ${activeRoute.distance_km} km
+          ${escapeHtml(activeRoute.name)} (${escapeHtml(activeRoute.badge)})<br/>
+          <span style="color: #0284C7;">${escapeHtml(activeRoute.duration_min)} min</span> • ${escapeHtml(activeRoute.distance_km)} km
         </div>
       `, { sticky: true });
 
@@ -318,7 +319,7 @@ export default function TrafficMap2D({
         .bindPopup(`
           <div style="font-family: sans-serif; padding: 4px; color: rgb(var(--uf-ink));">
             <span style="font-size: 10px; font-weight: 700; color: rgb(var(--uf-ok-ink)); text-transform: uppercase;">Origin (Point A)</span>
-            <div style="font-weight: 700; font-size: 13px; color: rgb(var(--uf-ink)); margin-top: 2px;">${data.origin.name}</div>
+            <div style="font-weight: 700; font-size: 13px; color: rgb(var(--uf-ink)); margin-top: 2px;">${escapeHtml(data.origin.name)}</div>
           </div>
         `);
       routeMarkersRef.current.push(originMarker);
@@ -345,7 +346,7 @@ export default function TrafficMap2D({
         .bindPopup(`
           <div style="font-family: sans-serif; padding: 4px; color: rgb(var(--uf-ink));">
             <span style="font-size: 10px; font-weight: 700; color: rgb(var(--uf-err-ink)); text-transform: uppercase;">Destination (Point B)</span>
-            <div style="font-weight: 700; font-size: 13px; color: rgb(var(--uf-ink)); margin-top: 2px;">${data.destination.name}</div>
+            <div style="font-weight: 700; font-size: 13px; color: rgb(var(--uf-ink)); margin-top: 2px;">${escapeHtml(data.destination.name)}</div>
           </div>
         `);
       routeMarkersRef.current.push(destMarker);
@@ -598,7 +599,7 @@ export default function TrafficMap2D({
         html: `
           <div style="display:flex;align-items:center;gap:4px;background:rgb(var(--uf-card));border:1.5px solid rgb(var(--uf-accent));color:rgb(var(--uf-ink));border-radius:9999px;padding:2px 7px;box-shadow:0 2px 10px rgba(0,0,0,0.28);font-family:ui-monospace,monospace;font-size:10px;font-weight:800;white-space:nowrap;cursor:pointer;">
             <span style="width:6px;height:6px;border-radius:9999px;background:#10B981;display:inline-block;"></span>
-            ${loc.code}
+            ${escapeHtml(loc.code)}
           </div>
         `,
         iconSize: [52, 22],
@@ -608,8 +609,8 @@ export default function TrafficMap2D({
       const popupEl = document.createElement('div');
       popupEl.style.cssText = 'font-family:sans-serif;min-width:190px;padding:2px;';
       popupEl.innerHTML = `
-        <div style="font-size:10px;font-weight:700;color:rgb(var(--uf-ok-ink));text-transform:uppercase;letter-spacing:0.04em;">ST-GNN Node • ${loc.code}</div>
-        <div style="font-size:13px;font-weight:800;color:rgb(var(--uf-ink));margin:2px 0 2px 0;">${loc.shortLabel}</div>
+        <div style="font-size:10px;font-weight:700;color:rgb(var(--uf-ok-ink));text-transform:uppercase;letter-spacing:0.04em;">ST-GNN Node • ${escapeHtml(loc.code)}</div>
+        <div style="font-size:13px;font-weight:800;color:rgb(var(--uf-ink));margin:2px 0 2px 0;">${escapeHtml(loc.shortLabel)}</div>
         <div style="font-size:10px;color:rgb(var(--uf-muted));margin-bottom:8px;">${loc.lat.toFixed(4)}, ${loc.lon.toFixed(4)} • ${(loc.subLocations || []).length} sub-spots</div>
         <div style="display:flex;gap:6px;">
           <button data-role="set-a" style="flex:1;padding:5px 6px;border-radius:8px;border:none;background:#047857;color:#fff;font-size:10px;font-weight:700;cursor:pointer;">Set Origin A</button>

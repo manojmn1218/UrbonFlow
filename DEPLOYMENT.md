@@ -48,8 +48,8 @@ This guide connects **Supabase PostgreSQL** to UrbanFlow AI, deploys the **FastA
    - `SUPABASE_URL`
    - `SUPABASE_ANON_KEY`
    - `SUPABASE_SERVICE_ROLE_KEY`
-   - `CORS_ORIGINS` — e.g. `http://localhost:8080,http://localhost:5173,https://your-project.vercel.app`
-   - `CORS_ORIGIN_REGEX` — already preconfigured to `^https://[a-zA-Z0-9-]+\.vercel\.app$` so Vercel production and preview URLs work automatically
+   - `CORS_ORIGINS` — `http://localhost:8080,http://localhost:5173,https://urbonflow.vercel.app` (plus any custom domain)
+   - `CORS_ORIGIN_REGEX` — scoped to `^https://urbonflow(?:-[a-zA-Z0-9-]+)?\.vercel\.app$` so only your UrbanFlow Vercel production and preview deployments are allowed
    - *(Optional)* `GOOGLE_MAPS_API_KEY`, `TOMTOM_API_KEY`
 5. Note your deployed Render backend URL (e.g. `https://urbanflow-backend.onrender.com`).
 

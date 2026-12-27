@@ -135,7 +135,7 @@ class UrbanFlowBackendTests(unittest.TestCase):
                 os.environ["ALLOW_PROD_RETRAIN"] = prev_allow
 
     def test_cors_preflight(self):
-        for origin in ("https://urbanflow.vercel.app", "https://urbanflow-git-main-demo.vercel.app"):
+        for origin in ("https://urbonflow.vercel.app", "https://urbonflow-git-main-demo.vercel.app"):
             r = self.client.options(
                 "/api/health",
                 headers={
@@ -145,6 +145,17 @@ class UrbanFlowBackendTests(unittest.TestCase):
             )
             self.assertIn(r.status_code, (200, 204))
             self.assertIn("access-control-allow-origin", r.headers)
+
+        # Untrusted third-party *.vercel.app origins should not match scoped UrbanFlow CORS regex
+        if "*" not in main._cors_origins:
+            bad = self.client.options(
+                "/api/health",
+                headers={
+                    "Origin": "https://evil-attacker.vercel.app",
+                    "Access-Control-Request-Method": "GET",
+                },
+            )
+            self.assertNotIn("access-control-allow-origin", bad.headers)
 
     def test_dataset_summary_and_hourly_profile(self):
         rs = self.client.get("/api/analytics/dataset-summary")
@@ -241,6 +252,8 @@ class UrbanFlowBackendTests(unittest.TestCase):
             self.assertEqual(r_h.status_code, 200)
             self.assertNotIn("write_enabled", r_h.json().get("supabase", {}))
             self.assertEqual(r_h.headers.get("x-content-type-options"), "nosniff")
+            self.assertEqual(r_h.headers.get("x-frame-options"), "DENY")
+            self.assertIn("no-store", r_tt.headers.get("cache-control", ""))
         finally:
             if prev_tt is None:
                 os.environ.pop("TOMTOM_API_KEY", None)
@@ -250,6 +263,46 @@ class UrbanFlowBackendTests(unittest.TestCase):
                 os.environ.pop("GOOGLE_MAPS_API_KEY", None)
             else:
                 os.environ["GOOGLE_MAPS_API_KEY"] = prev_gg
+
+    def test_tile_bounds_input_validation_and_rate_limiter(self):
+        # Reject negative, excessive zoom, or out-of-range x/y coordinates (prevents integer DoS)
+        self.assertEqual(self.client.get("/api/map/tile/-1/0/0.png").status_code, 422)
+        self.assertEqual(self.client.get("/api/map/tile/25/0/0.png").status_code, 422)
+        self.assertEqual(self.client.get("/api/map/tile/2/99/0.png").status_code, 400)
+
+        # Reject invalid horizon / sensor_id patterns and newline injection in keys
+        self.assertEqual(self.client.get("/api/predict?sensor_id=SN-402&horizon=999m").status_code, 422)
+        self.assertEqual(self.client.get("/api/sensors/bad$id").status_code, 422)
+
+        prev_env = os.environ.get("ENVIRONMENT")
+        try:
+            os.environ["ENVIRONMENT"] = "development"
+            bad_key = self.client.post("/api/settings/tomtom", json={"api_key": "abc\nINJECT=1"})
+            self.assertEqual(bad_key.status_code, 400)
+        finally:
+            if prev_env is None:
+                os.environ.pop("ENVIRONMENT", None)
+            else:
+                os.environ["ENVIRONMENT"] = prev_env
+
+        # Exercise sliding-window rate limiter on /api/kpi cleanly
+        prev_limit = os.environ.get("RATE_LIMIT_API_PER_MIN")
+        try:
+            with main._RATE_LOCK:
+                main._RATE_BUCKETS.clear()
+            os.environ["RATE_LIMIT_API_PER_MIN"] = "2"
+            self.assertEqual(self.client.get("/api/kpi").status_code, 200)
+            self.assertEqual(self.client.get("/api/kpi").status_code, 200)
+            blocked = self.client.get("/api/kpi")
+            self.assertEqual(blocked.status_code, 429)
+            self.assertIn("retry-after", blocked.headers)
+        finally:
+            with main._RATE_LOCK:
+                main._RATE_BUCKETS.clear()
+            if prev_limit is None:
+                os.environ.pop("RATE_LIMIT_API_PER_MIN", None)
+            else:
+                os.environ["RATE_LIMIT_API_PER_MIN"] = prev_limit
 
 
 if __name__ == "__main__":

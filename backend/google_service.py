@@ -23,7 +23,9 @@ def set_google_api_key(new_key: str):
     """
     Save or update Google API Key dynamically in backend/.env.
     """
-    new_key = new_key.strip()
+    new_key = new_key.strip().strip('"').strip("'")
+    if any(ch in new_key for ch in ("\r", "\n", "\x00")):
+        raise ValueError("Invalid API key characters")
     _DENIED_GOOGLE_KEYS.clear()
     os.environ["GOOGLE_MAPS_API_KEY"] = new_key
     try:

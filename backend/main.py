@@ -1,13 +1,17 @@
+from collections import deque
 import csv
 from datetime import datetime
 import os
 from pathlib import Path
+import threading
+import time
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Query, Response
+from fastapi import FastAPI, HTTPException, Path as FastApiPath, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 load_dotenv(Path(__file__).resolve().parent / ".env")
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Optional, List
 import requests
 import traffic_data
@@ -31,12 +35,81 @@ app = FastAPI(
     openapi_url=None if _is_prod else "/openapi.json",
 )
 
-# Configurable CORS for local dev (Vite :5173/:8080) and Vercel production/preview frontend URLs
+_RATE_LOCK = threading.Lock()
+_RATE_BUCKETS: dict[str, deque[float]] = {}
+_RATE_WINDOW_SEC = 60.0
+_MAX_RATE_CLIENTS = 2000
+
+
+def _extract_client_ip(request: Request) -> str:
+    xff = request.headers.get("x-forwarded-for", "")
+    if xff:
+        first_ip = xff.split(",")[0].strip()
+        if first_ip:
+            return first_ip[:64]
+    if request.client and request.client.host:
+        return request.client.host[:64]
+    return "unknown"
+
+
+def _rate_limit_for_path(path: str) -> Optional[int]:
+    if os.getenv("RATE_LIMIT_ENABLED", "true").lower() != "true":
+        return None
+    if path in ("/", "/api/health"):
+        return None
+    if path.startswith("/api/routes/calculate") or path.startswith("/api/location/"):
+        return max(1, int(os.getenv("RATE_LIMIT_EXTERNAL_PER_MIN", "60")))
+    if path.startswith("/api/map/tile/"):
+        return max(1, int(os.getenv("RATE_LIMIT_TILE_PER_MIN", "240")))
+    if path.startswith("/api/"):
+        return max(1, int(os.getenv("RATE_LIMIT_API_PER_MIN", "180")))
+    return None
+
+
+@app.middleware("http")
+async def security_and_rate_limit_middleware(request: Request, call_next):
+    path = request.url.path
+    limit = None if request.method == "OPTIONS" else _rate_limit_for_path(path)
+    if limit is not None:
+        now = time.monotonic()
+        bucket_key = f"{_extract_client_ip(request)}:{path.split('/')[2] if path.count('/') >= 2 else 'root'}"
+        with _RATE_LOCK:
+            if len(_RATE_BUCKETS) > _MAX_RATE_CLIENTS:
+                cutoff = now - _RATE_WINDOW_SEC
+                stale = [k for k, dq in _RATE_BUCKETS.items() if not dq or dq[-1] < cutoff]
+                for k in stale:
+                    _RATE_BUCKETS.pop(k, None)
+            dq = _RATE_BUCKETS.setdefault(bucket_key, deque())
+            cutoff = now - _RATE_WINDOW_SEC
+            while dq and dq[0] < cutoff:
+                dq.popleft()
+            if len(dq) >= limit:
+                retry_after = max(1, int(round(_RATE_WINDOW_SEC - (now - dq[0]))))
+                return JSONResponse(
+                    status_code=429,
+                    content={"detail": "Rate limit exceeded. Please retry shortly."},
+                    headers={"Retry-After": str(retry_after)},
+                )
+            dq.append(now)
+
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    if _is_prod:
+        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+    if path.startswith("/api/settings/"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+# Configurable CORS for local dev (Vite :5173/:8080) and UrbanFlow Vercel origins (added last so headers apply to errors too)
 _raw_cors = os.getenv("CORS_ORIGINS", "*").strip()
 _cors_origins = [o.strip().rstrip("/") for o in _raw_cors.split(",") if o.strip()] or ["*"]
 _raw_cors_regex = os.getenv("CORS_ORIGIN_REGEX", "").strip()
 _cors_origin_regex = _raw_cors_regex or (
-    r"^https://[a-zA-Z0-9-]+\.vercel\.app$" if "*" not in _cors_origins else None
+    r"^https://urbonflow(?:-[a-zA-Z0-9-]+)?\.vercel\.app$" if "*" not in _cors_origins else None
 )
 _allow_creds = "*" not in _cors_origins
 
@@ -50,23 +123,23 @@ app.add_middleware(
 )
 
 
-@app.middleware("http")
-async def add_security_headers(request, call_next):
-    response = await call_next(request)
-    response.headers.setdefault("X-Content-Type-Options", "nosniff")
-    response.headers.setdefault("X-Frame-Options", "DENY")
-    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
-    return response
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception):
+    print(f"Unhandled API error on {request.url.path}: {type(exc).__name__}")
+    return JSONResponse(status_code=500, content={"detail": "Internal server error"})
+
 
 class PredictionRequest(BaseModel):
-    sensor_id: str
-    horizon: str = "15m"  # 15m, 30m, 60m
+    sensor_id: str = Field(..., min_length=1, max_length=32, pattern=r"^[A-Za-z0-9_-]+$")
+    horizon: str = Field("15m", pattern=r"^(15m|30m|60m)$")
+
 
 class TomTomKeyRequest(BaseModel):
-    api_key: str
+    api_key: str = Field(..., min_length=1, max_length=256)
+
 
 class GoogleKeyRequest(BaseModel):
-    api_key: str
+    api_key: str = Field(..., min_length=1, max_length=256)
 
 
 @app.get("/")
@@ -203,8 +276,8 @@ def _load_local_observations_cached():
 
 @app.get("/api/observations")
 def get_observations(
-    area: Optional[str] = Query(None, description="Optional corridor code filter (HEB..KRP)"),
-    weather: Optional[str] = Query(None, description="Optional filter: clear, cloudy, light_rain, heavy_rain"),
+    area: Optional[str] = Query(None, max_length=16, description="Optional corridor code filter (HEB..KRP)"),
+    weather: Optional[str] = Query(None, max_length=24, description="Optional filter: clear, cloudy, light_rain, heavy_rain"),
     incident_only: bool = Query(False, description="When true, return only incident rows"),
     limit: int = Query(50, ge=1, le=500, description="Max rows to return"),
     offset: int = Query(0, ge=0, description="Pagination offset"),
@@ -300,14 +373,16 @@ def get_zones():
 
 
 @app.get("/api/sensors")
-def get_sensors(zone_id: Optional[str] = Query(None, description="Filter by zone ID (e.g. downtown, harbor)")):
+def get_sensors(zone_id: Optional[str] = Query(None, max_length=32, description="Filter by zone ID (e.g. downtown, harbor)")):
     if zone_id and zone_id != "all":
         return [s for s in traffic_data.SENSORS if s.get("zoneId") == zone_id]
     return traffic_data.SENSORS
 
 
 @app.get("/api/sensors/{sensor_id}")
-def get_sensor_detail(sensor_id: str):
+def get_sensor_detail(
+    sensor_id: str = FastApiPath(..., min_length=1, max_length=32, pattern=r"^[A-Za-z0-9_-]+$"),
+):
     sensor = next((s for s in traffic_data.SENSORS if s["id"].lower() == sensor_id.lower()), None)
     if not sensor:
         raise HTTPException(status_code=404, detail=f"Sensor '{sensor_id}' not found")
@@ -497,7 +572,7 @@ def get_dataset_summary():
 
 
 @app.get("/api/analytics/hourly-profile")
-def get_hourly_profile(area: str = Query("ALL", description="ALL or corridor code (HEB..KRP)")):
+def get_hourly_profile(area: str = Query("ALL", max_length=16, description="ALL or corridor code (HEB..KRP)")):
     """Return real 24-hour empirical average speed & volume curve for ALL or one corridor."""
     cache = _compute_eda_cache()
     key = area.upper() if area else "ALL"
@@ -593,13 +668,13 @@ def retrain_stgnn_model():
 
 @app.get("/api/model/area-predict")
 def predict_area_direct(
-    area: str = Query("IND", description="Area code: HEB, IND, KOR, WHI, BEL, HSR, JAY, KRP"),
-    volume_15m: Optional[float] = Query(None, description="Current 15-min vehicle volume"),
-    speed_kmph: Optional[float] = Query(None, description="Current corridor speed in km/h"),
-    horizon: str = Query("15m", description="Forecast window: 15m, 30m, 60m"),
+    area: str = Query("IND", max_length=16, description="Area code: HEB, IND, KOR, WHI, BEL, HSR, JAY, KRP"),
+    volume_15m: Optional[float] = Query(None, ge=0.0, le=20000.0, description="Current 15-min vehicle volume"),
+    speed_kmph: Optional[float] = Query(None, ge=0.0, le=200.0, description="Current corridor speed in km/h"),
+    horizon: str = Query("15m", pattern=r"^(15m|30m|60m)$", description="Forecast window: 15m, 30m, 60m"),
     weather_sev: float = Query(0.0, ge=0.0, le=1.0, description="Weather severity 0.0 (Clear) to 1.0 (Heavy Rain)"),
     incident_flag: float = Query(0.0, ge=0.0, le=1.0, description="Incident flag 0.0 or 1.0"),
-    timestamp: Optional[str] = Query(None, description="Optional timestamp YYYY-MM-DD HH:MM:SS"),
+    timestamp: Optional[str] = Query(None, max_length=32, description="Optional timestamp YYYY-MM-DD HH:MM:SS"),
 ):
     result = ml_service.predict_traffic(
         area=area,
@@ -617,8 +692,8 @@ def predict_area_direct(
 
 @app.get("/api/predict")
 def predict_traffic_get(
-    sensor_id: str = Query("SN-402", description="Sensor ID (e.g. SN-402, SN-118)"),
-    horizon: str = Query("15m", description="Forecast window: 15m, 30m, 60m")
+    sensor_id: str = Query("SN-402", min_length=1, max_length=32, pattern=r"^[A-Za-z0-9_-]+$", description="Sensor ID (e.g. SN-402, SN-118)"),
+    horizon: str = Query("15m", pattern=r"^(15m|30m|60m)$", description="Forecast window: 15m, 30m, 60m")
 ):
     return compute_prediction(sensor_id, horizon)
 
@@ -689,7 +764,7 @@ def compute_prediction(sensor_id: str, horizon: str):
 # ==========================================
 
 @app.get("/api/location/search")
-def search_locations_endpoint(query: str = Query(..., min_length=1, description="Location search query")):
+def search_locations_endpoint(query: str = Query(..., min_length=1, max_length=120, description="Location search query")):
     """
     Search real-world locations globally using TomTom Places API (with OpenStreetMap fallback).
     """
@@ -700,8 +775,8 @@ def search_locations_endpoint(query: str = Query(..., min_length=1, description=
 def get_location_traffic_endpoint(
     lat: float = Query(..., ge=-90.0, le=90.0, description="Latitude of chosen location"),
     lon: float = Query(..., ge=-180.0, le=180.0, description="Longitude of chosen location"),
-    name: str = Query("Selected Location", description="Display label for location"),
-    horizon: str = Query("15m", description="Forecast horizon: 15m, 30m, 60m")
+    name: str = Query("Selected Location", max_length=120, description="Display label for location"),
+    horizon: str = Query("15m", pattern=r"^(15m|30m|60m)$", description="Forecast horizon: 15m, 30m, 60m")
 ):
     """
     Fetch real-time traffic speeds, delays, congestion %, and AI forecasting using TomTom Flow API.
@@ -715,8 +790,8 @@ def calculate_routes_endpoint(
     origin_lon: float = Query(..., ge=-180.0, le=180.0, description="Longitude of Origin Point A"),
     dest_lat: float = Query(..., ge=-90.0, le=90.0, description="Latitude of Destination Point B"),
     dest_lon: float = Query(..., ge=-180.0, le=180.0, description="Longitude of Destination Point B"),
-    origin_name: str = Query("Origin Point", description="Label of origin"),
-    dest_name: str = Query("Destination Point", description="Label of destination")
+    origin_name: str = Query("Origin Point", max_length=120, description="Label of origin"),
+    dest_name: str = Query("Destination Point", max_length=120, description="Label of destination")
 ):
     """
     Calculate and compare travel routes from Point A to Point B with live traffic,
@@ -754,7 +829,10 @@ def save_tomtom_key(req: TomTomKeyRequest):
             status_code=403,
             detail="Updating API keys via HTTP is disabled in production. Configure TOMTOM_API_KEY in Render Dashboard.",
         )
-    return tomtom_service.set_api_key(req.api_key)
+    try:
+        return tomtom_service.set_api_key(req.api_key)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid API key format")
 
 
 @app.get("/api/settings/google")
@@ -779,14 +857,24 @@ def save_google_key(req: GoogleKeyRequest):
             status_code=403,
             detail="Updating API keys via HTTP is disabled in production. Configure GOOGLE_MAPS_API_KEY in Render Dashboard.",
         )
-    return google_service.set_google_api_key(req.api_key)
+    try:
+        return google_service.set_google_api_key(req.api_key)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid API key format")
 
 
 @app.get("/api/map/tile/{z}/{x}/{y}.png")
-def get_map_tile(z: int, x: int, y: int):
+def get_map_tile(
+    z: int = FastApiPath(..., ge=0, le=22),
+    x: int = FastApiPath(..., ge=0),
+    y: int = FastApiPath(..., ge=0),
+):
     """
-    Proxy high-definition TomTom map tiles with fallback to OpenStreetMap and Esri (100% watermark-free, zero blank tiles).
+    Proxy high-definition TomTom map tiles with strict tile-coordinate bounds checking.
     """
+    max_coord = 1 << z
+    if x >= max_coord or y >= max_coord:
+        raise HTTPException(status_code=400, detail="Tile coordinates out of range")
     key = tomtom_service.get_active_api_key()
     if key and z <= 18:
         try:

@@ -4,14 +4,28 @@ const RAW_API_ORIGIN = (import.meta.env?.VITE_API_BASE_URL || 'http://localhost:
 export const API_ORIGIN = RAW_API_ORIGIN.replace(/\/+$/, '').replace(/\/api$/i, '');
 export const API_BASE = `${API_ORIGIN}/api`;
 
-/**
- * Generic API fetch helper with automatic fallback to static data
- */
-export async function fetchApi(endpoint, fallbackData = null) {
+const DEFAULT_TIMEOUT_MS = 18000;
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = DEFAULT_TIMEOUT_MS) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch(`${API_BASE}${endpoint}`, {
-      headers: { Accept: 'application/json' },
-    });
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Generic API fetch helper with timeout and automatic fallback to static data
+ */
+export async function fetchApi(endpoint, fallbackData = null, timeoutMs = DEFAULT_TIMEOUT_MS) {
+  try {
+    const res = await fetchWithTimeout(
+      `${API_BASE}${endpoint}`,
+      { headers: { Accept: 'application/json' } },
+      timeoutMs,
+    );
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     return await res.json();
   } catch {
@@ -25,7 +39,7 @@ export async function fetchApi(endpoint, fallbackData = null) {
  */
 export async function checkBackendHealth() {
   try {
-    const res = await fetch(`${API_ORIGIN}/api/health`, { method: 'GET' });
+    const res = await fetchWithTimeout(`${API_ORIGIN}/api/health`, { method: 'GET' }, 45000);
     return res.ok;
   } catch {
     return false;
@@ -196,7 +210,7 @@ export async function getGoogleSettings() {
  */
 export async function saveGoogleKey(apiKey) {
   try {
-    const res = await fetch(`${API_BASE}/settings/google`, {
+    const res = await fetchWithTimeout(`${API_BASE}/settings/google`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -207,8 +221,7 @@ export async function saveGoogleKey(apiKey) {
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     return await res.json();
   } catch (err) {
-    console.warn('Failed to save Google API key:', err);
-    return { status: 'error', error: err.message };
+    return { status: 'error', error: err?.message || 'Request failed' };
   }
 }
 
@@ -217,7 +230,7 @@ export async function saveGoogleKey(apiKey) {
  */
 export async function saveTomTomKey(apiKey) {
   try {
-    const res = await fetch(`${API_BASE}/settings/tomtom`, {
+    const res = await fetchWithTimeout(`${API_BASE}/settings/tomtom`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -228,8 +241,7 @@ export async function saveTomTomKey(apiKey) {
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     return await res.json();
   } catch (err) {
-    console.warn('Failed to save TomTom API key:', err);
-    return { status: 'error', error: err.message };
+    return { status: 'error', error: err?.message || 'Request failed' };
   }
 }
 
@@ -237,10 +249,10 @@ export async function saveTomTomKey(apiKey) {
  * Trigger ST-GNN model retraining on backend
  */
 export async function retrainModel() {
-  const res = await fetch(`${API_BASE}/model/train`, {
+  const res = await fetchWithTimeout(`${API_BASE}/model/train`, {
     method: 'POST',
     headers: { Accept: 'application/json' },
-  });
+  }, 60000);
   if (!res.ok) throw new Error(`HTTP error ${res.status}`);
   return await res.json();
 }

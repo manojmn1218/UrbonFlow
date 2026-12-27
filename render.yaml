@@ -24,11 +24,11 @@ services:
         value: production
       - key: UVICORN_RELOAD
         value: "false"
-      # Exact frontend origins (add your custom domain if used; Vercel *.vercel.app is covered by CORS_ORIGIN_REGEX)
+      # Exact frontend origins (add any custom domain; Vercel production + preview URLs are scoped below)
       - key: CORS_ORIGINS
-        value: "http://localhost:8080,http://localhost:5173"
+        value: "http://localhost:8080,http://localhost:5173,https://urbonflow.vercel.app"
       - key: CORS_ORIGIN_REGEX
-        value: "^https://[a-zA-Z0-9-]+\\.vercel\\.app$"
+        value: "^https://urbonflow(?:-[a-zA-Z0-9-]+)?\\.vercel\\.app$"
       # Supabase (fill in Render Dashboard -> Environment)
       - key: SUPABASE_URL
         sync: false

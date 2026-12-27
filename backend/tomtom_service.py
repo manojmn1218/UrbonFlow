@@ -30,7 +30,9 @@ def mark_key_denied(key: str) -> None:
         _DENIED_TOMTOM_KEYS.add(key)
 
 def set_api_key(new_key: str):
-    new_key = new_key.strip()
+    new_key = new_key.strip().strip('"').strip("'")
+    if any(ch in new_key for ch in ("\r", "\n", "\x00")):
+        raise ValueError("Invalid API key characters")
     _DENIED_TOMTOM_KEYS.clear()
     os.environ["TOMTOM_API_KEY"] = new_key
     try:
