@@ -123,7 +123,7 @@ export default function AiPredictionsSection({
       <div className="luxury-card rounded-2xl border border-uf-border shadow-sm p-4 sm:p-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3.5 border-b border-uf-border/50">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-uf-accent/12 text-uf-accent border border-uf-accent/30 shrink-0">
+            <div className="p-2 rounded-xl bg-uf-accent/15 text-uf-accent border border-uf-accent/30 shrink-0">
               <Cpu className="w-4 h-4" />
             </div>
             <div>
@@ -145,7 +145,7 @@ export default function AiPredictionsSection({
                   type="button"
                   onClick={() => setActiveHorizon(horizon)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                    activeHorizon === horizon ? 'bg-[#0284C7] text-[#FFFFFF] shadow-sm' : 'text-uf-muted hover:text-uf-ink'
+                    activeHorizon === horizon ? 'bg-uf-cta text-uf-cta-ink shadow-sm' : 'text-uf-muted hover:text-uf-ink'
                   }`}
                 >
                   {horizon === '15m' ? '+15 Mins' : horizon === '30m' ? '+30 Mins' : '+60 Mins'}
@@ -343,7 +343,7 @@ export default function AiPredictionsSection({
             </div>
 
             <div className="mt-3 flex items-center justify-between text-xs text-uf-muted">
-              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#0284C7]"></span>Predicted velocity trajectory</span>
+              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-uf-accent"></span>Predicted velocity trajectory</span>
               <span className="font-mono text-[11px] text-uf-muted">Telemetry: {currentLocation?.dataSource || "Live"}</span>
             </div>
           </div>
@@ -353,8 +353,8 @@ export default function AiPredictionsSection({
         <div className="mt-3.5 pt-3.5 border-t border-uf-border/50">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
             <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-lg bg-[#0284C7] text-[#FFFFFF]">
-                <Layers className="w-4 h-4 text-[#334155]" />
+              <div className="p-2 rounded-xl bg-uf-accent/15 text-uf-accent border border-uf-accent/30 shrink-0">
+                <Layers className="w-4 h-4" />
               </div>
               <div>
                 <h3 className="text-sm font-bold text-uf-ink">Autonomous Mitigation Policy Simulation Deck</h3>

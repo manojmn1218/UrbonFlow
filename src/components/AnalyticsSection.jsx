@@ -66,7 +66,7 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
 
       <div className="luxury-card p-3.5 sm:px-4 sm:py-3 rounded-2xl border border-uf-border shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-uf-accent/12 text-uf-accent border border-uf-accent/30 shrink-0">
+          <div className="p-2 rounded-xl bg-uf-accent/15 text-uf-accent border border-uf-accent/30 shrink-0">
             <BarChart3 className="w-4 h-4" />
           </div>
           <div>
@@ -99,14 +99,14 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-sm font-bold text-uf-ink">24-Hour Speed vs Congestion Dynamics</span>
-                <span className="text-[10px] font-mono bg-uf-elevated text-uf-secondary px-2 py-0.5 rounded border border-[#D2C299]/50 font-semibold">
+                <span className="text-[10px] font-mono bg-uf-elevated text-uf-secondary px-2 py-0.5 rounded border border-uf-border/70 font-semibold">
                   {currentLocation?.isRealtime ? "TomTom Live Telemetry" : "ST-GNN Sensor Grid"}
                 </span>
               </div>
               <p className="text-xs text-uf-muted">Correlation between average velocity (km/h) and congestion delay (%) in {shortName}</p>
             </div>
             <div className="flex items-center gap-3 text-xs">
-              <span className="flex items-center gap-1.5 text-uf-ink font-medium"><span className="w-2.5 h-2.5 rounded-full bg-[#0284C7]"></span>Speed (km/h)</span>
+              <span className="flex items-center gap-1.5 text-uf-ink font-medium"><span className="w-2.5 h-2.5 rounded-full bg-uf-accent"></span>Speed (km/h)</span>
               <span className="flex items-center gap-1.5 text-uf-ink font-medium"><span className="w-2.5 h-2.5 rounded-full bg-[#FB7185]"></span>Congestion (%)</span>
             </div>
           </div>
@@ -200,7 +200,9 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
           <div>
             <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-uf-border/50">
               <div className="flex items-center gap-2">
-                <Flame className="w-4 h-4 text-uf-err-ink" />
+                <span className="p-1.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-uf-err-ink shrink-0">
+                  <Flame className="w-4 h-4" />
+                </span>
                 <h3 className="text-sm font-bold text-uf-ink">Critical Congestion Hotspots</h3>
               </div>
               <span className="text-[10px] font-mono text-uf-muted">Top 4</span>
@@ -236,7 +238,9 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
       <div className="luxury-card p-4 rounded-2xl border border-uf-border shadow-sm">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <Clock className="w-4 h-4 text-uf-accent" />
+            <span className="p-1.5 rounded-lg bg-uf-accent/15 border border-uf-accent/30 text-uf-accent shrink-0">
+              <Clock className="w-4 h-4" />
+            </span>
             <h3 className="text-sm font-bold text-uf-ink">Daytime Hourly Traffic Distribution (06:00 – 20:00)</h3>
           </div>
           <span className="text-xs text-uf-muted">Relative Load Index (%)</span>
@@ -270,8 +274,8 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
           <div>
             <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-uf-border/50">
               <div className="flex items-center gap-2">
-                <div className="p-1.5 rounded-lg bg-[#0284C7] text-[#FFFFFF]">
-                  <Grid className="w-4 h-4 text-[#334155]" />
+                <div className="p-2 rounded-xl bg-uf-accent/15 text-uf-accent border border-uf-accent/30 shrink-0">
+                  <Grid className="w-4 h-4" />
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-uf-ink">Diurnal Arterial Bottleneck Heatmap</h3>
@@ -365,8 +369,8 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
           <div>
             <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-uf-border/50">
               <div className="flex items-center gap-2">
-                <div className="p-1.5 rounded-lg bg-[#0284C7] text-[#FFFFFF]">
-                  <Activity className="w-4 h-4 text-[#334155]" />
+                <div className="p-2 rounded-xl bg-uf-accent/15 text-uf-accent border border-uf-accent/30 shrink-0">
+                  <Activity className="w-4 h-4" />
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-uf-ink">Multimodal Fleet & Eco Index</h3>

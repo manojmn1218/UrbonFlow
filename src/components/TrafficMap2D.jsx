@@ -1062,7 +1062,7 @@ export default function TrafficMap2D({
             <p className="text-[11px] text-uf-chrome-muted truncate max-w-[180px] sm:max-w-xs md:max-w-sm">
               {mapMode === 'planner' 
                 ? (origin?.name && destination?.name 
-                    ? `${origin.name.split(',')[0]} ➔ ${destination.name.split(',')[0]}`
+                    ? `${origin.name.split(',')[0]} → ${destination.name.split(',')[0]}`
                     : 'Search A & B below to calculate route')
                 : `Tracking: ${name}`}
             </p>
@@ -1686,7 +1686,7 @@ export default function TrafficMap2D({
                     type="button"
                     onClick={() => fetchAndDrawRoutes(origin, destination)}
                     disabled={isCalculatingRoutes || !origin?.lat || !destination?.lat}
-                    className="flex-1 py-2.5 px-3 rounded-xl bg-uf-cta hover:opacity-90 text-uf-cta-ink border border-[#7DD3FC]/45 text-xs font-extrabold shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:bg-uf-elevated disabled:border-uf-border disabled:text-[#64748B] disabled:shadow-none disabled:cursor-not-allowed cursor-pointer"
+                    className="flex-1 py-2.5 px-3 rounded-xl bg-uf-cta hover:opacity-90 text-uf-cta-ink border border-uf-cta/40 text-xs font-extrabold shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:bg-uf-elevated disabled:border-uf-border disabled:text-uf-muted disabled:shadow-none disabled:cursor-not-allowed cursor-pointer"
                   >
                     {isCalculatingRoutes ? (
                       <>

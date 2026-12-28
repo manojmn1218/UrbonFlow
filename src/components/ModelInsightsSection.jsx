@@ -132,7 +132,7 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
       {/* Header */}
       <div className="luxury-card p-3 sm:px-4 sm:py-2.5 rounded-2xl border border-uf-border shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-uf-accent/12 text-uf-accent border border-uf-accent/30 shrink-0">
+          <div className="p-2 rounded-xl bg-uf-accent/15 text-uf-accent border border-uf-accent/30 shrink-0">
             <Network className="w-4 h-4" />
           </div>
           <div>
@@ -220,7 +220,7 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
             <p className="text-xs text-uf-muted">Validation against real-time probe telemetry across diurnal cycle</p>
           </div>
           <div className="flex items-center gap-3 text-xs">
-            <span className="flex items-center gap-1.5 text-uf-ink font-medium"><span className="w-2.5 h-2.5 rounded-full bg-[#0284C7]"></span>Ground Truth</span>
+            <span className="flex items-center gap-1.5 text-uf-ink font-medium"><span className="w-2.5 h-2.5 rounded-full bg-uf-accent"></span>Ground Truth</span>
             <span className="flex items-center gap-1.5 text-uf-ink font-medium"><span className="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span>ST-GNN Prediction</span>
           </div>
         </div>
@@ -300,8 +300,8 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
           <div>
             <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-uf-border/50">
               <div className="flex items-center gap-2">
-                <div className="p-1.5 rounded-lg bg-[#0284C7] text-[#FFFFFF]">
-                  <GitFork className="w-4 h-4 text-[#334155]" />
+                <div className="p-2 rounded-xl bg-uf-accent/15 text-uf-accent border border-uf-accent/30 shrink-0">
+                  <GitFork className="w-4 h-4" />
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-uf-ink">Trained ST-GNN Architecture & Dataset</h3>
@@ -403,8 +403,8 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
           <div>
             <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-uf-border/50">
               <div className="flex items-center gap-2">
-                <div className="p-1.5 rounded-lg bg-[#0284C7] text-[#FFFFFF]">
-                  <Gauge className="w-4 h-4 text-[#334155]" />
+                <div className="p-2 rounded-xl bg-uf-accent/15 text-uf-accent border border-uf-accent/30 shrink-0">
+                  <Gauge className="w-4 h-4" />
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-uf-ink">Held-Out Test Split Benchmarks</h3>

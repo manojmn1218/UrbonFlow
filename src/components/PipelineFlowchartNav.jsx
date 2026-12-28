@@ -28,7 +28,7 @@ const PIPELINE_STEPS = [
     number: '02',
     phase: 'SPATIAL GIS',
     title: 'Live GIS Map',
-    subtitle: 'Point A ➔ B Routing & Flow',
+    subtitle: 'Point A → B Routing & Flow',
     icon: Map,
     badge: 'Real-Time Vector'
   },
@@ -62,7 +62,7 @@ export default function PipelineFlowchartNav({
             AI Traffic Engineering Pipeline
           </span>
           <span className="text-[10px] text-uf-muted font-mono hidden md:inline">
-            • City Ingestion ➔ Spatial GIS Routing ➔ Deep Intelligence
+            • City Ingestion → Spatial GIS Routing → Deep Intelligence
           </span>
         </div>
 
@@ -185,10 +185,10 @@ export default function PipelineFlowchartNav({
                           ? 'text-uf-ok-ink' 
                           : isActive 
                             ? 'text-uf-accent' 
-                            : 'text-[#334155]'
+                            : 'text-uf-muted/70'
                       }`}>
                         <div className={`hidden lg:block w-3 sm:w-4 h-0.5 ${
-                          isCompleted ? 'bg-[#10B981]' : isActive ? 'bg-[#0284C7]' : 'bg-uf-elevated'
+                          isCompleted ? 'bg-[#10B981]' : isActive ? 'bg-uf-accent' : 'bg-uf-elevated'
                         }`} />
                         <ArrowRight className="w-3.5 h-3.5" />
                       </div>

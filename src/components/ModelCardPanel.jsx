@@ -21,7 +21,7 @@ export default function ModelCardPanel({ backendReport }) {
         className="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between text-left hover:bg-uf-well transition-colors cursor-pointer"
       >
         <div className="flex items-center gap-2.5">
-          <div className="p-1.5 rounded-lg bg-uf-well border border-uf-border text-uf-accent">
+          <div className="p-2 rounded-xl bg-uf-accent/15 text-uf-accent border border-uf-accent/30 shrink-0">
             <BookOpen className="w-4 h-4" />
           </div>
           <div>

@@ -37,8 +37,8 @@ export default function CompactAiWorkbench({
       <div>
         <div className="flex items-center justify-between pb-2.5 border-b border-uf-border/70">
           <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-xl bg-uf-well text-uf-accent border border-uf-border">
-              <Cpu className="w-4 h-4 text-uf-accent" />
+            <div className="p-2 rounded-xl bg-uf-accent/15 text-uf-accent border border-uf-accent/30 shrink-0">
+              <Cpu className="w-4 h-4" />
             </div>
             <div>
               <h3 className="text-sm font-bold text-uf-ink tracking-tight">AI Prediction Workbench</h3>
