@@ -1217,7 +1217,7 @@ export default function TrafficMap2D({
         />
 
         {/* Floating 4-Way Directional Navigator & Zoom Pad on Map */}
-        <div className="hidden sm:flex absolute top-4 right-4 z-[400] glass-floating rounded-2xl p-3 flex-col items-center select-none">
+        <div className="hidden sm:flex absolute top-4 right-4 z-[400] glass-floating uf-real-shadow rounded-2xl p-3 flex-col items-center select-none">
           <div className="flex items-center justify-between w-full pb-1 mb-1.5 border-b border-uf-border/70">
             <span className="text-[9px] font-bold uppercase tracking-wider text-uf-accent font-mono flex items-center gap-1">
               <Move className="w-3 h-3 text-uf-accent" />
@@ -1310,7 +1310,7 @@ export default function TrafficMap2D({
         {/* REDESIGNED 2-LOCATION TRIP & ROUTE PLANNER DOCK PANEL    */}
         {/* ======================================================== */}
         {mapMode === 'planner' && (
-          <div ref={plannerDockRef} className="absolute top-4 left-4 z-[400] w-[calc(100%-32px)] sm:w-[376px] max-h-[calc(100%-32px)] overflow-y-auto glass-floating rounded-2xl p-4 flex flex-col gap-3 animate-in fade-in slide-in-from-left-4">
+          <div ref={plannerDockRef} className="absolute top-4 left-4 z-[400] w-[calc(100%-32px)] sm:w-[376px] max-h-[calc(100%-96px)] overflow-y-auto glass-floating uf-real-shadow rounded-2xl p-4 flex flex-col gap-3 animate-in fade-in slide-in-from-left-4">
             {/* Theme-Aware Cockpit Header for Trip Planner */}
             <div className="flex items-center justify-between -mx-4 -mt-4 px-4 py-3 noir-velvet rounded-t-2xl text-uf-chrome-ink">
               <div className="flex items-center gap-2">
@@ -1909,7 +1909,7 @@ export default function TrafficMap2D({
         {/* SINGLE AREA TELEMETRY HUD (When in 'telemetry' mode)     */}
         {/* ======================================================== */}
         {mapMode === 'telemetry' && (
-          <div className="absolute bottom-4 left-4 z-[400] max-w-xs sm:max-w-sm noir-velvet backdrop-blur-2xl rounded-2xl p-3.5 animate-in fade-in slide-in-from-bottom-2">
+          <div className="absolute bottom-20 sm:bottom-6 left-4 z-[400] max-w-xs sm:max-w-sm noir-velvet uf-real-shadow backdrop-blur-2xl rounded-2xl p-3.5 animate-in fade-in slide-in-from-bottom-2">
             <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-uf-chrome-border">
               <div className="flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-400"></span>

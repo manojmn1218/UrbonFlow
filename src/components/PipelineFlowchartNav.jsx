@@ -1,187 +1,95 @@
 import React from 'react';
-import { 
-  LayoutDashboard, 
-  Map, 
-  Cpu, 
-  ArrowRight, 
-  Workflow,
-  ChevronDown,
-  ChevronUp,
-  ChevronLeft,
-  ChevronRight
-} from 'lucide-react';
+import { LayoutDashboard, Map, Cpu, Search } from 'lucide-react';
 
-const PIPELINE_STEPS = [
+const DOCK_ITEMS = [
   {
     index: 0,
     id: 'overview',
-    title: 'Overview Deck',
-    subtitle: 'Corridor telemetry and KPIs',
+    label: 'Overview',
+    shortLabel: 'Overview',
+    shortcut: '1',
     icon: LayoutDashboard,
   },
   {
     index: 1,
     id: 'traffic_map',
-    title: 'Live GIS Map',
-    subtitle: 'Point A → B routing and flow',
+    label: 'Live GIS Map',
+    shortLabel: 'Map',
+    shortcut: '2',
     icon: Map,
   },
   {
     index: 2,
     id: 'ai_studio',
-    title: 'AI Studio & Analytics',
-    subtitle: 'Forecasting, heatmaps, and model checks',
+    label: 'AI Studio & Analytics',
+    shortLabel: 'AI Studio',
+    shortcut: '3',
     icon: Cpu,
-  }
+  },
 ];
 
 export default function PipelineFlowchartNav({
   currentIndex,
-  onSelectIndex
+  onSelectIndex,
+  onOpenSearch,
 }) {
-  const [isCollapsed, setIsCollapsed] = React.useState(false);
-
   return (
-    <div className="w-full bg-uf-well/80 backdrop-blur-xl border-b border-uf-border shadow-2xs z-20 transition-all select-none">
-      {/* Top Flowchart Header Bar */}
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="p-1 rounded-lg bg-uf-card/95 text-uf-accent border border-uf-accent/35 shadow-2xs">
-            <Workflow className="w-3.5 h-3.5" />
-          </div>
-          <span className="text-xs font-bold tracking-tight text-uf-ink">
-            Traffic Engineering Pipeline
-          </span>
-          <span className="text-uf-caption text-uf-muted hidden md:inline">
-            Telemetry to GIS Routing to Neural Forecasting
-          </span>
-        </div>
+    <nav
+      aria-label="Workspace View Dock"
+      className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-[450] max-w-[calc(100vw-24px)]"
+    >
+      <div className="uf-liquid-dock rounded-full p-1.5 flex items-center gap-1 select-none">
+        {DOCK_ITEMS.map((item) => {
+          const Icon = item.icon;
+          const isActive = currentIndex === item.index;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              aria-current={isActive ? 'page' : undefined}
+              onClick={() => onSelectIndex(item.index)}
+              className={`group flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full text-xs font-bold transition-all duration-200 whitespace-nowrap cursor-pointer ${
+                isActive
+                  ? 'bg-uf-cta text-uf-cta-ink shadow-sm'
+                  : 'text-uf-chrome-muted hover:text-uf-chrome-ink hover:bg-white/10'
+              }`}
+              title={`${item.label} (Shortcut: ${item.shortcut})`}
+            >
+              <Icon className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden sm:inline">{item.label}</span>
+              <span className="sm:hidden">{item.shortLabel}</span>
+              <kbd
+                className={`hidden md:inline-flex items-center justify-center w-4 h-4 rounded-full font-mono text-[9px] font-bold transition-colors ${
+                  isActive
+                    ? 'bg-black/15 text-uf-cta-ink'
+                    : 'bg-white/10 text-uf-chrome-muted group-hover:text-uf-chrome-ink'
+                }`}
+              >
+                {item.shortcut}
+              </kbd>
+            </button>
+          );
+        })}
 
-        <div className="flex items-center gap-2">
-          {/* Quick Step Previous & Next Controls */}
-          <div className="flex items-center gap-1">
+        {typeof onOpenSearch === 'function' && (
+          <>
+            <span
+              aria-hidden="true"
+              className="w-px h-5 bg-uf-chrome-border/80 mx-1 shrink-0"
+            />
             <button
               type="button"
-              onClick={() => onSelectIndex(Math.max(0, currentIndex - 1))}
-              disabled={currentIndex === 0}
-              className="p-1 rounded-lg text-uf-muted hover:text-uf-ink hover:bg-uf-well disabled:opacity-25 disabled:pointer-events-none transition-all cursor-pointer"
-              title="Previous Pipeline Stage (←)"
-              aria-label="Previous Pipeline Stage"
+              onClick={onOpenSearch}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold text-uf-chrome-muted hover:text-uf-chrome-ink hover:bg-white/10 transition-colors whitespace-nowrap cursor-pointer"
+              title="Open Quick Search (Ctrl+K)"
+              aria-label="Open Quick Search"
             >
-              <ChevronLeft className="w-4 h-4" />
+              <Search className="w-3.5 h-3.5 shrink-0 text-uf-accent" />
+              <span className="hidden lg:inline">Quick Jump</span>
             </button>
-            <span className="text-xs font-semibold text-uf-ink px-1">
-              Stage {currentIndex + 1} of 3: {PIPELINE_STEPS[currentIndex]?.title}
-            </span>
-            <button
-              type="button"
-              onClick={() => onSelectIndex(Math.min(PIPELINE_STEPS.length - 1, currentIndex + 1))}
-              disabled={currentIndex === PIPELINE_STEPS.length - 1}
-              className="p-1 rounded-lg text-uf-muted hover:text-uf-ink hover:bg-uf-well disabled:opacity-25 disabled:pointer-events-none transition-all cursor-pointer"
-              title="Next Pipeline Stage (→)"
-              aria-label="Next Pipeline Stage"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setIsCollapsed(!isCollapsed)}
-            className="p-1 rounded-lg text-uf-muted hover:text-uf-ink hover:bg-uf-well transition-colors cursor-pointer"
-            title={isCollapsed ? "Expand Flowchart" : "Collapse Flowchart"}
-            aria-label={isCollapsed ? "Expand Flowchart" : "Collapse Flowchart"}
-            aria-expanded={!isCollapsed}
-          >
-            {isCollapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
-          </button>
-        </div>
+          </>
+        )}
       </div>
-
-      {/* Visual Pipeline Progress Bar Connecting All Stages */}
-      <div className="w-full bg-uf-elevated h-1 relative overflow-hidden">
-        <div 
-          className="h-full bg-gradient-to-r from-[#0EA5E9] via-[#10B981] to-[#4F46E5] transition-all duration-500 ease-out"
-          style={{ width: `${((currentIndex + 1) / PIPELINE_STEPS.length) * 100}%` }}
-        />
-      </div>
-
-      {/* Connected Flowchart Stage Boxes */}
-      {!isCollapsed && (
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pb-4 pt-2 overflow-x-auto no-scrollbar">
-          <div className="flex items-center gap-2 sm:gap-4 min-w-[760px] lg:min-w-0 justify-between">
-            {PIPELINE_STEPS.map((step, idx) => {
-              const Icon = step.icon;
-              const isActive = currentIndex === step.index;
-              const isCompleted = currentIndex > step.index;
-              const isLast = idx === PIPELINE_STEPS.length - 1;
-
-              return (
-                <React.Fragment key={step.id}>
-                  {/* Flowchart Node Box */}
-                  <button
-                    type="button"
-                    aria-current={isActive ? 'step' : undefined}
-                    onClick={() => onSelectIndex(step.index)}
-                    className={`
-                      group relative flex-1 text-left p-3 sm:p-4 rounded-2xl border transition-all duration-300 cursor-pointer
-                      ${isActive 
-                        ? 'noir-velvet border-uf-accent/80 ring-1 ring-uf-accent/40' 
-                        : isCompleted
-                          ? 'bg-uf-ok-bg/75 hover:bg-uf-ok-bg/90 border-uf-ok-bdr/80 text-uf-ink shadow-2xs'
-                          : 'bg-uf-card/75 backdrop-blur-md hover:bg-uf-card border-uf-strong text-uf-muted hover:text-uf-ink hover:border-uf-accent/60 shadow-2xs'
-                      }
-                    `}
-                  >
-                    {/* Step Title & Icon */}
-                    <div className="flex items-center gap-3">
-                      <div className={`p-2 rounded-xl shrink-0 transition-all ${
-                        isActive 
-                          ? 'bg-uf-accent/15 text-uf-accent border border-uf-accent/50' 
-                          : isCompleted 
-                            ? 'bg-uf-ok-bg/65 text-uf-ok-ink' 
-                            : 'bg-uf-well text-uf-secondary group-hover:bg-uf-elevated group-hover:text-uf-accent'
-                      }`}>
-                        <Icon className="w-4 h-4" />
-                      </div>
-                      <div className="min-w-0">
-                        <h4 className={`text-sm font-bold truncate leading-tight ${
-                          isActive ? 'text-uf-chrome-ink' : 'text-uf-ink'
-                        }`}>
-                          {step.title}
-                        </h4>
-                        <p className={`text-uf-caption truncate leading-tight mt-0.5 ${
-                          isActive ? 'text-uf-chrome-muted' : 'text-uf-muted'
-                        }`}>
-                          {step.subtitle}
-                        </p>
-                      </div>
-                    </div>
-                  </button>
-
-                  {/* Flow Connector Arrow between Boxes */}
-                  {!isLast && (
-                    <div className="shrink-0 flex items-center justify-center px-0.5">
-                      <div className={`flex items-center transition-all ${
-                        isCompleted 
-                          ? 'text-uf-ok-ink' 
-                          : isActive 
-                            ? 'text-uf-accent' 
-                            : 'text-uf-muted/70'
-                      }`}>
-                        <div className={`hidden lg:block w-3 sm:w-4 h-0.5 ${
-                          isCompleted ? 'bg-[#10B981]' : isActive ? 'bg-uf-accent' : 'bg-uf-elevated'
-                        }`} />
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </div>
-                    </div>
-                  )}
-                </React.Fragment>
-              );
-            })}
-          </div>
-        </div>
-      )}
-    </div>
+    </nav>
   );
 }

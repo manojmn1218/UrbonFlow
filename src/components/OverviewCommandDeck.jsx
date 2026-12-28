@@ -14,6 +14,26 @@ import CompactAiWorkbench from './CompactAiWorkbench';
 import UnifiedSearchBar from './UnifiedSearchBar';
 import CitywideCorridorMatrix from './CitywideCorridorMatrix';
 
+const HERO_GRAPH_NODES = [
+  { code: 'HEB', label: 'Hebbal', x: 76, y: 36 },
+  { code: 'KRP', label: 'KR Puram', x: 220, y: 46 },
+  { code: 'IND', label: 'Indiranagar', x: 146, y: 88 },
+  { code: 'WHI', label: 'Whitefield', x: 312, y: 94 },
+  { code: 'JAY', label: 'Jayanagar', x: 64, y: 142 },
+  { code: 'KOR', label: 'Koramangala', x: 128, y: 132 },
+  { code: 'HSR', label: 'HSR', x: 174, y: 162 },
+  { code: 'BEL', label: 'Bellandur', x: 244, y: 144 },
+];
+
+const HERO_GRAPH_EDGES = [
+  ['HEB', 'IND'], ['HEB', 'KRP'], ['HEB', 'JAY'],
+  ['KRP', 'IND'], ['KRP', 'WHI'], ['KRP', 'BEL'],
+  ['IND', 'KOR'], ['IND', 'BEL'],
+  ['KOR', 'JAY'], ['KOR', 'HSR'], ['HSR', 'BEL'], ['BEL', 'WHI'],
+];
+
+const HERO_NODE_MAP = Object.fromEntries(HERO_GRAPH_NODES.map((n) => [n.code, n]));
+
 export default function OverviewCommandDeck({
   currentLocation,
   onLocationChange,
@@ -42,6 +62,20 @@ export default function OverviewCommandDeck({
   const heroAction = heroPred.action || "Dynamic traffic pacing active across core Bengaluru arteries.";
   const speedSaturationPct = Math.min(100, Math.max(8, Math.round((Number(currentSpeedVal) / Number(optimalSpeedVal || 60)) * 100)));
 
+  const locNameLower = (currentLocation?.name || '').toLowerCase();
+  const activeNodeCode =
+    currentLocation?.code ||
+    (locNameLower.includes('indiranagar') ? 'IND'
+      : locNameLower.includes('koramangala') ? 'KOR'
+      : locNameLower.includes('whitefield') ? 'WHI'
+      : locNameLower.includes('hebbal') ? 'HEB'
+      : locNameLower.includes('bellandur') ? 'BEL'
+      : locNameLower.includes('hsr') ? 'HSR'
+      : locNameLower.includes('jayanagar') ? 'JAY'
+      : locNameLower.includes('puram') ? 'KRP'
+      : 'IND');
+  const flowDurationSec = Math.max(1.8, Math.min(5.2, 160 / Number(currentSpeedVal || 40))).toFixed(2);
+
   const totalPoints = hourlyTrend.length || 12;
   const stepX = (580 - 55) / (totalPoints - 1 || 1);
   const speedCoords = hourlyTrend.map((p, i) => ({
@@ -61,34 +95,28 @@ export default function OverviewCommandDeck({
 
   return (
     <div className="w-full">
-      {/* FULL-BLEED ARCHITECTURAL COMMAND HERO */}
+      {/* FULL-BLEED SWISS ARCHITECTURAL HERO WITH Z-AXIS LIVING SPECIMEN */}
       <section className="w-full uf-hero-band">
-        {/* Masked Hero Atmospheric Backdrop & 8-pt Coordinate Grid */}
-        <picture aria-hidden="true">
-          <source srcSet="/images/traffic-bg.webp" type="image/webp" />
-          <img
-            src="/images/traffic-bg.jpg"
-            alt=""
-            className="absolute inset-0 w-full h-full object-cover object-center opacity-[0.14] pointer-events-none select-none scale-[1.03]"
-          />
-        </picture>
-        <div className="absolute inset-0 uf-grid-8 pointer-events-none opacity-80" aria-hidden="true" />
+        <div className="absolute inset-0 uf-grid-8 pointer-events-none opacity-65" aria-hidden="true" />
+        <div className="absolute inset-0 uf-studio-keylight pointer-events-none" aria-hidden="true" />
 
-        {/* Hero Inner 8-Pt Container */}
-        <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12 sm:pt-8 sm:pb-14">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-            {/* Hero Editorial Lead */}
-            <div className="lg:col-span-7 space-y-4">
-              <div>
-                <p className="text-uf-caption font-semibold text-uf-chrome-muted mb-2">
+        {/* Hero Inner Swiss Grid */}
+        <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-20 sm:pt-14 sm:pb-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center relative">
+            {/* Hero Editorial Lead (7 cols — generous negative space around monumental type) */}
+            <div className="lg:col-span-7 relative z-10 space-y-6 lg:pr-8">
+              <div className="space-y-4">
+                <p className="text-uf-caption font-semibold text-uf-chrome-muted tracking-wide">
                   {currentLocation?.isRealtime ? 'Bengaluru Live Telemetry' : 'Bengaluru 8-Corridor Spatial Graph'}
                 </p>
-                <h1 className="text-uf-display text-uf-chrome-ink">
-                  {shortName}{' '}
-                  <span className="text-uf-accent">Corridor</span>
+                <h1 className="text-uf-display text-uf-chrome-ink break-words">
+                  {shortName}
+                  <span className="block text-uf-accent font-bold opacity-90">
+                    Corridor
+                  </span>
                 </h1>
-                <p className="text-uf-body text-uf-chrome-muted mt-3 max-w-2xl">
-                  Active flow along <strong className="text-uf-chrome-ink font-semibold">{corridors[0]?.name || 'Primary Arterial'}</strong> is moving at{' '}
+                <p className="text-uf-body text-uf-chrome-muted max-w-xl leading-relaxed pt-1">
+                  Primary arterial movement along <strong className="text-uf-chrome-ink font-semibold">{corridors[0]?.name || 'Main Corridor'}</strong> is{' '}
                   <strong className="font-mono text-uf-accent">{currentSpeedVal} km/h</strong>. {heroAction}
                 </p>
               </div>
@@ -97,7 +125,7 @@ export default function OverviewCommandDeck({
                 <button
                   type="button"
                   onClick={() => onSwitchView('traffic_map')}
-                  className="px-4 py-2.5 rounded-xl bg-uf-cta hover:opacity-90 text-uf-cta-ink text-xs font-extrabold transition-all flex items-center gap-2 whitespace-nowrap shadow-glass-sm cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-uf-cta hover:opacity-90 text-uf-cta-ink text-xs font-extrabold transition-all flex items-center gap-2 whitespace-nowrap shadow-glass-sm cursor-pointer"
                 >
                   <Map className="w-4 h-4" />
                   <span>Open GIS Router</span>
@@ -105,7 +133,7 @@ export default function OverviewCommandDeck({
                 <button
                   type="button"
                   onClick={() => onSwitchView('predictions')}
-                  className="px-4 py-2.5 rounded-xl bg-uf-chrome-well/80 hover:border-uf-accent/60 text-uf-chrome-ink text-xs font-bold border border-uf-chrome-border transition-all flex items-center gap-2 whitespace-nowrap backdrop-blur-md cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-uf-chrome-well/80 hover:border-uf-accent/60 text-uf-chrome-ink text-xs font-bold border border-uf-chrome-border transition-all flex items-center gap-2 whitespace-nowrap backdrop-blur-md cursor-pointer"
                 >
                   <Cpu className="w-3.5 h-3.5 text-uf-accent" />
                   <span>Neural Forecast Studio</span>
@@ -118,7 +146,7 @@ export default function OverviewCommandDeck({
                       key={h}
                       type="button"
                       onClick={() => setActiveHorizon(h)}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
                         activeHorizon === h
                           ? 'bg-uf-cta text-uf-cta-ink shadow-xs'
                           : 'text-uf-chrome-muted hover:text-uf-chrome-ink'
@@ -131,13 +159,119 @@ export default function OverviewCommandDeck({
               </div>
             </div>
 
-            {/* Hero Right: Layered Frosted Glass Telemetry Panel */}
-            <div className="lg:col-span-5">
-              <div className="glass-hero p-6">
+            {/* Hero Right (5 cols): Z-Axis Breaking Image Specimen + Living Flow Graph + Foreground Liquid Readout */}
+            <div className="lg:col-span-5 relative mt-4 lg:mt-0">
+              {/* Background Architectural Corridor Index Motif behind the Z-axis Specimen */}
+              <div
+                aria-hidden="true"
+                className="hidden lg:block absolute -top-12 -right-2 text-[152px] font-black font-mono tracking-tighter leading-none text-uf-chrome-ink/[0.06] pointer-events-none select-none z-0"
+              >
+                {activeNodeCode}
+              </div>
+
+              {/* Z-Axis Visual Plane 1: Framed Aerial Backdrop + Living 8-Node Graph (breaks leftward over grid border) */}
+              <div className="relative z-20 lg:-ml-12 rounded-2xl overflow-hidden uf-real-shadow border border-uf-chrome-border/80 bg-[#0A0F1A] aspect-[16/10]">
+                <picture aria-hidden="true">
+                  <source srcSet="/images/traffic-bg.webp" type="image/webp" />
+                  <img
+                    src="/images/traffic-bg.jpg"
+                    alt="Bengaluru arterial traffic corridor telemetry frame"
+                    className="absolute inset-0 w-full h-full object-cover object-center opacity-45 scale-[1.03] pointer-events-none select-none"
+                  />
+                </picture>
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-tr from-[#070B14]/92 via-[#0F172A]/68 to-[#0B1220]/45"
+                />
+
+                {/* ONE LIVING HERO MOMENT: Real-Speed Calibrated 8-Node ST-GNN Flow Topology */}
+                <svg
+                  viewBox="0 0 360 190"
+                  className="relative z-10 w-full h-full"
+                  role="img"
+                  aria-label={`Live Bengaluru 8-corridor ST-GNN graph highlighting ${shortName}`}
+                >
+                  {HERO_GRAPH_EDGES.map(([a, b]) => {
+                    const na = HERO_NODE_MAP[a];
+                    const nb = HERO_NODE_MAP[b];
+                    const touchesActive = a === activeNodeCode || b === activeNodeCode;
+                    return (
+                      <g key={`${a}-${b}`}>
+                        <line
+                          x1={na.x}
+                          y1={na.y}
+                          x2={nb.x}
+                          y2={nb.y}
+                          stroke={touchesActive ? 'rgba(56, 189, 248, 0.35)' : 'rgba(148, 163, 184, 0.22)'}
+                          strokeWidth={touchesActive ? '1.8' : '1'}
+                        />
+                        {touchesActive && (
+                          <line
+                            x1={na.x}
+                            y1={na.y}
+                            x2={nb.x}
+                            y2={nb.y}
+                            stroke="#38BDF8"
+                            strokeWidth="2.2"
+                            strokeDasharray="6 6"
+                            strokeLinecap="round"
+                            className="uf-flow-path"
+                            style={{ animationDuration: `${flowDurationSec}s` }}
+                          />
+                        )}
+                      </g>
+                    );
+                  })}
+
+                  {HERO_GRAPH_NODES.map((node) => {
+                    const isFocused = node.code === activeNodeCode;
+                    return (
+                      <g key={node.code}>
+                        {isFocused && (
+                          <circle
+                            cx={node.x}
+                            cy={node.y}
+                            r="11"
+                            fill="rgba(56, 189, 248, 0.16)"
+                            stroke="rgba(56, 189, 248, 0.45)"
+                            strokeWidth="1"
+                          />
+                        )}
+                        <circle
+                          cx={node.x}
+                          cy={node.y}
+                          r={isFocused ? '5' : '3.2'}
+                          fill={isFocused ? '#38BDF8' : '#E2E8F0'}
+                          stroke="#0A0F1A"
+                          strokeWidth="1.5"
+                        />
+                        <text
+                          x={node.x}
+                          y={node.y - (isFocused ? 14 : 8)}
+                          fill={isFocused ? '#38BDF8' : 'rgba(226, 232, 240, 0.72)'}
+                          fontSize={isFocused ? '9.5' : '8'}
+                          fontWeight={isFocused ? '700' : '600'}
+                          fontFamily="monospace"
+                          textAnchor="middle"
+                        >
+                          {node.code}
+                        </text>
+                      </g>
+                    );
+                  })}
+                </svg>
+
+                <div className="absolute top-3 left-3 z-20 px-2.5 py-1 rounded-lg bg-[#090D16]/75 backdrop-blur-md border border-white/10 text-[10px] font-mono text-slate-200">
+                  ST-GNN Spatial Mesh ({activeNodeCode})
+                </div>
+              </div>
+
+              {/* Z-Axis Visual Plane 2: Frosted Liquid Glass Readout overlapping bottom image edge */}
+              <div className="relative z-30 -mt-10 sm:-mt-12 mx-3 sm:mx-4 lg:-ml-16 lg:mr-6 glass-hero uf-real-shadow p-5 sm:p-6">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-bold text-uf-accent flex items-center gap-1.5">
                     <Radio className="w-3.5 h-3.5" />
-                    Corridor Flow Summary
+                    Corridor Flow Velocity
                   </span>
                   <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
                     congestionVal > 70
@@ -150,8 +284,8 @@ export default function OverviewCommandDeck({
                   </span>
                 </div>
 
-                <div className="mt-4 flex items-baseline justify-between gap-4">
-                  <div className="flex items-baseline gap-1.5">
+                <div className="mt-3 flex items-baseline justify-between gap-4">
+                  <div className="flex items-baseline gap-2">
                     <span className="text-uf-metric font-mono text-uf-chrome-ink">
                       {currentSpeedVal}
                     </span>
@@ -206,7 +340,7 @@ export default function OverviewCommandDeck({
       </section>
 
       {/* DOCKED GLASS SEARCH & NODE SELECTOR BRIDGING HERO AND WORKSPACE */}
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 -mt-6 relative z-20">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-30">
         <UnifiedSearchBar 
           currentLocation={currentLocation} 
           onLocationChange={onLocationChange}
@@ -214,8 +348,8 @@ export default function OverviewCommandDeck({
         />
       </div>
 
-      {/* ALIGNED 8-PT ANALYTICAL WORKSPACE CONTAINER */}
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+      {/* ALIGNED SWISS-GRID ANALYTICAL WORKSPACE CONTAINER (generous vertical breathing space) */}
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 space-y-10">
         {/* TELEMETRY KPI STRIP */}
         <div className="space-y-3">
           <div className="flex items-center justify-between px-1">

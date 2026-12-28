@@ -390,9 +390,6 @@ export default function App() {
           </div>
         </header>
 
-        {/* Interactive AI Traffic Engineering Pipeline Flowchart Bar */}
-        <PipelineFlowchartNav currentIndex={currentWindowIndex} onSelectIndex={handleSelectTab} />
-
         {/* Fluid, Hardware-Accelerated Directional Tab Flow Container */}
         <div className="flex-1 w-full h-full overflow-hidden relative flex flex-col min-h-0">
           <div
@@ -404,8 +401,8 @@ export default function App() {
             <div
               className={`w-full box-border ${
                 currentWindowIndex === 1
-                  ? 'max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 h-full flex-1 flex flex-col min-h-0'
-                  : 'pb-12'
+                  ? 'max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-24 h-full flex-1 flex flex-col min-h-0'
+                  : 'pb-28'
               }`}
             >
               {windows.map((win, idx) => {
@@ -444,6 +441,13 @@ export default function App() {
           isOpen={isDiagnosticsOpen}
           onClose={() => setIsDiagnosticsOpen(false)}
           initialHealth={health}
+        />
+
+        {/* Floating Liquid Glass Control Dock */}
+        <PipelineFlowchartNav
+          currentIndex={currentWindowIndex}
+          onSelectIndex={handleSelectTab}
+          onOpenSearch={() => setIsCommandPaletteOpen(true)}
         />
       </div>
     </ErrorBoundary>
