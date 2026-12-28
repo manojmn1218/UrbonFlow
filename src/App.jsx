@@ -265,21 +265,31 @@ export default function App() {
         <header className="uf-header w-full bg-uf-chrome/95 backdrop-blur-xl border-b border-uf-chrome-border px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2 z-30 shrink-0 shadow-subtle text-uf-chrome-ink">
           <div className="flex items-center gap-3 min-w-0">
             <div className="relative shrink-0">
-              <div className="w-9 h-9 rounded-full bg-uf-chrome-well flex items-center justify-center text-uf-accent shadow-md ring-1 ring-uf-accent/50">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-uf-accent/20 via-uf-chrome-well to-emerald-500/15 flex items-center justify-center text-uf-accent shadow-sm border border-uf-accent/40">
                 <svg
-                  className="w-4 h-4"
+                  className="w-5 h-5"
                   viewBox="0 0 24 24"
                   fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.1"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   aria-hidden="true"
                 >
-                  <circle cx="12" cy="12" r="10" />
-                  <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
-                  <path d="M2 12h20" />
-                  <circle cx="12" cy="12" r="2.6" fill="currentColor" />
+                  <path
+                    d="M5 7.5C8.5 7.5 9.5 12 12 12C14.5 12 15.5 16.5 19 16.5"
+                    stroke="currentColor"
+                    strokeOpacity="0.45"
+                    strokeWidth="1.7"
+                  />
+                  <path
+                    d="M5 16.5C8.5 16.5 9.5 12 12 12C14.5 12 15.5 7.5 19 7.5"
+                    stroke="currentColor"
+                    strokeWidth="2.1"
+                  />
+                  <circle cx="5" cy="7.5" r="1.25" fill="currentColor" fillOpacity="0.55" />
+                  <circle cx="19" cy="16.5" r="1.25" fill="currentColor" fillOpacity="0.55" />
+                  <circle cx="5" cy="16.5" r="2" fill="#10B981" />
+                  <circle cx="12" cy="12" r="2.15" fill="rgb(var(--uf-chrome))" stroke="currentColor" strokeWidth="1.9" />
+                  <circle cx="19" cy="7.5" r="2" fill="currentColor" />
                 </svg>
               </div>
               <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5" aria-hidden="true">
@@ -379,7 +389,7 @@ export default function App() {
               className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-uf-cta hover:opacity-90 text-uf-cta-ink text-xs font-extrabold transition-all shadow-sm cursor-pointer"
               title="Open Command Palette (Ctrl+K)"
             >
-              <Search className="w-3.5 h-3.5 sm:hidden" />
+              <Search className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden sm:inline">Search</span>
               <kbd className="hidden sm:inline font-mono text-[9px] bg-black/15 px-1.5 py-0.5 rounded font-bold">
                 Ctrl K

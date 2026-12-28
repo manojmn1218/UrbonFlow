@@ -102,8 +102,13 @@ export default function OverviewCommandDeck({
           onClick={() => onSwitchView('analytics')}
           className="luxury-card p-3.5 rounded-2xl border-t-2 border-t-emerald-500 hover:-translate-y-0.5 transition-all cursor-pointer group"
         >
-          <div className="flex items-center justify-between text-[10px] text-uf-muted font-bold uppercase tracking-widest mb-1">
-            <span>Average Speed</span>
+          <div className="flex items-center justify-between text-[10px] text-uf-muted font-bold uppercase tracking-widest mb-1.5">
+            <span className="flex items-center gap-1.5">
+              <span className="w-5 h-5 rounded-md bg-emerald-500/12 border border-emerald-500/25 text-emerald-500 flex items-center justify-center shrink-0">
+                <Zap className="w-3 h-3" />
+              </span>
+              <span>Average Speed</span>
+            </span>
             <span className={`font-mono font-bold text-xs ${kpis.avgSpeed?.trend === 'down' ? 'text-uf-err-ink' : 'text-uf-ok-ink'}`}>
               {kpis.avgSpeed?.change || "+2.5%"}
             </span>
@@ -123,8 +128,19 @@ export default function OverviewCommandDeck({
             (kpis.congestionLevel?.value || 30) > 70 ? 'border-t-rose-500' : (kpis.congestionLevel?.value || 30) > 40 ? 'border-t-amber-500' : 'border-t-emerald-500'
           }`}
         >
-          <div className="flex items-center justify-between text-[10px] text-uf-muted font-bold uppercase tracking-widest mb-1">
-            <span>Congestion Level</span>
+          <div className="flex items-center justify-between text-[10px] text-uf-muted font-bold uppercase tracking-widest mb-1.5">
+            <span className="flex items-center gap-1.5">
+              <span className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${
+                (kpis.congestionLevel?.value || 30) > 70
+                  ? 'bg-rose-500/12 border-rose-500/25 text-rose-500'
+                  : (kpis.congestionLevel?.value || 30) > 40
+                    ? 'bg-amber-500/12 border-amber-500/25 text-amber-500'
+                    : 'bg-emerald-500/12 border-emerald-500/25 text-emerald-500'
+              }`}>
+                <Activity className="w-3 h-3" />
+              </span>
+              <span>Congestion Level</span>
+            </span>
             <span className={`font-bold text-xs ${
               (kpis.congestionLevel?.value || 30) > 70 ? 'text-uf-err-ink' : (kpis.congestionLevel?.value || 30) > 40 ? 'text-uf-accent' : 'text-uf-ok-ink'
             }`}>
@@ -152,8 +168,13 @@ export default function OverviewCommandDeck({
           onClick={() => onSwitchView('traffic_map')}
           className="luxury-card p-3.5 rounded-2xl border-t-2 border-t-sky-500 hover:-translate-y-0.5 transition-all cursor-pointer group"
         >
-          <div className="flex items-center justify-between text-[10px] text-uf-muted font-bold uppercase tracking-widest mb-1">
-            <span>Active Sector Probes</span>
+          <div className="flex items-center justify-between text-[10px] text-uf-muted font-bold uppercase tracking-widest mb-1.5">
+            <span className="flex items-center gap-1.5">
+              <span className="w-5 h-5 rounded-md bg-sky-500/12 border border-sky-500/25 text-sky-500 flex items-center justify-center shrink-0">
+                <Radio className="w-3 h-3" />
+              </span>
+              <span>Active Sector Probes</span>
+            </span>
             <span className="text-uf-ok-ink font-mono font-bold text-xs">
               {kpis.activeSensors?.rate || 98.4}% Rate
             </span>
@@ -173,8 +194,13 @@ export default function OverviewCommandDeck({
           onClick={() => onSwitchView('predictions')}
           className="luxury-card p-3.5 rounded-2xl border-t-2 border-t-indigo-500 hover:-translate-y-0.5 transition-all cursor-pointer group"
         >
-          <div className="flex items-center justify-between text-[10px] text-uf-muted font-bold uppercase tracking-widest mb-1">
-            <span>Forecast Surge</span>
+          <div className="flex items-center justify-between text-[10px] text-uf-muted font-bold uppercase tracking-widest mb-1.5">
+            <span className="flex items-center gap-1.5">
+              <span className="w-5 h-5 rounded-md bg-indigo-500/12 border border-indigo-500/25 text-indigo-500 flex items-center justify-center shrink-0">
+                <BarChart3 className="w-3 h-3" />
+              </span>
+              <span>Forecast Surge</span>
+            </span>
             <span className="text-uf-accent font-mono font-bold text-xs">
               +{activeHorizon}
             </span>

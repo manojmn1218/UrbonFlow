@@ -131,8 +131,8 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
 
       {/* Header */}
       <div className="luxury-card p-3 sm:px-4 sm:py-2.5 rounded-2xl border border-uf-border shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-xl bg-uf-well text-uf-accent border border-uf-border">
+        <div className="flex items-center gap-2.5">
+          <div className="p-2 rounded-xl bg-uf-accent/12 text-uf-accent border border-uf-accent/30 shrink-0">
             <Network className="w-4 h-4" />
           </div>
           <div>

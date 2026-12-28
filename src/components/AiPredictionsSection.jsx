@@ -122,9 +122,9 @@ export default function AiPredictionsSection({
 
       <div className="luxury-card rounded-2xl border border-uf-border shadow-sm p-4 sm:p-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3.5 border-b border-uf-border/50">
-          <div className="flex items-center gap-2">
-            <div className="p-2 rounded-xl bg-uf-well text-uf-accent border border-uf-border">
-              <Cpu className="w-5 h-5" />
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 rounded-xl bg-uf-accent/12 text-uf-accent border border-uf-accent/30 shrink-0">
+              <Cpu className="w-4 h-4" />
             </div>
             <div>
               <div className="flex items-center gap-2">

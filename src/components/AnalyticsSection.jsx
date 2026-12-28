@@ -65,14 +65,18 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
       />
 
       <div className="luxury-card p-3.5 sm:px-4 sm:py-3 rounded-2xl border border-uf-border shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 className="text-base font-bold text-uf-ink tracking-tight flex items-center gap-2">
-            <BarChart3 className="w-4 h-4 text-uf-accent" />
-            Urban Flow Analytics & Trend Intelligence — {shortName}
-          </h2>
-          <p className="text-[11px] text-uf-muted">
-            Real-time traffic curves, diurnal commuter surges, and spatial bottleneck rankings for {currentLocation?.name}
-          </p>
+        <div className="flex items-center gap-2.5">
+          <div className="p-2 rounded-xl bg-uf-accent/12 text-uf-accent border border-uf-accent/30 shrink-0">
+            <BarChart3 className="w-4 h-4" />
+          </div>
+          <div>
+            <h2 className="text-base font-bold text-uf-ink tracking-tight">
+              Urban Flow Analytics & Trend Intelligence — {shortName}
+            </h2>
+            <p className="text-[11px] text-uf-muted">
+              Real-time traffic curves, diurnal commuter surges, and spatial bottleneck rankings for {currentLocation?.name}
+            </p>
+          </div>
         </div>
         <div className="flex items-center gap-2 bg-uf-well border border-uf-border/70 p-1 rounded-xl">
           {['24h', '7d', 'weekend'].map((range) => (
