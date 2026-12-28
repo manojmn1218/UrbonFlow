@@ -118,70 +118,77 @@ export default function CitywideCorridorMatrix({ currentLocation, onLocationChan
           Connect the FastAPI backend to load live batch ST-GNN corridor forecasts.
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {rows.map((c) => {
-            const isActive = (currentLocation?.name || '').toLowerCase().includes(c.name.toLowerCase());
-            return (
-              <button
-                key={c.code}
-                type="button"
-                onClick={() => handleJump(c)}
-                className={`p-4 rounded-xl border text-left transition-all cursor-pointer group ${
-                  isActive
-                    ? 'bg-uf-warn-bg/45 border-uf-accent ring-1 ring-uf-accent/20 shadow-glass-sm'
-                    : 'glass-well hover:bg-uf-card hover:border-uf-accent/60'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-1.5 mb-1">
-                  <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-uf-card border border-uf-border text-uf-ink">
-                      {c.code}
-                    </span>
-                    <span className="text-xs font-bold text-uf-ink truncate">{c.name}</span>
-                  </div>
-                  <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full border shrink-0 ${getStatusClasses(c.status)}`}>
-                    {c.status}
-                  </span>
-                </div>
-
-                <div className="flex items-baseline justify-between mt-1.5">
-                  <div>
-                    <span className="text-lg font-mono font-black text-uf-ink">
-                      {Number(c.predicted_speed_15m).toFixed(1)}
-                    </span>
-                    <span className="text-[10px] font-semibold text-uf-muted ml-1">km/h</span>
-                  </div>
-                  <span className="text-[11px] font-mono font-bold text-uf-muted">
-                    {c.congestion_pct}% load
-                  </span>
-                </div>
-
-                <div className="w-full bg-uf-elevated rounded-full h-1 mt-1.5 overflow-hidden">
-                  <div
-                    className={`h-full rounded-full transition-all duration-300 ${
-                      c.congestion_pct >= 70
-                        ? 'bg-[#FB7185]'
-                        : c.congestion_pct >= 48
-                          ? 'bg-uf-accent'
-                          : 'bg-[#10B981]'
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead>
+              <tr className="border-b border-uf-border/60 text-[11px] font-semibold text-uf-muted">
+                <th className="pb-3 pr-4">Corridor</th>
+                <th className="pb-3 px-3">Condition</th>
+                <th className="pb-3 px-3 text-right">+15m Speed</th>
+                <th className="pb-3 px-3 text-right">Load Index</th>
+                <th className="pb-3 px-3 text-right hidden sm:table-cell">15m Volume</th>
+                <th className="pb-3 pl-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-uf-border/50">
+              {rows.map((c) => {
+                const isActive = (currentLocation?.name || '').toLowerCase().includes(c.name.toLowerCase());
+                return (
+                  <tr
+                    key={c.code}
+                    onClick={() => handleJump(c)}
+                    className={`cursor-pointer transition-colors group ${
+                      isActive ? 'bg-uf-warn-bg/35' : 'hover:bg-uf-well/55'
                     }`}
-                    style={{ width: `${Math.min(100, c.congestion_pct)}%` }}
-                  />
-                </div>
-
-                <div className="mt-2 flex items-center justify-between text-[10px] text-uf-muted">
-                  <span className="font-mono">{Math.round(c.predicted_volume_15m)} veh/15m</span>
-                  <span className="flex items-center gap-0.5 font-semibold text-uf-accent group-hover:underline">
-                    {jumpingCode === c.code ? (
-                      <Loader2 className="w-3 h-3 animate-spin" />
-                    ) : (
-                      'Inspect Corridor'
-                    )}
-                  </span>
-                </div>
-              </button>
-            );
-          })}
+                  >
+                    <td className="py-3 pr-4">
+                      <div className="flex items-center gap-2.5">
+                        <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-uf-well border border-uf-border text-uf-ink shrink-0">
+                          {c.code}
+                        </span>
+                        <span className="font-bold text-uf-ink truncate">{c.name}</span>
+                      </div>
+                    </td>
+                    <td className="py-3 px-3">
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border inline-block ${getStatusClasses(c.status)}`}>
+                        {c.status}
+                      </span>
+                    </td>
+                    <td className="py-3 px-3 text-right font-mono font-bold text-uf-ink">
+                      {Number(c.predicted_speed_15m).toFixed(1)} <span className="text-[10px] font-normal text-uf-muted">km/h</span>
+                    </td>
+                    <td className="py-3 px-3 text-right font-mono font-semibold text-uf-muted">
+                      <div className="inline-flex items-center gap-2 justify-end">
+                        <div className="w-16 bg-uf-elevated rounded-full h-1.5 overflow-hidden hidden md:block">
+                          <div
+                            className={`h-full rounded-full ${
+                              c.congestion_pct >= 70
+                                ? 'bg-[#FB7185]'
+                                : c.congestion_pct >= 48
+                                  ? 'bg-uf-accent'
+                                  : 'bg-[#10B981]'
+                            }`}
+                            style={{ width: `${Math.min(100, c.congestion_pct)}%` }}
+                          />
+                        </div>
+                        <span>{c.congestion_pct}%</span>
+                      </div>
+                    </td>
+                    <td className="py-3 px-3 text-right font-mono text-uf-muted hidden sm:table-cell">
+                      {Math.round(c.predicted_volume_15m)} veh/15m
+                    </td>
+                    <td className="py-3 pl-3 text-right font-semibold text-uf-accent group-hover:underline">
+                      {jumpingCode === c.code ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin inline" />
+                      ) : (
+                        'Inspect'
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       )}
     </div>

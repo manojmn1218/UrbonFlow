@@ -131,13 +131,13 @@ export default function CommandPaletteModal({
                         <span className="font-bold text-uf-ink block truncate">
                           {res.shortName ? `${res.shortName} (${res.name})` : res.name}
                         </span>
-                        <span className="text-[10px] text-uf-muted truncate block">
-                          {res.landmark ? `${res.landmark} • ${res.code}` : res.address}
+                        <span className="text-[11px] text-uf-muted truncate block">
+                          {res.landmark ? `${res.landmark} (${res.code})` : res.address}
                         </span>
                       </div>
                     </div>
                     <span className="text-[10px] font-mono font-bold text-uf-accent bg-uf-well border border-uf-border px-2 py-0.5 rounded flex-shrink-0">
-                      {res.code ? `${res.code} • Map` : 'Jump to Map'}
+                      {res.code ? `${res.code} Map` : 'Jump to Map'}
                     </span>
                   </button>
                 ))}

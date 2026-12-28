@@ -47,7 +47,7 @@ export default function ModelCardPanel({ backendReport }) {
               </span>
               <p className="font-semibold">Spatial Diffusion GCN + 2-Layer GRU</p>
               <p className="text-[11px] text-uf-muted mt-0.5">
-                {backendReport?.architecture?.num_nodes || 8} nodes • {backendReport?.architecture?.seq_len || 6}-step sequence • {backendReport?.architecture?.parameters ? `${backendReport.architecture.parameters.toLocaleString()} params` : '85.5k params'} • Joint speed &amp; volume regression head.
+                {backendReport?.architecture?.num_nodes || 8} nodes, {backendReport?.architecture?.seq_len || 6}-step sequence, {backendReport?.architecture?.parameters ? `${backendReport.architecture.parameters.toLocaleString()} params` : '85.5k params'}, joint speed &amp; volume regression head.
               </p>
             </div>
 

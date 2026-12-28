@@ -235,7 +235,7 @@ export default function TrafficMap2D({
       altPolyline.bindTooltip(`
         <div style="font-family: sans-serif; font-size: 11px;">
           <strong>${escapeHtml(route.name)}</strong><br/>
-          ${escapeHtml(route.duration_min)} min • ${escapeHtml(route.distance_km)} km
+          ${escapeHtml(route.duration_min)} min, ${escapeHtml(route.distance_km)} km
         </div>
       `, { sticky: true });
 
@@ -275,7 +275,7 @@ export default function TrafficMap2D({
       activePolyline.bindTooltip(`
         <div style="font-family: sans-serif; font-size: 12px; font-weight: bold; color: #0F172A;">
           ${escapeHtml(activeRoute.name)} (${escapeHtml(activeRoute.badge)})<br/>
-          <span style="color: #0284C7;">${escapeHtml(activeRoute.duration_min)} min</span> • ${escapeHtml(activeRoute.distance_km)} km
+          <span style="color: #0284C7;">${escapeHtml(activeRoute.duration_min)} min</span>, ${escapeHtml(activeRoute.distance_km)} km
         </div>
       `, { sticky: true });
 
@@ -608,9 +608,9 @@ export default function TrafficMap2D({
       const popupEl = document.createElement('div');
       popupEl.style.cssText = 'font-family:sans-serif;min-width:190px;padding:2px;';
       popupEl.innerHTML = `
-        <div style="font-size:10px;font-weight:700;color:rgb(var(--uf-ok-ink));text-transform:uppercase;letter-spacing:0.04em;">ST-GNN Node • ${escapeHtml(loc.code)}</div>
+        <div style="font-size:10px;font-weight:700;color:rgb(var(--uf-ok-ink));letter-spacing:0.02em;">ST-GNN Node (${escapeHtml(loc.code)})</div>
         <div style="font-size:13px;font-weight:800;color:rgb(var(--uf-ink));margin:2px 0 2px 0;">${escapeHtml(loc.shortLabel)}</div>
-        <div style="font-size:10px;color:rgb(var(--uf-muted));margin-bottom:8px;">${loc.lat.toFixed(4)}, ${loc.lon.toFixed(4)} • ${(loc.subLocations || []).length} sub-spots</div>
+        <div style="font-size:10px;color:rgb(var(--uf-muted));margin-bottom:8px;">${loc.lat.toFixed(4)}, ${loc.lon.toFixed(4)} (${(loc.subLocations || []).length} sub-spots)</div>
         <div style="display:flex;gap:6px;">
           <button data-role="set-a" style="flex:1;padding:5px 6px;border-radius:8px;border:none;background:#047857;color:#fff;font-size:10px;font-weight:700;cursor:pointer;">Set Origin A</button>
           <button data-role="set-b" style="flex:1;padding:5px 6px;border-radius:8px;border:none;background:#BE123C;color:#fff;font-size:10px;font-weight:700;cursor:pointer;">Set Dest B</button>
@@ -1354,8 +1354,8 @@ export default function TrafficMap2D({
                         A
                       </div>
                       <div className="flex-1 min-w-0">
-                        <span className="block text-[9px] font-bold uppercase tracking-wider text-uf-muted leading-none mb-0.5">
-                          Starting Location {origin?.lat ? '• Selected' : ''}
+                        <span className="block text-[10px] font-semibold text-uf-muted leading-none mb-0.5">
+                          Starting Location {origin?.lat ? '(Selected)' : ''}
                         </span>
                         <input
                           type="text"
@@ -1402,8 +1402,8 @@ export default function TrafficMap2D({
                         B
                       </div>
                       <div className="flex-1 min-w-0">
-                        <span className="block text-[9px] font-bold uppercase tracking-wider text-uf-muted leading-none mb-0.5">
-                          Destination {destination?.lat ? '• Selected' : ''}
+                        <span className="block text-[10px] font-semibold text-uf-muted leading-none mb-0.5">
+                          Destination {destination?.lat ? '(Selected)' : ''}
                         </span>
                         <input
                           ref={destInputRef}
@@ -1587,7 +1587,7 @@ export default function TrafficMap2D({
                               {place.shortName ? `${place.shortName} (${place.name})` : place.name}
                             </span>
                             <span className="text-[10px] text-uf-muted block truncate">
-                              {place.landmark ? `${place.landmark} • ${place.parentCorridor || ''} (${place.code})` : place.address}
+                              {place.landmark ? `${place.landmark} (${place.parentCorridor || place.code})` : place.address}
                             </span>
                           </div>
                         </div>
@@ -1628,7 +1628,7 @@ export default function TrafficMap2D({
                               {place.shortName ? `${place.shortName} (${place.name})` : place.name}
                             </span>
                             <span className="text-[10px] text-uf-muted block truncate">
-                              {place.landmark ? `${place.landmark} • ${place.parentCorridor || ''} (${place.code})` : place.address}
+                              {place.landmark ? `${place.landmark} (${place.parentCorridor || place.code})` : place.address}
                             </span>
                           </div>
                         </div>

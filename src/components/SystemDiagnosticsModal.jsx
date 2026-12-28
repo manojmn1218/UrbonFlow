@@ -111,7 +111,7 @@ export default function SystemDiagnosticsModal({ isOpen, onClose, initialHealth 
                 )}
               </div>
               <p className="text-sm font-extrabold">{isModelOk ? 'Weights Loaded' : 'Fallback Mode'}</p>
-              <p className="text-[10px] font-mono text-uf-muted mt-0.5">8 Nodes • CPU Inference</p>
+              <p className="text-[11px] font-mono text-uf-muted mt-0.5">8 Nodes, CPU Inference</p>
             </div>
           </div>
 

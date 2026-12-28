@@ -75,22 +75,22 @@ export default function CompactAiWorkbench({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 mt-4">
-          <div className="p-3 rounded-xl glass-well">
-            <span className="text-[10px] text-uf-muted font-bold block uppercase tracking-wider">PREDICTED SPEED</span>
-            <div className="flex items-baseline gap-1 mt-0.5">
-              <span className="text-xl font-extrabold font-mono text-uf-ink tracking-tight">
+        <div className="grid grid-cols-2 divide-x divide-uf-border/60 border-y border-uf-border/60 my-4 py-4">
+          <div className="pr-4">
+            <span className="text-xs font-medium text-uf-muted block">Predicted Speed</span>
+            <div className="flex items-baseline gap-1 mt-1">
+              <span className="text-2xl font-extrabold font-mono text-uf-ink tracking-tight">
                 {pred.speed}
               </span>
-              <span className="text-[11px] font-semibold text-uf-muted">km/h</span>
+              <span className="text-xs font-semibold text-uf-muted">km/h</span>
             </div>
-            <div className="mt-1 text-[10px] font-semibold flex items-center gap-0.5">
+            <div className="mt-1 text-[11px] font-semibold flex items-center gap-1">
               {pred.speed < currentSpeed ? (
-                <span className="text-uf-err-ink flex items-center">
+                <span className="text-uf-err-ink flex items-center gap-0.5">
                   <TrendingDown className="w-3 h-3" /> {pred.change}
                 </span>
               ) : (
-                <span className="text-uf-ok-ink flex items-center">
+                <span className="text-uf-ok-ink flex items-center gap-0.5">
                   <TrendingUp className="w-3 h-3" /> {pred.change}
                 </span>
               )}
@@ -98,13 +98,13 @@ export default function CompactAiWorkbench({
             </div>
           </div>
 
-          <div className="p-3 rounded-xl glass-well">
-            <span className="text-[10px] text-uf-muted font-bold block uppercase tracking-wider">CONGESTION INDEX</span>
-            <div className="flex items-baseline gap-1 mt-0.5">
-              <span className="text-xl font-extrabold font-mono text-uf-ink tracking-tight">
+          <div className="pl-4">
+            <span className="text-xs font-medium text-uf-muted block">Congestion Index</span>
+            <div className="flex items-baseline gap-1.5 mt-1">
+              <span className="text-2xl font-extrabold font-mono text-uf-ink tracking-tight">
                 {pred.congestion}%
               </span>
-              <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold ${
+              <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${
                 pred.congestion > 70 ? 'bg-uf-err-bg/60 text-uf-err-ink' : 'bg-uf-warn-bg/45 text-uf-accent'
               }`}>
                 {pred.risk}
@@ -119,12 +119,12 @@ export default function CompactAiWorkbench({
           </div>
         </div>
 
-        <div className="mt-4 p-3 rounded-xl bg-uf-warn-bg/45 border border-uf-accent/30">
-          <div className="flex items-center gap-1.5 text-uf-accent font-bold text-xs mb-0.5">
+        <div>
+          <div className="flex items-center gap-1.5 text-uf-accent font-bold text-xs mb-1">
             <Sliders className="w-3.5 h-3.5 text-uf-accent" />
-            <span>Recommended Signal Action:</span>
+            <span>Recommended Signal Action</span>
           </div>
-          <p className="text-[11px] text-uf-ink leading-snug font-medium">
+          <p className="text-xs text-uf-secondary leading-relaxed">
             {pred.action}
           </p>
         </div>

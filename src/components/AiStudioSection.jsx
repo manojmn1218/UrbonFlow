@@ -43,7 +43,7 @@ export default function AiStudioSection({
       <section className="w-full uf-hero-band">
         <div className="absolute inset-0 uf-grid-8 pointer-events-none opacity-65" aria-hidden="true" />
         <div className="absolute inset-0 uf-studio-keylight pointer-events-none" aria-hidden="true" />
-        <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 pb-0 flex flex-col gap-6">
           <div className="flex items-center gap-4">
             <div className="p-2.5 rounded-xl bg-uf-accent/15 text-uf-accent border border-uf-accent/40 shrink-0 shadow-glass-sm">
               <Cpu className="w-5 h-5" />
@@ -58,8 +58,8 @@ export default function AiStudioSection({
             </div>
           </div>
 
-          {/* Layered Glass 3-Way Sub-Tab Switcher */}
-          <div role="tablist" aria-label="AI Studio views" className="glass-hero uf-real-shadow flex items-center p-1.5 gap-1 rounded-2xl self-start lg:self-auto overflow-x-auto max-w-full">
+          {/* Editorial Underline Sub-Tab Navigation */}
+          <div role="tablist" aria-label="AI Studio views" className="flex items-center gap-6 border-b border-uf-chrome-border/50 overflow-x-auto max-w-full no-scrollbar">
             {SUB_TABS.map((tab) => {
               const Icon = tab.icon;
               const isActive = currentSubTab === tab.id;
@@ -70,13 +70,13 @@ export default function AiStudioSection({
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setSubTab(tab.id)}
-                  className={`flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
+                  className={`flex items-center gap-2 pb-3 pt-1 text-xs font-bold border-b-2 -mb-px transition-all whitespace-nowrap cursor-pointer ${
                     isActive
-                      ? 'bg-uf-cta text-uf-cta-ink shadow-glass-sm'
-                      : 'text-uf-chrome-muted hover:text-uf-chrome-ink'
+                      ? 'border-uf-accent text-uf-chrome-ink'
+                      : 'border-transparent text-uf-chrome-muted hover:text-uf-chrome-ink'
                   }`}
                 >
-                  <Icon className="w-3.5 h-3.5" />
+                  <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-uf-accent' : ''}`} />
                   <span>{tab.label}</span>
                 </button>
               );

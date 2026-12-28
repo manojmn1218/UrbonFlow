@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  Network, 
   Target, 
   Activity, 
   Zap, 
@@ -129,20 +128,15 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
         onLocationChange={onLocationChange} 
       />
 
-      {/* Header */}
-      <div className="luxury-card p-4 sm:p-6 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-uf-accent/15 text-uf-accent border border-uf-accent/30 shrink-0">
-            <Network className="w-4 h-4" />
-          </div>
-          <div>
-            <h2 className="text-uf-h2 text-uf-ink">
-              Model Evaluation &amp; Empirical Verification — {shortName}
-            </h2>
-            <p className="text-uf-caption text-uf-muted">
-              Spatial-Temporal Graph Neural Network (ST-GNN-v4) calibrated for {currentLocation?.name}
-            </p>
-          </div>
+      {/* Open Section Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-uf-border/60">
+        <div>
+          <h2 className="text-uf-h2 text-uf-ink">
+            Model Evaluation &amp; Empirical Verification — {shortName}
+          </h2>
+          <p className="text-uf-caption text-uf-muted mt-1">
+            Spatial-Temporal Graph Neural Network (ST-GNN-v4) calibrated for {currentLocation?.name}
+          </p>
         </div>
         <div className="flex items-center gap-2 shrink-0 flex-wrap">
           <div
@@ -184,27 +178,29 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
         </div>
       )}
 
-      {/* KPI METRICS ROW: MAE, RMSE, R2, LATENCY */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* KPI BENCHMARK RAIL (4-column Swiss hairline strip) */}
+      <div className="luxury-card rounded-2xl overflow-hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-uf-border/60">
         {METRICS_CARDS.map((card) => {
           const m = modelMetrics[card.key] || { value: "—", unit: "", improvement: "", definition: "" };
           const Icon = card.icon;
           const TrendIcon = card.trendIcon;
           return (
-            <div key={card.key} className="luxury-card p-4 rounded-2xl hover:-translate-y-0.5 hover:border-uf-accent/45 transition-all">
-              <div className="flex items-center justify-between text-xs text-uf-muted mb-2">
-                <span className="font-semibold">{card.label}</span>
-                <Icon className="w-3.5 h-3.5 text-uf-accent" />
+            <div key={card.key} className="p-5 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between text-xs text-uf-muted mb-2">
+                  <span className="font-semibold">{card.label}</span>
+                  <Icon className="w-3.5 h-3.5 text-uf-accent" />
+                </div>
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-uf-h1 font-mono text-uf-ink">{m.value}</span>
+                  {m.unit && <span className="text-xs font-semibold text-uf-muted">{m.unit}</span>}
+                </div>
+                <div className="mt-2 text-xs font-medium text-uf-ok-ink flex items-center gap-1">
+                  <TrendIcon className="w-3.5 h-3.5" />
+                  <span className="text-[11px]">{m.improvement}</span>
+                </div>
               </div>
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-uf-h1 font-mono text-uf-ink">{m.value}</span>
-                {m.unit && <span className="text-xs font-semibold text-uf-muted">{m.unit}</span>}
-              </div>
-              <div className="mt-2 text-xs font-medium text-uf-ok-ink flex items-center gap-1">
-                <TrendIcon className="w-3.5 h-3.5" />
-                <span className="text-[11px]">{m.improvement}</span>
-              </div>
-              <p className="text-[11px] text-uf-muted mt-2 border-t border-uf-border/60 pt-2 leading-relaxed">
+              <p className="text-[11px] text-uf-muted mt-3 pt-2 border-t border-uf-border/50 leading-relaxed">
                 {m.definition}
               </p>
             </div>
@@ -310,31 +306,31 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
-              <div className="p-2.5 rounded-xl bg-uf-well border border-uf-border/60">
-                <span className="text-[10px] uppercase font-semibold text-uf-muted block">Graph Nodes</span>
+            <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-uf-border/60 border-y border-uf-border/60 py-3 mb-4">
+              <div className="pr-3 py-1">
+                <span className="text-[11px] font-medium text-uf-muted block">Graph Nodes</span>
                 <span className="text-lg font-mono font-extrabold text-uf-ink block mt-0.5">{backendReport?.architecture?.num_nodes || 8}</span>
-                <span className="text-[10px] text-uf-ok-ink font-medium">8 Bengaluru Zones</span>
+                <span className="text-[11px] text-uf-ok-ink font-medium">8 Bengaluru Zones</span>
               </div>
-              <div className="p-2.5 rounded-xl bg-uf-well border border-uf-border/60">
-                <span className="text-[10px] uppercase font-semibold text-uf-muted block">Dataset Rows</span>
+              <div className="sm:px-3 py-1">
+                <span className="text-[11px] font-medium text-uf-muted block">Dataset Rows</span>
                 <span className="text-lg font-mono font-extrabold text-uf-ink block mt-0.5">{backendReport?.dataset?.total_rows?.toLocaleString() || '17,536'}</span>
-                <span className="text-[10px] text-uf-accent font-medium">70 / 15 / 15 Split</span>
+                <span className="text-[11px] text-uf-accent font-medium">70 / 15 / 15 Split</span>
               </div>
-              <div className="p-2.5 rounded-xl bg-uf-well border border-uf-border/60">
-                <span className="text-[10px] uppercase font-semibold text-uf-muted block">Seq Window</span>
+              <div className="sm:px-3 py-1">
+                <span className="text-[11px] font-medium text-uf-muted block">Seq Window</span>
                 <span className="text-lg font-mono font-extrabold text-uf-ink block mt-0.5">{backendReport?.architecture?.seq_len || 6} steps</span>
-                <span className="text-[10px] text-uf-muted font-medium">{backendReport?.architecture?.num_features || 26} Features</span>
+                <span className="text-[11px] text-uf-muted font-medium">{backendReport?.architecture?.num_features || 26} Features</span>
               </div>
-              <div className="p-2.5 rounded-xl bg-uf-well border border-uf-border/60">
-                <span className="text-[10px] uppercase font-semibold text-uf-muted block">Parameters</span>
+              <div className="sm:pl-3 py-1">
+                <span className="text-[11px] font-medium text-uf-muted block">Parameters</span>
                 <span className="text-lg font-mono font-extrabold text-uf-ink block mt-0.5">{backendReport?.architecture?.parameters ? `${(backendReport.architecture.parameters / 1000).toFixed(1)}k` : '85.5k'}</span>
-                <span className="text-[10px] text-uf-ok-ink font-medium">PyTorch Weights</span>
+                <span className="text-[11px] text-uf-ok-ink font-medium">PyTorch Weights</span>
               </div>
             </div>
 
-            {/* Trained Corridor Nodes Matrix */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mb-3">
+            {/* Trained Corridor Nodes Index */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-2 pb-4 mb-3 border-b border-uf-border/50 text-[11px]">
               {(backendReport?.dataset?.trained_locations || [
                 { code: 'HEB', name: 'Hebbal', lat: 13.0358, lon: 77.597, free_flow_speed: 65 },
                 { code: 'IND', name: 'Indiranagar', lat: 12.9784, lon: 77.6408, free_flow_speed: 58 },
@@ -347,15 +343,12 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
               ]).map((node) => {
                 const areaStat = backendReport?.evaluation?.per_area?.[node.code];
                 return (
-                  <div key={node.code} className="p-2 rounded-xl bg-uf-well border border-uf-border/70 text-[10px]">
+                  <div key={node.code} className="py-1">
                     <div className="flex items-center justify-between font-bold text-uf-ink">
-                      <span>{node.name}</span>
+                      <span className="truncate">{node.name}</span>
                       <span className="font-mono text-uf-ok-ink">{node.code}</span>
                     </div>
-                    <div className="text-uf-muted font-mono mt-0.5">
-                      {node.lat.toFixed(3)}, {node.lon.toFixed(3)}
-                    </div>
-                    <div className="text-uf-accent font-medium mt-0.5">
+                    <div className="text-uf-accent font-mono text-[10px] mt-0.5">
                       {areaStat ? `MAE ${areaStat.speed.mae.toFixed(2)} km/h` : `FF ${node.free_flow_speed} km/h`}
                     </div>
                   </div>
@@ -364,22 +357,22 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
             </div>
 
             {/* Topology Layer Architecture Flow */}
-            <div className="space-y-2">
-              <div className="p-2.5 rounded-xl bg-uf-well border border-uf-border/50 flex items-center justify-between text-xs">
+            <div className="divide-y divide-uf-border/50">
+              <div className="py-2.5 flex items-center justify-between text-xs gap-2">
                 <div className="flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-[#0284C7]"></span>
                   <span className="font-semibold text-uf-ink">Spatial Diffusion Graph Convolution</span>
                 </div>
-                <span className="font-mono text-[11px] text-uf-muted">Gaussian Haversine + Adaptive Adjacency</span>
+                <span className="font-mono text-[11px] text-uf-muted">Gaussian Haversine &amp; Adaptive Adjacency</span>
               </div>
-              <div className="p-2.5 rounded-xl bg-uf-well border border-uf-border/50 flex items-center justify-between text-xs">
+              <div className="py-2.5 flex items-center justify-between text-xs gap-2">
                 <div className="flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-uf-accent"></span>
                   <span className="font-semibold text-uf-ink">2-Layer Temporal GRU Encoder</span>
                 </div>
-                <span className="font-mono text-[11px] text-uf-muted">64 Hidden Channels • Direct Skip</span>
+                <span className="font-mono text-[11px] text-uf-muted">64 Hidden Channels, Direct Skip</span>
               </div>
-              <div className="p-2.5 rounded-xl bg-uf-well border border-uf-border/50 flex items-center justify-between text-xs">
+              <div className="py-2.5 flex items-center justify-between text-xs gap-2">
                 <div className="flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-[#10B981]"></span>
                   <span className="font-semibold text-uf-ink">Joint Volume + Speed Regression Head</span>

@@ -66,7 +66,7 @@ export default function DatasetEmpiricalInsights() {
           </div>
           <div>
             <h3 className="text-sm font-bold text-uf-ink">
-              Empirical Dataset Analytics ({summary.total_rows.toLocaleString()} Real Rows)
+              Empirical Dataset Analytics ({summary.total_rows.toLocaleString()} Observed Rows)
             </h3>
             <p className="text-[11px] text-uf-muted">
               Measured directly from the unified 8-corridor CSV — weather impact, weekday vs weekend, incidents &amp; 24h profile
@@ -170,8 +170,8 @@ export default function DatasetEmpiricalInsights() {
             </span>
             <span className="text-[10px] text-uf-muted">
               {hoveredHr
-                ? `${hoveredHr.hour} — Avg ${hoveredHr.avg_speed_kmph} km/h • ${hoveredHr.avg_volume_15m} veh/15m (${hoveredHr.samples.toLocaleString()} obs)`
-                : 'Showing only real observed daily slots (HEB/IND/KOR/WHI at 08:00 & 20:00; BEL/HSR/JAY/KRP at 09:00 & 18:00)'}
+                ? `${hoveredHr.hour} — Avg ${hoveredHr.avg_speed_kmph} km/h, ${hoveredHr.avg_volume_15m} veh/15m (${hoveredHr.samples.toLocaleString()} obs)`
+                : 'Observed daily slots (HEB/IND/KOR/WHI at 08:00 & 20:00; BEL/HSR/JAY/KRP at 09:00 & 18:00)'}
             </span>
           </div>
           <select

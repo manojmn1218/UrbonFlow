@@ -301,7 +301,7 @@ export default function App() {
                 <span className="font-bold text-uf-chrome-ink text-lg tracking-tight">UrbanFlow</span>
                 <span className="text-[9px] font-mono font-extrabold bg-uf-cta text-uf-cta-ink px-1.5 py-0.5 rounded-md tracking-wider shadow-xs">AI</span>
               </div>
-              <span className="text-[10px] text-uf-chrome-muted font-medium block truncate mt-0.5 tracking-wider uppercase">
+              <span className="text-[11px] text-uf-chrome-muted font-medium block truncate mt-0.5">
                 Metropolitan Traffic Intelligence
               </span>
             </div>

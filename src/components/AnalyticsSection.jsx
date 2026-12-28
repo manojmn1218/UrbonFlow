@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { 
-  BarChart3, 
   Clock, 
   Flame, 
   Activity,
@@ -74,28 +73,23 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
         onLocationChange={onLocationChange} 
       />
 
-      <div className="luxury-card p-4 sm:p-6 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-uf-accent/15 text-uf-accent border border-uf-accent/30 shrink-0">
-            <BarChart3 className="w-4 h-4" />
-          </div>
-          <div>
-            <h2 className="text-uf-h2 text-uf-ink">
-              Urban Flow Analytics & Trend Intelligence — {shortName}
-            </h2>
-            <p className="text-uf-caption text-uf-muted">
-              Traffic speed curves, diurnal surges, and bottleneck rankings for {currentLocation?.name}
-            </p>
-          </div>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-uf-border/60">
+        <div>
+          <h2 className="text-uf-h2 text-uf-ink">
+            Urban Flow Analytics &amp; Trend Intelligence — {shortName}
+          </h2>
+          <p className="text-uf-caption text-uf-muted mt-1">
+            Traffic speed curves, diurnal surges, and bottleneck rankings for {currentLocation?.name}
+          </p>
         </div>
-        <div className="flex items-center gap-2 glass-well p-1 rounded-xl">
+        <div className="flex items-center gap-4 border-b border-uf-border/40 self-start sm:self-auto">
           {['24h', '7d', 'weekend'].map((range) => (
             <button
               key={range}
               type="button"
               onClick={() => setActiveRange(range)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-all cursor-pointer ${
-                activeRange === range ? 'bg-uf-cta text-uf-cta-ink shadow-xs font-bold' : 'text-uf-muted hover:text-uf-ink'
+              className={`pb-2 text-xs font-semibold border-b-2 -mb-px transition-all cursor-pointer ${
+                activeRange === range ? 'border-uf-accent text-uf-ink font-bold' : 'border-transparent text-uf-muted hover:text-uf-ink'
               }`}
             >
               {range === '24h' ? '24h Profile' : range === '7d' ? '7-Day Benchmark' : 'Weekend Profile'}
@@ -245,36 +239,44 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
         </div>
       </div>
 
-      {/* Daytime Peak Hour Distribution */}
-      <div className="luxury-card p-4 rounded-2xl border border-uf-border shadow-sm">
-        <div className="flex items-center justify-between mb-3">
+      {/* Daytime Peak Hour Distribution (Open Swiss Histogram) */}
+      <div className="luxury-card p-6 rounded-2xl">
+        <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-2">
             <span className="p-1.5 rounded-lg bg-uf-accent/15 border border-uf-accent/30 text-uf-accent shrink-0">
               <Clock className="w-4 h-4" />
             </span>
-            <h3 className="text-sm font-bold text-uf-ink">Daytime Hourly Traffic Distribution (06:00 – 20:00)</h3>
+            <h3 className="text-uf-h3 font-bold text-uf-ink">Daytime Hourly Traffic Distribution (06:00 – 20:00)</h3>
           </div>
-          <span className="text-xs text-uf-muted">Relative Load Index (%)</span>
+          <span className="text-xs font-mono text-uf-muted">Relative Load Index (%)</span>
         </div>
-        <div className="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-[repeat(15,minmax(0,1fr))] gap-1.5 sm:gap-2">
-          {peakHours.map((hour, idx) => (
-            <div key={idx} className="bg-uf-well p-2.5 rounded-xl border border-uf-border/70 text-center">
-              <span className="text-[10px] font-mono text-uf-muted block truncate">{hour.hour}</span>
-              <span className={`text-xs font-mono font-bold block mt-0.5 ${
-                hour.level === 'critical' ? 'text-uf-err-ink' : hour.level === 'high' ? 'text-uf-accent' : 'text-uf-ink'
-              }`}>
-                {hour.count}%
-              </span>
-              <div className="w-full bg-uf-elevated rounded-full h-1 mt-1.5 overflow-hidden">
-                <div
-                  className={`h-full rounded-full ${
-                    hour.level === 'critical' ? 'bg-[#FB7185]' : hour.level === 'high' ? 'bg-uf-accent' : 'bg-[#0284C7]'
-                  }`}
-                  style={{ width: `${Math.min(100, hour.count)}%` }}
-                />
-              </div>
+        <div className="overflow-x-auto no-scrollbar">
+          <div className="min-w-[540px]">
+            <div className="grid grid-cols-[repeat(15,minmax(0,1fr))] items-end gap-2 h-28 pt-5 border-b border-uf-border/70">
+              {peakHours.map((hour, idx) => (
+                <div key={idx} className="h-full flex flex-col justify-end items-center">
+                  <span className={`text-[10px] font-mono font-bold mb-1 ${
+                    hour.level === 'critical' ? 'text-uf-err-ink' : hour.level === 'high' ? 'text-uf-accent' : 'text-uf-muted'
+                  }`}>
+                    {hour.count}%
+                  </span>
+                  <div
+                    className={`w-full max-w-[20px] rounded-t-md transition-all duration-300 ${
+                      hour.level === 'critical' ? 'bg-[#FB7185]' : hour.level === 'high' ? 'bg-uf-accent' : 'bg-uf-strong/75'
+                    }`}
+                    style={{ height: `${Math.max(12, Math.min(100, hour.count))}%` }}
+                  />
+                </div>
+              ))}
             </div>
-          ))}
+            <div className="grid grid-cols-[repeat(15,minmax(0,1fr))] gap-2 pt-2 text-center">
+              {peakHours.map((hour, idx) => (
+                <span key={idx} className="text-[10px] font-mono text-uf-muted truncate">
+                  {hour.hour.replace(':00', '')}
+                </span>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
 
@@ -393,14 +395,14 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
               </span>
             </div>
 
-            <div className="space-y-3">
+            <div className="divide-y divide-uf-border/55">
               {[
                 { label: 'Morning Peak (06:00–10:00)', data: morningBucket },
                 { label: 'Midday Window (11:00–15:00)', data: middayBucket },
                 { label: 'Evening Rush (16:00–20:00)', data: eveningBucket },
                 { label: 'Overnight Flow (21:00–05:00)', data: nightBucket },
               ].map((win) => (
-                <div key={win.label} className="p-3 rounded-xl glass-well flex items-center justify-between text-xs">
+                <div key={win.label} className="py-3 flex items-center justify-between text-xs">
                   <div>
                     <span className="font-bold text-uf-ink block">{win.label}</span>
                     <span className="text-[11px] text-uf-muted">Mean corridor congestion {win.data.avgCong}%</span>

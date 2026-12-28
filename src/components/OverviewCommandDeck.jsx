@@ -312,23 +312,23 @@ export default function OverviewCommandDeck({
                   </div>
                 </div>
 
-                {/* 3 Frosted Telemetry Cells */}
-                <div className="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-uf-chrome-border/60">
-                  <div className="p-2 rounded-xl bg-uf-chrome-well/65 border border-uf-chrome-border/70">
-                    <span className="text-[10px] uppercase tracking-wider text-uf-chrome-muted block">Free-Flow</span>
-                    <span className="text-xs font-mono font-bold text-uf-chrome-ink mt-0.5 block">
+                {/* 3 Hairline Telemetry Columns */}
+                <div className="grid grid-cols-3 divide-x divide-uf-chrome-border/50 mt-4 pt-4 border-t border-uf-chrome-border/50">
+                  <div className="pr-3">
+                    <span className="text-[11px] font-medium text-uf-chrome-muted block">Free-Flow</span>
+                    <span className="text-sm font-mono font-bold text-uf-chrome-ink mt-0.5 block">
                       {optimalSpeedVal} km/h
                     </span>
                   </div>
-                  <div className="p-2 rounded-xl bg-uf-chrome-well/65 border border-uf-chrome-border/70">
-                    <span className="text-[10px] uppercase tracking-wider text-uf-chrome-muted block">+{activeHorizon} Forecast</span>
-                    <span className="text-xs font-mono font-bold text-uf-accent mt-0.5 block">
+                  <div className="px-3">
+                    <span className="text-[11px] font-medium text-uf-chrome-muted block">+{activeHorizon} Forecast</span>
+                    <span className="text-sm font-mono font-bold text-uf-accent mt-0.5 block">
                       {heroPredSpeed} km/h
                     </span>
                   </div>
-                  <div className="p-2 rounded-xl bg-uf-chrome-well/65 border border-uf-chrome-border/70">
-                    <span className="text-[10px] uppercase tracking-wider text-uf-chrome-muted block">Confidence</span>
-                    <span className="text-xs font-mono font-bold text-uf-ok-ink mt-0.5 block">
+                  <div className="pl-3">
+                    <span className="text-[11px] font-medium text-uf-chrome-muted block">Confidence</span>
+                    <span className="text-sm font-mono font-bold text-uf-ok-ink mt-0.5 block">
                       {heroConfidence}
                     </span>
                   </div>
@@ -350,22 +350,21 @@ export default function OverviewCommandDeck({
 
       {/* ALIGNED SWISS-GRID ANALYTICAL WORKSPACE CONTAINER (generous vertical breathing space) */}
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 space-y-10">
-        {/* TELEMETRY KPI STRIP */}
+        {/* TELEMETRY KPI RAIL (Single Swiss Hairline Container instead of 4 boxy cards) */}
         <div className="space-y-3">
           <div className="flex items-center justify-between px-1">
             <h2 className="text-uf-h3 font-bold text-uf-ink">Corridor Telemetry</h2>
             <span className="text-uf-caption font-mono text-uf-muted">{currentLocation?.dataSource || 'ST-GNN 8-Node Model'}</span>
           </div>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div 
+          <div className="luxury-card rounded-2xl overflow-hidden grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-uf-border/60">
+            <button
+              type="button"
               onClick={() => onSwitchView('analytics')}
-              className="luxury-card p-4 rounded-2xl hover:-translate-y-0.5 hover:border-uf-accent/45 transition-all cursor-pointer group"
+              className="p-5 text-left hover:bg-uf-well/45 transition-colors cursor-pointer group"
             >
               <div className="flex items-center justify-between text-xs font-semibold text-uf-muted mb-2">
                 <span className="flex items-center gap-1.5">
-                  <span className="w-5 h-5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-500 flex items-center justify-center shrink-0">
-                    <Zap className="w-3 h-3" />
-                  </span>
+                  <Zap className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                   <span>Average Speed</span>
                 </span>
                 <span className={`font-mono font-bold text-xs ${kpis.avgSpeed?.trend === 'down' ? 'text-uf-err-ink' : 'text-uf-ok-ink'}`}>
@@ -379,23 +378,16 @@ export default function OverviewCommandDeck({
                 <span className="text-xs font-semibold text-uf-muted">km/h</span>
               </div>
               <span className="text-uf-caption text-uf-muted block mt-1">Free-Flow: {kpis.avgSpeed?.optimal || 60} km/h target</span>
-            </div>
+            </button>
 
-            <div 
+            <button
+              type="button"
               onClick={() => onSwitchView('analytics')}
-              className="luxury-card p-4 rounded-2xl hover:-translate-y-0.5 hover:border-uf-accent/45 transition-all cursor-pointer group"
+              className="p-5 text-left hover:bg-uf-well/45 transition-colors cursor-pointer group"
             >
               <div className="flex items-center justify-between text-xs font-semibold text-uf-muted mb-2">
                 <span className="flex items-center gap-1.5">
-                  <span className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${
-                    (kpis.congestionLevel?.value || 30) > 70
-                      ? 'bg-rose-500/15 border-rose-500/30 text-rose-500'
-                      : (kpis.congestionLevel?.value || 30) > 40
-                        ? 'bg-amber-500/15 border-amber-500/30 text-amber-500'
-                        : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-500'
-                  }`}>
-                    <Activity className="w-3 h-3" />
-                  </span>
+                  <Activity className="w-3.5 h-3.5 text-uf-accent shrink-0" />
                   <span>Congestion Level</span>
                 </span>
                 <span className={`font-bold text-xs ${
@@ -419,17 +411,16 @@ export default function OverviewCommandDeck({
                   }} 
                 />
               </div>
-            </div>
+            </button>
 
-            <div 
+            <button
+              type="button"
               onClick={() => onSwitchView('traffic_map')}
-              className="luxury-card p-4 rounded-2xl hover:-translate-y-0.5 hover:border-uf-accent/45 transition-all cursor-pointer group"
+              className="p-5 text-left hover:bg-uf-well/45 transition-colors cursor-pointer group"
             >
               <div className="flex items-center justify-between text-xs font-semibold text-uf-muted mb-2">
                 <span className="flex items-center gap-1.5">
-                  <span className="w-5 h-5 rounded-md bg-sky-500/15 border border-sky-500/30 text-sky-500 flex items-center justify-center shrink-0">
-                    <Radio className="w-3 h-3" />
-                  </span>
+                  <Radio className="w-3.5 h-3.5 text-sky-500 shrink-0" />
                   <span>Active Probes</span>
                 </span>
                 <span className="text-uf-ok-ink font-mono font-bold text-xs">
@@ -445,17 +436,16 @@ export default function OverviewCommandDeck({
               <span className="text-uf-caption text-uf-muted block mt-1 truncate">
                 {currentLocation?.isRealtime ? "TomTom Flow API Verified" : "Corridor Sensor Mesh"}
               </span>
-            </div>
+            </button>
 
-            <div 
+            <button
+              type="button"
               onClick={() => onSwitchView('predictions')}
-              className="luxury-card p-4 rounded-2xl hover:-translate-y-0.5 hover:border-uf-accent/45 transition-all cursor-pointer group"
+              className="p-5 text-left hover:bg-uf-well/45 transition-colors cursor-pointer group"
             >
               <div className="flex items-center justify-between text-xs font-semibold text-uf-muted mb-2">
                 <span className="flex items-center gap-1.5">
-                  <span className="w-5 h-5 rounded-md bg-indigo-500/15 border border-indigo-500/30 text-indigo-500 flex items-center justify-center shrink-0">
-                    <BarChart3 className="w-3 h-3" />
-                  </span>
+                  <BarChart3 className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
                   <span>Forecast Surge</span>
                 </span>
                 <span className="text-uf-accent font-mono font-bold text-xs">
@@ -473,7 +463,7 @@ export default function OverviewCommandDeck({
               <span className="text-uf-caption text-uf-muted block mt-1 truncate">
                 {heroPred.risk || kpis.predictedTraffic?.description || "ST-GNN forecast profile"}
               </span>
-            </div>
+            </button>
           </div>
         </div>
 
@@ -530,7 +520,7 @@ export default function OverviewCommandDeck({
                   )}
                 </div>
                 <span className="font-mono text-[11px] text-uf-muted font-medium">
-                  {currentLocation?.dataSource || "Real-Time Telemetry"}
+                  {currentLocation?.dataSource || "ST-GNN Corridor Feed"}
                 </span>
               </div>
 
@@ -632,32 +622,32 @@ export default function OverviewCommandDeck({
             </div>
           </div>
 
-          {/* Card 2: Connected Arterial Corridors */}
+          {/* Card 2: Connected Arterial Corridors (Hairline list, zero nested boxes) */}
           <div className="luxury-card p-6 rounded-2xl">
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center justify-between pb-3 border-b border-uf-border/60">
               <h3 className="text-uf-h3 font-bold text-uf-ink">
                 Connected Arterial Corridors ({shortName})
               </h3>
               <span className="text-uf-caption font-mono text-uf-muted">Current Speed &amp; Delay</span>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="divide-y divide-uf-border/50">
               {(corridors.length > 0 ? corridors : [
                 { id: "CR-01", name: 'Main Expressway Spine', speed: 48, length: '6.4 km', delay: '+2m', colorClass: 'bg-emerald-500' },
                 { id: "CR-02", name: 'Central Transit Boulevard', speed: 32, length: '4.8 km', delay: '+6m', colorClass: 'bg-amber-500' },
                 { id: "CR-03", name: 'North Ring Road Bypass', speed: 54, length: '9.2 km', delay: 'Normal', colorClass: 'bg-emerald-500' },
                 { id: "CR-04", name: 'Financial Commercial Avenue', speed: 22, length: '3.1 km', delay: '+11m', colorClass: 'bg-red-500' },
               ]).map((route) => (
-                <div key={route.id} className="p-3 rounded-xl glass-well flex items-center justify-between gap-2 shadow-2xs hover:bg-uf-card hover:border-uf-accent/45 transition-all">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${route.colorClass || 'bg-[#CBD5E1]'}`}></span>
+                <div key={route.id} className="py-3 flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className={`w-2 h-2 rounded-full flex-shrink-0 ${route.colorClass || 'bg-[#CBD5E1]'}`}></span>
                     <div className="min-w-0">
-                      <h5 className="font-bold text-uf-ink text-xs truncate">{route.name}</h5>
-                      <span className="text-[10px] text-uf-muted">{route.length}</span>
+                      <h5 className="font-semibold text-uf-ink text-xs truncate">{route.name}</h5>
+                      <span className="text-[11px] text-uf-muted">{route.length}</span>
                     </div>
                   </div>
-                  <div className="text-right flex-shrink-0">
-                    <span className="font-mono font-bold text-uf-ink text-xs block">{route.speed} km/h</span>
-                    <span className={`text-[10px] font-bold ${route.status === 'Severe' ? 'text-uf-err-ink' : route.status === 'Heavy' ? 'text-uf-accent' : 'text-uf-ok-ink'}`}>
+                  <div className="flex items-baseline gap-4 text-right flex-shrink-0">
+                    <span className="font-mono font-bold text-uf-ink text-xs">{route.speed} km/h</span>
+                    <span className={`text-[11px] font-bold w-14 ${route.status === 'Severe' ? 'text-uf-err-ink' : route.status === 'Heavy' ? 'text-uf-accent' : 'text-uf-ok-ink'}`}>
                       {route.delay}
                     </span>
                   </div>
@@ -679,7 +669,7 @@ export default function OverviewCommandDeck({
 
           <div className="luxury-card p-6 rounded-2xl flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between pb-3 mb-4 border-b border-uf-border/70">
+              <div className="flex items-center justify-between pb-3 border-b border-uf-border/70">
                 <div className="flex items-center gap-2">
                   <span className="p-1.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-uf-err-ink shrink-0">
                     <Flame className="w-4 h-4" />
@@ -689,21 +679,21 @@ export default function OverviewCommandDeck({
                 <button
                   type="button"
                   onClick={() => onSwitchView('analytics')}
-                  className="text-xs font-bold text-uf-accent hover:text-uf-accent flex items-center gap-1 cursor-pointer"
+                  className="text-xs font-bold text-uf-accent hover:underline flex items-center gap-1 cursor-pointer"
                 >
                   <span>All Hotspots</span>
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
               </div>
-              <div className="space-y-2">
+              <div className="divide-y divide-uf-border/50">
                 {hotspots.slice(0, 4).map((hotspot, idx) => (
-                  <div key={idx} className="p-3 rounded-xl glass-well flex items-center justify-between text-xs hover:border-uf-accent/40 transition-all">
+                  <div key={idx} className="py-3 flex items-center justify-between text-xs gap-3">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${
+                      <span className={`w-2 h-2 rounded-full flex-shrink-0 ${
                         idx === 0 ? 'bg-rose-500' : 'bg-uf-accent'
                       }`} />
                       <div className="min-w-0">
-                        <span className="font-bold text-uf-ink block text-xs truncate">{hotspot.name}</span>
+                        <span className="font-semibold text-uf-ink block text-xs truncate">{hotspot.name}</span>
                         <span className="text-[11px] text-uf-muted">{hotspot.speed} km/h — {hotspot.action}</span>
                       </div>
                     </div>
@@ -716,7 +706,7 @@ export default function OverviewCommandDeck({
             </div>
 
             {/* Model Grounding Summary */}
-            <div className="mt-3 pt-2 border-t border-uf-border/70 flex items-center justify-between text-[11px] text-uf-muted">
+            <div className="mt-3 pt-3 border-t border-uf-border/70 flex items-center justify-between text-[11px] text-uf-muted">
               <span>ST-GNN Test MAE: <strong className="font-mono text-uf-ink">2.11 km/h</strong></span>
               <span className="font-mono text-uf-muted">8 Corridors (2023–2026)</span>
             </div>
@@ -724,34 +714,46 @@ export default function OverviewCommandDeck({
         </div>
       </div>
 
-      {/* FULL-WIDTH DAYTIME HOURLY LOAD DISTRIBUTION */}
+      {/* OPEN SWISS BAR HISTOGRAM: DAYTIME HOURLY LOAD DISTRIBUTION (zero nested mini cards) */}
       <div className="luxury-card p-6 rounded-2xl">
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center justify-between mb-6">
           <h3 className="text-uf-h3 font-bold text-uf-ink flex items-center gap-2">
             <Clock className="w-4 h-4 text-uf-accent" />
             {shortName} Daytime Hourly Load (06:00 – 20:00)
           </h3>
-          <span className="text-uf-caption font-mono text-uf-muted">Congestion Relative Index</span>
+          <span className="text-uf-caption font-mono text-uf-muted">Relative Load Index (%)</span>
         </div>
-        <div className="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-[repeat(15,minmax(0,1fr))] gap-2">
-          {peakHours.map((hour, idx) => (
-            <div key={idx} className="glass-well p-2 rounded-xl text-center">
-              <span className="text-[10px] font-mono text-uf-muted block truncate">{hour.hour}</span>
-              <span className={`text-xs font-mono font-bold block mt-0.5 ${
-                hour.level === 'critical' ? 'text-uf-err-ink' : hour.level === 'high' ? 'text-uf-accent' : 'text-uf-ink'
-              }`}>
-                {hour.count}%
-              </span>
-              <div className="w-full bg-uf-elevated rounded-full h-1 mt-1 overflow-hidden">
-                <div
-                  className={`h-full rounded-full ${
-                    hour.level === 'critical' ? 'bg-[#FB7185]' : hour.level === 'high' ? 'bg-uf-accent' : 'bg-uf-strong'
-                  }`}
-                  style={{ width: `${Math.min(100, hour.count)}%` }}
-                />
-              </div>
+        <div className="overflow-x-auto no-scrollbar">
+          <div className="min-w-[540px]">
+            <div className="grid grid-cols-[repeat(15,minmax(0,1fr))] items-end gap-2 h-28 pt-5 border-b border-uf-border/70">
+              {peakHours.map((hour, idx) => (
+                <div key={idx} className="h-full flex flex-col justify-end items-center group">
+                  <span className={`text-[10px] font-mono font-bold mb-1 ${
+                    hour.level === 'critical' ? 'text-uf-err-ink' : hour.level === 'high' ? 'text-uf-accent' : 'text-uf-muted'
+                  }`}>
+                    {hour.count}%
+                  </span>
+                  <div
+                    className={`w-full max-w-[20px] rounded-t-md transition-all duration-300 ${
+                      hour.level === 'critical'
+                        ? 'bg-[#FB7185]'
+                        : hour.level === 'high'
+                          ? 'bg-uf-accent'
+                          : 'bg-uf-strong/75'
+                    }`}
+                    style={{ height: `${Math.max(12, Math.min(100, hour.count))}%` }}
+                  />
+                </div>
+              ))}
             </div>
-          ))}
+            <div className="grid grid-cols-[repeat(15,minmax(0,1fr))] gap-2 pt-2 text-center">
+              {peakHours.map((hour, idx) => (
+                <span key={idx} className="text-[10px] font-mono text-uf-muted truncate">
+                  {hour.hour.replace(':00', '')}
+                </span>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
 

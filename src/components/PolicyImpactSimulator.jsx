@@ -101,9 +101,9 @@ export default function PolicyImpactSimulator({ currentLocation }) {
           ))}
         </div>
 
-        <div className="lg:col-span-5 grid grid-cols-2 gap-2.5">
-          <div className="p-3 rounded-xl bg-uf-well border border-uf-border flex flex-col justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-uf-muted">Projected Speed</span>
+        <div className="lg:col-span-5 rounded-xl border border-uf-border/70 overflow-hidden grid grid-cols-2 divide-x divide-y divide-uf-border/60">
+          <div className="p-3.5 flex flex-col justify-between">
+            <span className="text-[11px] font-semibold text-uf-muted">Projected Speed</span>
             <div className="mt-1">
               <span className="text-xl font-mono font-black text-uf-ink">{projectedSpeed.toFixed(1)}</span>
               <span className="text-[10px] font-semibold text-uf-muted ml-1">km/h</span>
@@ -113,8 +113,8 @@ export default function PolicyImpactSimulator({ currentLocation }) {
             </span>
           </div>
 
-          <div className="p-3 rounded-xl bg-uf-well border border-uf-border flex flex-col justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-uf-muted">Congestion Load</span>
+          <div className="p-3.5 flex flex-col justify-between">
+            <span className="text-[11px] font-semibold text-uf-muted">Congestion Load</span>
             <div className="mt-1">
               <span className="text-xl font-mono font-black text-uf-ink">{projectedCong}%</span>
             </div>
@@ -123,16 +123,16 @@ export default function PolicyImpactSimulator({ currentLocation }) {
             </span>
           </div>
 
-          <div className="p-3 rounded-xl bg-uf-ok-bg/45 border border-uf-ok-bdr/45 flex flex-col justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-uf-ok-ink">Delay Reduction</span>
+          <div className="p-3.5 bg-uf-ok-bg/35 flex flex-col justify-between">
+            <span className="text-[11px] font-semibold text-uf-ok-ink">Delay Reduction</span>
             <div className="mt-1">
               <span className="text-xl font-mono font-black text-uf-ok-ink">-{delayReductionPct}%</span>
             </div>
             <span className="text-[10px] text-uf-ok-ink">Modeled corridor impact</span>
           </div>
 
-          <div className="p-3 rounded-xl bg-uf-ok-bg/45 border border-uf-ok-bdr/45 flex flex-col justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-uf-ok-ink">CO₂ Saved / Day</span>
+          <div className="p-3.5 bg-uf-ok-bg/35 flex flex-col justify-between">
+            <span className="text-[11px] font-semibold text-uf-ok-ink">CO₂ Saved / Day</span>
             <div className="mt-1">
               <span className="text-xl font-mono font-black text-uf-ok-ink">{dailyCo2SavedKg}</span>
               <span className="text-[10px] font-semibold text-uf-ok-ink ml-1">kg</span>

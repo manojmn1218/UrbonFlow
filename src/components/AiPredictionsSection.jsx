@@ -62,7 +62,7 @@ export default function AiPredictionsSection({
   };
 
   const influences = currentLocation?.influences || [
-    { factor: "Real-Time Road Segment Flow", weight: 46 },
+    { factor: "Observed Road Segment Flow", weight: 46 },
     { factor: "Upstream Vehicle Inflow (t-15)", weight: 26 },
     { factor: "Spatial Intersection Topology", weight: 18 },
     { factor: "Rush-Hour Commuter Distribution", weight: 10 },
@@ -176,8 +176,8 @@ export default function AiPredictionsSection({
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
-          <div className="p-4 rounded-xl glass-well">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-uf-border/60 border-y border-uf-border/60 mt-4">
+          <div className="p-4 lg:pl-0">
             <div className="flex items-center justify-between text-xs text-uf-muted mb-2">
               <span className="font-medium">Predicted Speed (+{activeHorizon})</span>
               <Clock className="w-3.5 h-3.5 text-uf-accent" />
@@ -192,11 +192,11 @@ export default function AiPredictionsSection({
               ) : (
                 <span className="text-uf-ok-ink flex items-center gap-0.5"><TrendingUp className="w-3.5 h-3.5" />{pred.change} recovery</span>
               )}
-              <span className="text-uf-muted">vs current {currentSpeed} km/h</span>
+              <span className="text-uf-muted">vs {currentSpeed} km/h</span>
             </div>
           </div>
 
-          <div className="p-4 rounded-xl glass-well">
+          <div className="p-4">
             <div className="flex items-center justify-between text-xs text-uf-muted mb-2">
               <span className="font-medium">Forecast Congestion</span>
               <AlertOctagon className="w-3.5 h-3.5 text-uf-accent" />
@@ -219,7 +219,7 @@ export default function AiPredictionsSection({
             </div>
           </div>
 
-          <div className="p-4 rounded-xl glass-well">
+          <div className="p-4">
             <div className="flex items-center justify-between text-xs text-uf-muted mb-2">
               <span className="font-medium">Model Confidence</span>
               <ShieldCheck className="w-3.5 h-3.5 text-uf-ok-ink" />
@@ -230,28 +230,28 @@ export default function AiPredictionsSection({
             <p className="text-[11px] text-uf-muted mt-2">Spatial-temporal GRU with graph diffusion</p>
           </div>
 
-          <div className="p-4 rounded-xl glass-well">
+          <div className="p-4 lg:pr-0">
             <div className="flex items-center justify-between text-xs text-uf-muted mb-2">
               <span className="font-medium">Monitored Area</span>
             </div>
             <h4 className="text-xs font-bold text-uf-ink truncate">
               {shortName}
             </h4>
-            <div className="flex items-center justify-between text-xs text-uf-muted mt-2 pt-2 border-t border-uf-border/60">
+            <div className="flex items-center justify-between text-xs text-uf-muted mt-2 pt-2 border-t border-uf-border/50">
               <span>Current: <strong className="text-uf-ink">{currentSpeed} km/h</strong></span>
               <span>Free-Flow: <strong className="text-uf-ink">{freeFlow} km/h</strong></span>
             </div>
           </div>
         </div>
 
-        <div className="mt-4 p-4 rounded-xl noir-velvet flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="mt-4 py-4 px-5 rounded-xl bg-uf-well/70 border border-uf-border/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <div className="p-2 rounded-lg bg-uf-accent/15 text-uf-accent border border-uf-accent/45 shadow-sm mt-0.5">
+            <div className="p-2 rounded-lg bg-uf-accent/15 text-uf-accent border border-uf-accent/30 shrink-0 mt-0.5">
               <ShieldCheck className="w-4 h-4 text-uf-accent" />
             </div>
             <div>
-              <span className="text-xs font-bold text-uf-accent block">Corridor Operational Guidance</span>
-              <p className="text-xs font-medium text-uf-chrome-ink mt-0.5">{pred.action}</p>
+              <span className="text-xs font-bold text-uf-ink block">Corridor Operational Guidance</span>
+              <p className="text-xs font-medium text-uf-secondary mt-0.5">{pred.action}</p>
             </div>
           </div>
           <button
@@ -267,12 +267,12 @@ export default function AiPredictionsSection({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
-          <div className="p-6 rounded-xl glass-well">
+        <div className="grid grid-cols-1 lg:grid-cols-2 lg:divide-x divide-uf-border/60 mt-6 pt-6 border-t border-uf-border/60 gap-6 lg:gap-0">
+          <div className="lg:pr-6">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h3 className="text-uf-h3 font-bold text-uf-ink">Prediction Factor Breakdown</h3>
-                <p className="text-uf-caption text-uf-muted">Shapley value contributions for {shortName}</p>
+                <p className="text-uf-caption text-uf-muted">Feature weights contributing to {shortName} output</p>
               </div>
               <Sliders className="w-4 h-4 text-uf-muted" />
             </div>
@@ -298,7 +298,7 @@ export default function AiPredictionsSection({
             </div>
           </div>
 
-          <div className="p-6 rounded-xl glass-well flex flex-col justify-between">
+          <div className="lg:pl-6 flex flex-col justify-between">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h3 className="text-uf-h3 font-bold text-uf-ink">Projected 60-Minute Velocity Trajectory</h3>
@@ -365,90 +365,60 @@ export default function AiPredictionsSection({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {/* Policy 1: Green Wave */}
-            <div 
-              onClick={() => togglePolicy('greenWave')}
-              className={`p-3 rounded-2xl border transition-all cursor-pointer backdrop-blur-md ${
-                activePolicies.greenWave 
-                  ? 'bg-uf-ok-bg/45 border-uf-ok-bdr/45 shadow-sm' 
-                  : 'bg-uf-well border-uf-border/60 opacity-70'
-              }`}
-            >
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[11px] font-semibold text-uf-muted">Signal Control</span>
-                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                  activePolicies.greenWave ? 'bg-emerald-700 text-[#FFFFFF]' : 'bg-uf-elevated text-uf-muted'
-                }`}>
-                  {activePolicies.greenWave ? 'Engaged' : 'Standby'}
-                </span>
-              </div>
-              <h4 className="text-xs font-bold text-uf-ink">Coordinated Green Wave</h4>
-              <p className="text-[11px] text-uf-muted mt-1">Synchronizes consecutive signal green phases along {shortName} to reduce queue stops.</p>
-            </div>
-
-            {/* Policy 2: VSL Dynamic Speed */}
-            <div 
-              onClick={() => togglePolicy('vsl')}
-              className={`p-3 rounded-2xl border transition-all cursor-pointer backdrop-blur-md ${
-                activePolicies.vsl 
-                  ? 'bg-uf-ok-bg/45 border-uf-ok-bdr/45 shadow-sm' 
-                  : 'bg-uf-well border-uf-border/60 opacity-70'
-              }`}
-            >
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[11px] font-semibold text-uf-muted">Speed Pacing</span>
-                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                  activePolicies.vsl ? 'bg-emerald-700 text-[#FFFFFF]' : 'bg-uf-elevated text-uf-muted'
-                }`}>
-                  {activePolicies.vsl ? 'Engaged' : 'Standby'}
-                </span>
-              </div>
-              <h4 className="text-xs font-bold text-uf-ink">Dynamic Speed Harmonization</h4>
-              <p className="text-[11px] text-uf-muted mt-1">Moderates inbound flow speeds ahead of bottlenecks to stabilize corridor headway.</p>
-            </div>
-
-            {/* Policy 3: Ramp Metering */}
-            <div 
-              onClick={() => togglePolicy('rampMetering')}
-              className={`p-3 rounded-2xl border transition-all cursor-pointer backdrop-blur-md ${
-                activePolicies.rampMetering 
-                  ? 'bg-uf-ok-bg/45 border-uf-ok-bdr/45 shadow-sm' 
-                  : 'bg-uf-well border-uf-border/60 opacity-70'
-              }`}
-            >
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[11px] font-semibold text-uf-muted">Merge Regulation</span>
-                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                  activePolicies.rampMetering ? 'bg-emerald-700 text-[#FFFFFF]' : 'bg-uf-elevated text-uf-muted'
-                }`}>
-                  {activePolicies.rampMetering ? 'Engaged' : 'Standby'}
-                </span>
-              </div>
-              <h4 className="text-xs font-bold text-uf-ink">Adaptive Ramp Metering</h4>
-              <p className="text-[11px] text-uf-muted mt-1">Meters slip-lane and feeder entry rates during saturated peak-hour occupancy.</p>
-            </div>
-
-            {/* Policy 4: Corridor Diversion */}
-            <div 
-              onClick={() => togglePolicy('corridorDiversion')}
-              className={`p-3 rounded-2xl border transition-all cursor-pointer backdrop-blur-md ${
-                activePolicies.corridorDiversion 
-                  ? 'bg-uf-ok-bg/45 border-uf-ok-bdr/45 shadow-sm' 
-                  : 'bg-uf-well border-uf-border/60 opacity-70'
-              }`}
-            >
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[11px] font-semibold text-uf-muted">Load Balancing</span>
-                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                  activePolicies.corridorDiversion ? 'bg-emerald-700 text-[#FFFFFF]' : 'bg-uf-elevated text-uf-muted'
-                }`}>
-                  {activePolicies.corridorDiversion ? 'Engaged' : 'Standby'}
-                </span>
-              </div>
-              <h4 className="text-xs font-bold text-uf-ink">VMS Corridor Diversion</h4>
-              <p className="text-[11px] text-uf-muted mt-1">Guides through-traffic onto parallel lower-saturation arterial links via advisory signage.</p>
-            </div>
+          <div className="divide-y divide-uf-border/60 border-y border-uf-border/60">
+            {[
+              {
+                key: 'greenWave',
+                category: 'Signal Control',
+                title: 'Coordinated Green Wave',
+                desc: `Synchronizes consecutive signal green phases along ${shortName} to reduce queue stops.`,
+              },
+              {
+                key: 'vsl',
+                category: 'Speed Pacing',
+                title: 'Dynamic Speed Harmonization',
+                desc: 'Moderates inbound flow speeds ahead of bottlenecks to stabilize corridor headway.',
+              },
+              {
+                key: 'rampMetering',
+                category: 'Merge Regulation',
+                title: 'Adaptive Ramp Metering',
+                desc: 'Meters slip-lane and feeder entry rates during saturated peak-hour occupancy.',
+              },
+              {
+                key: 'corridorDiversion',
+                category: 'Load Balancing',
+                title: 'VMS Corridor Diversion',
+                desc: 'Guides through-traffic onto parallel lower-saturation arterial links via advisory signage.',
+              },
+            ].map((pol) => {
+              const active = activePolicies[pol.key];
+              return (
+                <button
+                  key={pol.key}
+                  type="button"
+                  onClick={() => togglePolicy(pol.key)}
+                  className="w-full py-3.5 px-1 flex items-center justify-between gap-4 text-left hover:bg-uf-well/40 transition-colors cursor-pointer"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2.5">
+                      <span className="text-xs font-bold text-uf-ink">{pol.title}</span>
+                      <span className="text-[11px] font-medium text-uf-muted">{pol.category}</span>
+                    </div>
+                    <p className="text-[11px] text-uf-muted mt-0.5">{pol.desc}</p>
+                  </div>
+                  <span
+                    className={`text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0 border transition-colors ${
+                      active
+                        ? 'bg-uf-ok-bg/60 border-uf-ok-bdr/50 text-uf-ok-ink'
+                        : 'bg-uf-well border-uf-border text-uf-muted'
+                    }`}
+                  >
+                    {active ? 'Engaged' : 'Standby'}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
