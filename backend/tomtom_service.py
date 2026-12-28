@@ -233,7 +233,7 @@ def search_locations(query: str):
             try:
                 url = f"https://api.tomtom.com/search/2/search/{requests.utils.quote(query)}.json"
                 params = {"key": api_key, "limit": 5, "typeahead": "true"}
-                res = requests.get(url, params=params, timeout=3)
+                res = requests.get(url, params=params, timeout=3, allow_redirects=False)
                 if res.status_code in (401, 403):
                     mark_key_denied(api_key)
                 elif res.status_code == 200:
@@ -260,7 +260,7 @@ def search_locations(query: str):
             try:
                 url = f"https://nominatim.openstreetmap.org/search?q={requests.utils.quote(query)}&format=json&limit=5"
                 headers = {"User-Agent": "UrbanFlow-Traffic-AI/1.0"}
-                res = requests.get(url, headers=headers, timeout=3)
+                res = requests.get(url, headers=headers, timeout=3, allow_redirects=False)
                 if res.status_code == 200:
                     items = res.json()
                     remote_results = [
@@ -317,7 +317,7 @@ def get_traffic_flow(lat: float, lon: float, location_name: str = "Selected Loca
                 "unit": "KMPH",
                 "key": api_key
             }
-            res = requests.get(url, params=params, timeout=3)
+            res = requests.get(url, params=params, timeout=3, allow_redirects=False)
             if res.status_code in (401, 403):
                 mark_key_denied(api_key)
             elif res.status_code == 200:
@@ -531,7 +531,7 @@ def calculate_routes(
                 "travelMode": "car",
                 "routeType": "fastest"
             }
-            res = requests.get(url, params=params, timeout=3)
+            res = requests.get(url, params=params, timeout=3, allow_redirects=False)
             if res.status_code in (401, 403):
                 mark_key_denied(api_key)
             elif res.status_code == 200:
@@ -587,7 +587,7 @@ def calculate_routes(
     if not routes:
         try:
             osrm_url = f"https://router.project-osrm.org/route/v1/driving/{origin_lon},{origin_lat};{dest_lon},{dest_lat}?overview=full&geometries=geojson&alternatives=true"
-            res = requests.get(osrm_url, timeout=3)
+            res = requests.get(osrm_url, timeout=3, allow_redirects=False)
             if res.status_code == 200:
                 data = res.json()
                 raw_routes = data.get("routes", [])

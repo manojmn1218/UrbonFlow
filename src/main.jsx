@@ -12,18 +12,23 @@ class GlobalErrorBoundary extends Component {
     return { hasError: true, error };
   }
   componentDidCatch(error, errorInfo) {
-    console.error("Global Error Caught:", error, errorInfo);
+    if (import.meta.env.DEV) {
+      console.error("Global Error Caught:", error, errorInfo);
+    }
   }
   render() {
     if (this.state.hasError) {
+      const msg = import.meta.env.DEV && this.state.error?.message
+        ? this.state.error.message
+        : "Application encountered an unexpected state.";
       return (
-        <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F5F5F7', color: '#F8FAFC', fontFamily: 'sans-serif', padding: '24px' }}>
-          <div style={{ maxWidth: '480px', width: '100%', background: '#F5F5F7', padding: '24px', borderRadius: '16px', border: '1px solid #232D42', boxShadow: '0 10px 25px rgba(44, 24, 16, 0.08)' }}>
+        <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#0B0E14', color: '#F8FAFC', fontFamily: 'sans-serif', padding: '24px' }}>
+          <div style={{ maxWidth: '480px', width: '100%', background: '#131823', padding: '24px', borderRadius: '16px', border: '1px solid #232D42', boxShadow: '0 10px 25px rgba(0, 0, 0, 0.35)' }}>
             <h2 style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '8px', color: '#FB7185' }}>UrbanFlow Engine Notice</h2>
-            <p style={{ fontSize: '13px', color: '#0284C7', marginBottom: '16px' }}>{this.state.error?.message || "Application encountered an unexpected state."}</p>
+            <p style={{ fontSize: '13px', color: '#CBD5E1', marginBottom: '16px' }}>{msg}</p>
             <button 
               onClick={() => window.location.reload()} 
-              style={{ background: '#0284C7', color: '#F5F5F7', border: 'none', padding: '8px 16px', borderRadius: '8px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer' }}
+              style={{ background: '#0284C7', color: '#FFFFFF', border: 'none', padding: '8px 16px', borderRadius: '8px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer' }}
             >
               Reload Application
             </button>

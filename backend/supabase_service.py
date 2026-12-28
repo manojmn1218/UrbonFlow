@@ -22,7 +22,12 @@ _HEALTH_TTL_SEC = 30.0
 
 
 def get_supabase_url() -> str:
-    return os.getenv("SUPABASE_URL", "").strip().strip('"').strip("'").rstrip("/")
+    url = os.getenv("SUPABASE_URL", "").strip().strip('"').strip("'").rstrip("/")
+    if not url:
+        return ""
+    if os.getenv("ENVIRONMENT", "development").lower() == "production" and not url.startswith("https://"):
+        return ""
+    return url
 
 
 def get_anon_key() -> str:
@@ -86,6 +91,7 @@ def health_check(force: bool = False) -> Dict[str, Any]:
             params={"select": "code", "limit": 1},
             headers=_headers(get_read_key()),
             timeout=4,
+            allow_redirects=False,
         )
         connected = res.status_code == 200
         err = None if connected else f"HTTP {res.status_code}"
@@ -97,12 +103,15 @@ def health_check(force: bool = False) -> Dict[str, Any]:
     _HEALTH_CACHE["connected"] = connected
     _HEALTH_CACHE["error"] = err
 
-    return {
+    is_prod = os.getenv("ENVIRONMENT", "development").lower() == "production"
+    out = {
         "configured": True,
         "connected": connected,
         "mode": "supabase" if connected else "local_fallback",
-        "error": err,
     }
+    if not is_prod:
+        out["error"] = err
+    return out
 
 
 def _count_table(table: str) -> Optional[int]:
@@ -115,6 +124,7 @@ def _count_table(table: str) -> Optional[int]:
             params={"select": "*"},
             headers=_headers(get_read_key(), {"Prefer": "count=exact"}),
             timeout=5,
+            allow_redirects=False,
         )
         if res.status_code in (200, 206):
             content_range = res.headers.get("Content-Range", "")
@@ -164,6 +174,7 @@ def fetch_corridors_with_sub_locations() -> Optional[List[Dict[str, Any]]]:
             },
             headers=_headers(get_read_key()),
             timeout=5,
+            allow_redirects=False,
         )
         if res.status_code == 200:
             data = res.json()
@@ -217,6 +228,7 @@ def fetch_observations(
             params=params,
             headers=_headers(get_read_key(), {"Prefer": "count=exact"}),
             timeout=6,
+            allow_redirects=False,
         )
         if res.status_code in (200, 206):
             total = None
@@ -253,7 +265,7 @@ def upsert_rows(table: str, rows: List[Dict[str, Any]], on_conflict: Optional[st
     )
     res = None
     for attempt in range(2):
-        res = requests.post(url, params=params, json=rows, headers=headers, timeout=20)
+        res = requests.post(url, params=params, json=rows, headers=headers, timeout=20, allow_redirects=False)
         if res.status_code in (200, 201, 204):
             return
         if res.status_code in (502, 503, 504) and attempt == 0:

@@ -1,7 +1,12 @@
 // UrbanFlow AI - Frontend API Client (Local Dev + Render Production)
 
 const RAW_API_ORIGIN = (import.meta.env?.VITE_API_BASE_URL || 'http://localhost:8000').trim();
-export const API_ORIGIN = RAW_API_ORIGIN.replace(/\/+$/, '').replace(/\/api$/i, '');
+const CLEAN_ORIGIN = RAW_API_ORIGIN.replace(/\/+$/, '').replace(/\/api$/i, '');
+// Enforce HTTPS for non-local API origins in production builds to prevent downgrade leaks
+export const API_ORIGIN =
+  import.meta.env?.PROD && !/^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(CLEAN_ORIGIN)
+    ? CLEAN_ORIGIN.replace(/^http:\/\//i, 'https://')
+    : CLEAN_ORIGIN;
 export const API_BASE = `${API_ORIGIN}/api`;
 
 const DEFAULT_TIMEOUT_MS = 18000;
@@ -220,8 +225,8 @@ export async function saveGoogleKey(apiKey) {
     });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     return await res.json();
-  } catch (err) {
-    return { status: 'error', error: err?.message || 'Request failed' };
+  } catch {
+    return { status: 'error', error: 'Request failed or disabled in this environment' };
   }
 }
 
@@ -240,8 +245,8 @@ export async function saveTomTomKey(apiKey) {
     });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     return await res.json();
-  } catch (err) {
-    return { status: 'error', error: err?.message || 'Request failed' };
+  } catch {
+    return { status: 'error', error: 'Request failed or disabled in this environment' };
   }
 }
 

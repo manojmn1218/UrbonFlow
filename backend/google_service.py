@@ -93,7 +93,7 @@ def search_locations_google(query: str):
     try:
         url = "https://maps.googleapis.com/maps/api/place/textsearch/json"
         params = {"query": query, "key": api_key}
-        res = requests.get(url, params=params, timeout=3)
+        res = requests.get(url, params=params, timeout=3, allow_redirects=False)
         if res.status_code == 200:
             data = res.json()
             if data.get("status") == "REQUEST_DENIED":
@@ -129,7 +129,7 @@ def search_locations_google(query: str):
     try:
         url = "https://maps.googleapis.com/maps/api/geocode/json"
         params = {"address": query, "key": api_key}
-        res = requests.get(url, params=params, timeout=3)
+        res = requests.get(url, params=params, timeout=3, allow_redirects=False)
         if res.status_code == 200:
             data = res.json()
             if data.get("status") == "REQUEST_DENIED":
@@ -227,7 +227,7 @@ def calculate_routes_google(origin_lat: float, origin_lon: float, dest_lat: floa
             "traffic_model": "best_guess",
             "key": api_key
         }
-        res = requests.get(url, params=params, timeout=4)
+        res = requests.get(url, params=params, timeout=4, allow_redirects=False)
         if res.status_code != 200:
             return None
 

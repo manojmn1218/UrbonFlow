@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Search, ChevronDown, Activity, Wifi, Key, X, Check, ExternalLink, ShieldCheck, AlertCircle, MapPin } from 'lucide-react';
+import { Search, ChevronDown, Activity, Key, X, Check, ExternalLink, AlertCircle } from 'lucide-react';
 import { checkBackendHealth, getKpiMetrics, getTomTomSettings, saveTomTomKey } from '../services/api';
 import { GLOBAL_AREAS, generateLocationTelemetry } from '../services/trafficGenerator';
 
@@ -246,7 +246,7 @@ export default function AmbientFloatingHUD({
                 <a
                   href="https://developer.tomtom.com"
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-700 hover:underline"
                 >
                   <span>Get Free Key (2,500 calls/day)</span>

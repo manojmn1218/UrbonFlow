@@ -18,17 +18,22 @@ class ErrorBoundary extends Component {
     return { hasError: true, error };
   }
   componentDidCatch(error, errorInfo) {
-    console.error('ErrorBoundary caught error:', error, errorInfo);
+    if (import.meta.env.DEV) {
+      console.error('ErrorBoundary caught error:', error, errorInfo);
+    }
   }
   render() {
     if (this.state.hasError) {
+      const msg = import.meta.env.DEV && this.state.error?.message
+        ? this.state.error.message
+        : 'A component encountered a temporary issue.';
       return (
         <div className="p-6 bg-red-50 border border-red-200 rounded-3xl m-6 text-red-800">
           <div className="flex items-center gap-2 mb-2 font-bold text-base">
             <AlertCircle className="w-5 h-5 text-red-600" />
             <span>UI Render Warning</span>
           </div>
-          <p className="text-xs text-red-700 font-mono mb-4">{this.state.error?.message || 'Unknown error'}</p>
+          <p className="text-xs text-red-700 font-mono mb-4">{msg}</p>
           <button
             type="button"
             onClick={() => this.setState({ hasError: false, error: null })}

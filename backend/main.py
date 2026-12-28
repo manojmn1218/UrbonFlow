@@ -26,6 +26,11 @@ except ImportError:
 
 _is_prod = os.getenv("ENVIRONMENT", "development").lower() == "production"
 
+
+def _is_production() -> bool:
+    return os.getenv("ENVIRONMENT", "development").lower() == "production"
+
+
 app = FastAPI(
     title="UrbanFlow AI - Smart City Traffic Prediction Engine",
     version="1.1.0",
@@ -69,6 +74,18 @@ def _rate_limit_for_path(path: str) -> Optional[int]:
 @app.middleware("http")
 async def security_and_rate_limit_middleware(request: Request, call_next):
     path = request.url.path
+    # Block oversized payloads or excessively long query strings to protect API & upstream quotas
+    raw_cl = request.headers.get("content-length")
+    if raw_cl:
+        try:
+            if int(raw_cl) > 16384:
+                return JSONResponse(status_code=413, content={"detail": "Payload too large"})
+        except ValueError:
+            return JSONResponse(status_code=400, content={"detail": "Invalid Content-Length header"})
+
+    if len(request.url.query) > 512:
+        return JSONResponse(status_code=400, content={"detail": "Query string exceeds safety limit"})
+
     limit = None if request.method == "OPTIONS" else _rate_limit_for_path(path)
     if limit is not None:
         now = time.monotonic()
@@ -95,18 +112,22 @@ async def security_and_rate_limit_middleware(request: Request, call_next):
     response = await call_next(request)
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "DENY")
-    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
     response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
-    if _is_prod:
+    response.headers.setdefault("X-Permitted-Cross-Domain-Policies", "none")
+    response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
+    if _is_production():
         response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
-    if path.startswith("/api/settings/"):
-        response.headers["Cache-Control"] = "no-store"
+    if path.startswith(("/api/settings/", "/api/health", "/api/db/")):
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
     return response
 
 
 # Configurable CORS for local dev (Vite :5173/:8080) and UrbanFlow Vercel origins (added last so headers apply to errors too)
 _raw_cors = os.getenv("CORS_ORIGINS", "*").strip()
 _cors_origins = [o.strip().rstrip("/") for o in _raw_cors.split(",") if o.strip()] or ["*"]
+if _is_prod:
+    _cors_origins = [o for o in _cors_origins if o != "*"] or ["https://urbonflow.vercel.app"]
 _raw_cors_regex = os.getenv("CORS_ORIGIN_REGEX", "").strip()
 _cors_origin_regex = _raw_cors_regex or (
     r"^https://urbonflow(?:-[a-zA-Z0-9-]+)?\.vercel\.app$" if "*" not in _cors_origins else None
@@ -118,8 +139,8 @@ app.add_middleware(
     allow_origins=_cors_origins,
     allow_origin_regex=_cors_origin_regex,
     allow_credentials=_allow_creds,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Accept", "Content-Type", "Origin"],
 )
 
 
@@ -144,7 +165,14 @@ class GoogleKeyRequest(BaseModel):
 
 @app.get("/")
 def root():
+    if _is_production():
+        return {
+            "service": "UrbanFlow AI Backend",
+            "status": "online",
+            "version": "1.1.0",
+        }
     endpoints = {
+        "docs": "/docs",
         "health": "/api/health",
         "db_status": "/api/db/status",
         "corridors": "/api/corridors",
@@ -165,8 +193,6 @@ def root():
         "settings_tomtom": "/api/settings/tomtom",
         "settings_google": "/api/settings/google",
     }
-    if not _is_prod:
-        endpoints = {"docs": "/docs", **endpoints}
     return {
         "service": "UrbanFlow AI Backend",
         "status": "online",
@@ -177,8 +203,18 @@ def root():
 
 @app.get("/api/health")
 def health_check():
-    """Render health check endpoint reporting model, Supabase, and optional map API status."""
+    """Render health check endpoint reporting model and storage availability safely."""
     supa = supabase_service.health_check()
+    if _is_production():
+        return {
+            "status": "ok",
+            "model_ready": ml_service.is_model_ready(),
+            "supabase": {
+                "connected": bool(supa.get("connected")),
+                "mode": supa.get("mode", "local_fallback"),
+            },
+            "routing_default": "OpenStreetMap (Nominatim + OSRM) + ST-GNN",
+        }
     return {
         "status": "ok",
         "environment": os.getenv("ENVIRONMENT", "development"),
@@ -192,8 +228,15 @@ def health_check():
 
 @app.get("/api/db/status")
 def get_database_status():
-    """Inspect Supabase connection status and table row counts."""
-    return supabase_service.get_status()
+    """Inspect Supabase connection status and table row counts without leaking secrets or error details."""
+    st = supabase_service.get_status()
+    if _is_production():
+        return {
+            "connected": bool(st.get("connected")),
+            "mode": st.get("mode", "local_fallback"),
+            "tables": st.get("tables", {}),
+        }
+    return st
 
 
 def _local_corridors_payload():
@@ -279,8 +322,8 @@ def get_observations(
     area: Optional[str] = Query(None, max_length=16, description="Optional corridor code filter (HEB..KRP)"),
     weather: Optional[str] = Query(None, max_length=24, description="Optional filter: clear, cloudy, light_rain, heavy_rain"),
     incident_only: bool = Query(False, description="When true, return only incident rows"),
-    limit: int = Query(50, ge=1, le=500, description="Max rows to return"),
-    offset: int = Query(0, ge=0, description="Pagination offset"),
+    limit: int = Query(50, ge=1, le=200, description="Max rows to return"),
+    offset: int = Query(0, ge=0, le=25000, description="Pagination offset"),
 ):
     """Return historical traffic observations from Supabase (or cached local CSV fallback)."""
     remote = supabase_service.fetch_observations(
@@ -588,12 +631,15 @@ def get_hourly_profile(area: str = Query("ALL", max_length=16, description="ALL 
 def get_model_metrics():
     payload = ml_service.get_model_metrics_payload()
     if payload:
+        dataset = dict(payload.get("dataset") or {})
+        dataset.pop("source_file", None)
+        dataset.pop("unified_file", None)
         return {
             **payload.get("ui_metrics", {}),
             "model_name": payload.get("model_name"),
             "trained_at": payload.get("trained_at"),
             "training_duration_sec": payload.get("training_duration_sec"),
-            "dataset": payload.get("dataset"),
+            "dataset": dataset,
             "architecture": payload.get("architecture"),
             "evaluation": payload.get("evaluation"),
             "baselines": payload.get("baselines"),
@@ -810,8 +856,10 @@ def calculate_routes_endpoint(
 @app.get("/api/settings/tomtom")
 def get_tomtom_settings():
     """
-    Check if a TomTom API key is active without disclosing key characters.
+    Check if a TomTom API key is active (disabled in production to hide provider config).
     """
+    if _is_production():
+        raise HTTPException(status_code=403, detail="Settings inspection is disabled in production.")
     key = tomtom_service.get_api_key()
     return {
         "configured": bool(key),
@@ -824,10 +872,10 @@ def save_tomtom_key(req: TomTomKeyRequest):
     """
     Save or update TomTom API Key dynamically in backend environment (development only).
     """
-    if os.getenv("ENVIRONMENT", "development").lower() == "production":
+    if _is_production():
         raise HTTPException(
             status_code=403,
-            detail="Updating API keys via HTTP is disabled in production. Configure TOMTOM_API_KEY in Render Dashboard.",
+            detail="Updating API keys via HTTP is disabled in production.",
         )
     try:
         return tomtom_service.set_api_key(req.api_key)
@@ -838,8 +886,10 @@ def save_tomtom_key(req: TomTomKeyRequest):
 @app.get("/api/settings/google")
 def get_google_settings():
     """
-    Check if a Google Location / Maps API key is configured without disclosing key characters.
+    Check if a Google Location / Maps API key is configured (disabled in production to hide provider config).
     """
+    if _is_production():
+        raise HTTPException(status_code=403, detail="Settings inspection is disabled in production.")
     key = google_service.get_google_api_key()
     return {
         "configured": bool(key),
@@ -852,10 +902,10 @@ def save_google_key(req: GoogleKeyRequest):
     """
     Save or update Google Maps & Location API Key dynamically in backend environment (development only).
     """
-    if os.getenv("ENVIRONMENT", "development").lower() == "production":
+    if _is_production():
         raise HTTPException(
             status_code=403,
-            detail="Updating API keys via HTTP is disabled in production. Configure GOOGLE_MAPS_API_KEY in Render Dashboard.",
+            detail="Updating API keys via HTTP is disabled in production.",
         )
     try:
         return google_service.set_google_api_key(req.api_key)
@@ -879,7 +929,7 @@ def get_map_tile(
     if key and z <= 18:
         try:
             url = f"https://api.tomtom.com/map/1/tile/basic/main/{z}/{x}/{y}.png?key={key}"
-            res = requests.get(url, timeout=3)
+            res = requests.get(url, timeout=3, allow_redirects=False)
             if res.status_code in (401, 403):
                 tomtom_service.mark_key_denied(key)
             elif res.status_code == 200 and len(res.content) > 500:
@@ -891,7 +941,7 @@ def get_map_tile(
     if z <= 19:
         try:
             osm_url = f"https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-            res = requests.get(osm_url, headers={"User-Agent": "UrbanFlow-TrafficEngine/1.0"}, timeout=4)
+            res = requests.get(osm_url, headers={"User-Agent": "UrbanFlow-TrafficEngine/1.0"}, timeout=4, allow_redirects=False)
             if res.status_code == 200 and len(res.content) > 500:
                 return Response(content=res.content, media_type="image/png")
         except Exception:
@@ -904,7 +954,7 @@ def get_map_tile(
     safe_y = y // safe_factor
     esri_url = f"https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{safe_z}/{safe_y}/{safe_x}"
     try:
-        res = requests.get(esri_url, timeout=4)
+        res = requests.get(esri_url, timeout=4, allow_redirects=False)
         if res.status_code == 200:
             return Response(content=res.content, media_type="image/png")
     except Exception:

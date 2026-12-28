@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, Database, Server, Cpu, Map, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
-import { API_ORIGIN, getHealthStatus, getDbStatus } from '../services/api';
+import { getHealthStatus, getDbStatus } from '../services/api';
 
 export default function SystemDiagnosticsModal({ isOpen, onClose, initialHealth }) {
   const [health, setHealth] = useState(initialHealth);
@@ -55,7 +55,7 @@ export default function SystemDiagnosticsModal({ isOpen, onClose, initialHealth 
             </div>
             <div>
               <h3 className="text-base font-bold text-uf-chrome-ink">System &amp; Database Diagnostics</h3>
-              <p className="text-[11px] font-mono text-uf-chrome-muted truncate max-w-[260px]">{API_ORIGIN}</p>
+              <p className="text-[11px] font-mono text-uf-chrome-muted truncate max-w-[260px]">ST-GNN Inference &amp; Telemetry</p>
             </div>
           </div>
           <div className="flex items-center gap-1.5">
@@ -95,7 +95,7 @@ export default function SystemDiagnosticsModal({ isOpen, onClose, initialHealth 
               </div>
               <p className="text-sm font-extrabold">{isBackendOk ? 'Online' : 'Offline / Waking'}</p>
               <p className="text-[10px] font-mono text-uf-muted mt-0.5">
-                Env: {health?.environment || 'unknown'}
+                Status: {isBackendOk ? 'Operational' : 'Standby'}
               </p>
             </div>
 

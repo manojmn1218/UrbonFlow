@@ -70,8 +70,10 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
         setRetrainError('Retraining completed without updated metrics.');
       }
     } catch (err) {
-      console.warn('Model retraining failed:', err);
-      setRetrainError('Unable to retrain right now. On Render Free Tier, run python backend/train_model.py locally.');
+      if (import.meta.env.DEV) {
+        console.warn('Model retraining failed:', err);
+      }
+      setRetrainError('On-demand retraining is disabled in production; pre-trained ST-GNN weights remain active.');
     } finally {
       setIsRetraining(false);
     }

@@ -116,14 +116,44 @@ class UrbanFlowBackendTests(unittest.TestCase):
                 self.assertEqual(rt["duration_min"], min_dur)
 
     def test_production_guards_block_mutating_endpoints(self):
+        import supabase_service
+
         prev_env = os.environ.get("ENVIRONMENT")
         prev_allow = os.environ.get("ALLOW_PROD_RETRAIN")
+        prev_supa_url = os.environ.get("SUPABASE_URL")
         try:
             os.environ["ENVIRONMENT"] = "production"
             os.environ["ALLOW_PROD_RETRAIN"] = "false"
+
+            # Mutating & settings endpoints blocked in production
             self.assertEqual(self.client.post("/api/model/train").status_code, 403)
+            self.assertEqual(self.client.get("/api/settings/tomtom").status_code, 403)
             self.assertEqual(self.client.post("/api/settings/tomtom", json={"api_key": "fake"}).status_code, 403)
+            self.assertEqual(self.client.get("/api/settings/google").status_code, 403)
             self.assertEqual(self.client.post("/api/settings/google", json={"api_key": "fake"}).status_code, 403)
+
+            # Root, health & db status hide internal discovery/provider flags in production
+            r_root = self.client.get("/")
+            self.assertEqual(r_root.status_code, 200)
+            self.assertNotIn("endpoints", r_root.json())
+
+            r_h = self.client.get("/api/health")
+            self.assertEqual(r_h.status_code, 200)
+            hb = r_h.json()
+            self.assertNotIn("environment", hb)
+            self.assertNotIn("google_maps_configured", hb)
+            self.assertNotIn("tomtom_configured", hb)
+            self.assertNotIn("error", hb.get("supabase", {}))
+            self.assertIn("max-age=31536000", r_h.headers.get("strict-transport-security", ""))
+
+            r_db = self.client.get("/api/db/status")
+            self.assertEqual(r_db.status_code, 200)
+            self.assertNotIn("error", r_db.json())
+            self.assertNotIn("configured", r_db.json())
+
+            # Enforce HTTPS Supabase URLs in production
+            os.environ["SUPABASE_URL"] = "http://insecure.supabase.co"
+            self.assertEqual(supabase_service.get_supabase_url(), "")
         finally:
             if prev_env is None:
                 os.environ.pop("ENVIRONMENT", None)
@@ -133,6 +163,10 @@ class UrbanFlowBackendTests(unittest.TestCase):
                 os.environ.pop("ALLOW_PROD_RETRAIN", None)
             else:
                 os.environ["ALLOW_PROD_RETRAIN"] = prev_allow
+            if prev_supa_url is None:
+                os.environ.pop("SUPABASE_URL", None)
+            else:
+                os.environ["SUPABASE_URL"] = prev_supa_url
 
     def test_cors_preflight(self):
         for origin in ("https://urbonflow.vercel.app", "https://urbonflow-git-main-demo.vercel.app"):
@@ -253,7 +287,18 @@ class UrbanFlowBackendTests(unittest.TestCase):
             self.assertNotIn("write_enabled", r_h.json().get("supabase", {}))
             self.assertEqual(r_h.headers.get("x-content-type-options"), "nosniff")
             self.assertEqual(r_h.headers.get("x-frame-options"), "DENY")
+            self.assertEqual(r_h.headers.get("referrer-policy"), "no-referrer")
+            self.assertEqual(r_h.headers.get("x-permitted-cross-domain-policies"), "none")
+            self.assertEqual(r_h.headers.get("cross-origin-opener-policy"), "same-origin")
             self.assertIn("no-store", r_tt.headers.get("cache-control", ""))
+            self.assertIn("no-store", r_h.headers.get("cache-control", ""))
+
+            # Internal CSV file paths are stripped from /api/model/metrics dataset metadata
+            r_metrics = self.client.get("/api/model/metrics")
+            self.assertEqual(r_metrics.status_code, 200)
+            ds = r_metrics.json().get("dataset", {})
+            self.assertNotIn("source_file", ds)
+            self.assertNotIn("unified_file", ds)
         finally:
             if prev_tt is None:
                 os.environ.pop("TOMTOM_API_KEY", None)
@@ -270,9 +315,20 @@ class UrbanFlowBackendTests(unittest.TestCase):
         self.assertEqual(self.client.get("/api/map/tile/25/0/0.png").status_code, 422)
         self.assertEqual(self.client.get("/api/map/tile/2/99/0.png").status_code, 400)
 
-        # Reject invalid horizon / sensor_id patterns and newline injection in keys
+        # Reject invalid horizon / sensor_id patterns, query DoS, oversized headers, and key injection
         self.assertEqual(self.client.get("/api/predict?sensor_id=SN-402&horizon=999m").status_code, 422)
         self.assertEqual(self.client.get("/api/sensors/bad$id").status_code, 422)
+        self.assertEqual(self.client.get("/api/observations?limit=201").status_code, 422)
+        self.assertEqual(self.client.get("/api/observations?offset=999999").status_code, 422)
+        self.assertEqual(self.client.get("/api/kpi?" + ("a=1&" * 140)).status_code, 400)
+        self.assertEqual(
+            self.client.post(
+                "/api/predict",
+                headers={"Content-Type": "application/json"},
+                content='{"sensor_id":"SN-402","horizon":"15m","pad":"' + ("x" * 20000) + '"}',
+            ).status_code,
+            413,
+        )
 
         prev_env = os.environ.get("ENVIRONMENT")
         try:
