@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Cpu, TrendingUp, TrendingDown, Sparkles, RotateCw, ArrowRight } from 'lucide-react';
+import { Cpu, TrendingUp, TrendingDown, Sliders, RotateCw } from 'lucide-react';
 import { getLocationTraffic } from '../services/api';
 import { generateLocationTelemetry } from '../services/trafficGenerator';
 
@@ -121,26 +121,25 @@ export default function CompactAiWorkbench({
 
         <div className="mt-4 p-3 rounded-xl bg-uf-warn-bg/45 border border-uf-accent/30">
           <div className="flex items-center gap-1.5 text-uf-accent font-bold text-xs mb-0.5">
-            <Sparkles className="w-3.5 h-3.5 text-uf-accent" />
-            <span>Autonomous Mitigation:</span>
+            <Sliders className="w-3.5 h-3.5 text-uf-accent" />
+            <span>Recommended Signal Action:</span>
           </div>
           <p className="text-[11px] text-uf-ink leading-snug font-medium">
-            "{pred.action}"
+            {pred.action}
           </p>
         </div>
       </div>
 
       <div className="pt-3 border-t border-uf-border/70 flex items-center justify-between text-xs mt-4">
         <span className="text-uf-muted font-mono text-[10px] truncate max-w-[180px]">
-          {currentLocation?.dataSource || "Real-Time Telemetry"}
+          {currentLocation?.dataSource || "ST-GNN Corridor Feed"}
         </span>
         <button
           type="button"
           onClick={onOpenFullPredictions}
-          className="text-xs font-bold text-uf-accent hover:text-uf-accent flex items-center gap-1 whitespace-nowrap cursor-pointer"
+          className="text-xs font-bold text-uf-accent hover:underline flex items-center gap-1 whitespace-nowrap cursor-pointer"
         >
-          <span>Deep Forecast Studio</span>
-          <ArrowRight className="w-3.5 h-3.5" />
+          <span>Open Forecast Studio</span>
         </button>
       </div>
     </div>

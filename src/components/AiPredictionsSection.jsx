@@ -6,7 +6,6 @@ import {
   TrendingDown, 
   ShieldCheck, 
   AlertOctagon, 
-  Sparkles, 
   RotateCw, 
   Sliders, 
   CheckCircle2, 
@@ -228,7 +227,7 @@ export default function AiPredictionsSection({
             <div className="flex items-baseline gap-2">
               <span className="text-uf-h1 font-mono text-uf-ink">{pred.confidence}%</span>
             </div>
-            <p className="text-[11px] text-uf-muted mt-2">Bayesian ensemble variance &lt; 1.2%</p>
+            <p className="text-[11px] text-uf-muted mt-2">Spatial-temporal GRU with graph diffusion</p>
           </div>
 
           <div className="p-4 rounded-xl glass-well">
@@ -246,16 +245,13 @@ export default function AiPredictionsSection({
         </div>
 
         <div className="mt-4 p-4 rounded-xl noir-velvet flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-start gap-2.5">
+          <div className="flex items-start gap-3">
             <div className="p-2 rounded-lg bg-uf-accent/15 text-uf-accent border border-uf-accent/45 shadow-sm mt-0.5">
-              <Sparkles className="w-3.5 h-3.5 text-uf-accent" />
+              <ShieldCheck className="w-4 h-4 text-uf-accent" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] font-bold uppercase tracking-widest text-uf-accent">AI Prescriptive Recommendation</span>
-                <span className="text-[10px] bg-uf-chrome-well text-uf-chrome-ink border border-uf-chrome-border font-mono px-1.5 py-0.5 rounded font-semibold">Autonomous Level 3</span>
-              </div>
-              <p className="text-xs font-medium text-uf-chrome-ink mt-0.5">"{pred.action}"</p>
+              <span className="text-xs font-bold text-uf-accent block">Corridor Operational Guidance</span>
+              <p className="text-xs font-medium text-uf-chrome-ink mt-0.5">{pred.action}</p>
             </div>
           </div>
           <button
@@ -297,8 +293,8 @@ export default function AiPredictionsSection({
               ))}
             </div>
             <div className="mt-4 pt-3 border-t border-uf-border/60 flex items-center justify-between text-[11px] text-uf-muted">
-              <span>Spatial Graph Weight: <strong className="text-uf-ink">0.84</strong></span>
-              <span>Periodicity Fit: <strong className="text-uf-ink">0.92</strong></span>
+              <span>6-Step Sequence Window</span>
+              <span>8-Corridor Spatial Graph</span>
             </div>
           </div>
 
@@ -357,8 +353,8 @@ export default function AiPredictionsSection({
                 <Layers className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-uf-ink">Autonomous Mitigation Policy Simulation Deck</h3>
-                <p className="text-[11px] text-uf-muted">Real-time scenario testing for automated signal and flow intervention</p>
+                <h3 className="text-sm font-bold text-uf-ink">Mitigation Policy Simulation Deck</h3>
+                <p className="text-[11px] text-uf-muted">Toggle corridor interventions for {shortName} below or customize parameters in the simulator</p>
               </div>
             </div>
             <div className="flex items-center gap-2 text-xs">
@@ -380,19 +376,15 @@ export default function AiPredictionsSection({
               }`}
             >
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-uf-muted">Strategy #1</span>
-                <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded ${
+                <span className="text-[11px] font-semibold text-uf-muted">Signal Control</span>
+                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
                   activePolicies.greenWave ? 'bg-emerald-700 text-[#FFFFFF]' : 'bg-uf-elevated text-uf-muted'
                 }`}>
                   {activePolicies.greenWave ? 'Engaged' : 'Standby'}
                 </span>
               </div>
               <h4 className="text-xs font-bold text-uf-ink">Coordinated Green Wave</h4>
-              <p className="text-[10px] text-uf-muted mt-1">Extends phase timing by +14s along primary arterial to dissipate platoons.</p>
-              <div className="mt-2 pt-2 border-t border-uf-border/60 flex items-center justify-between text-[11px]">
-                <span className="text-uf-muted">Queue Delay</span>
-                <span className="font-mono font-bold text-uf-ok-ink">-24% Drop</span>
-              </div>
+              <p className="text-[11px] text-uf-muted mt-1">Synchronizes consecutive signal green phases along {shortName} to reduce queue stops.</p>
             </div>
 
             {/* Policy 2: VSL Dynamic Speed */}
@@ -405,19 +397,15 @@ export default function AiPredictionsSection({
               }`}
             >
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-uf-muted">Strategy #2</span>
-                <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded ${
+                <span className="text-[11px] font-semibold text-uf-muted">Speed Pacing</span>
+                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
                   activePolicies.vsl ? 'bg-emerald-700 text-[#FFFFFF]' : 'bg-uf-elevated text-uf-muted'
                 }`}>
                   {activePolicies.vsl ? 'Engaged' : 'Standby'}
                 </span>
               </div>
               <h4 className="text-xs font-bold text-uf-ink">Dynamic Speed Harmonization</h4>
-              <p className="text-[10px] text-uf-muted mt-1">Harmonizes inbound speed to 45 km/h to prevent shockwave propagation.</p>
-              <div className="mt-2 pt-2 border-t border-uf-border/60 flex items-center justify-between text-[11px]">
-                <span className="text-uf-muted">Shockwave Risk</span>
-                <span className="font-mono font-bold text-uf-ok-ink">-88% Mitigated</span>
-              </div>
+              <p className="text-[11px] text-uf-muted mt-1">Moderates inbound flow speeds ahead of bottlenecks to stabilize corridor headway.</p>
             </div>
 
             {/* Policy 3: Ramp Metering */}
@@ -430,19 +418,15 @@ export default function AiPredictionsSection({
               }`}
             >
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-uf-muted">Strategy #3</span>
-                <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded ${
+                <span className="text-[11px] font-semibold text-uf-muted">Merge Regulation</span>
+                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
                   activePolicies.rampMetering ? 'bg-emerald-700 text-[#FFFFFF]' : 'bg-uf-elevated text-uf-muted'
                 }`}>
                   {activePolicies.rampMetering ? 'Engaged' : 'Standby'}
                 </span>
               </div>
               <h4 className="text-xs font-bold text-uf-ink">Adaptive Ramp Metering</h4>
-              <p className="text-[10px] text-uf-muted mt-1">Regulates merge ingress to 16 veh/min to preserve expressway capacity.</p>
-              <div className="mt-2 pt-2 border-t border-uf-border/60 flex items-center justify-between text-[11px]">
-                <span className="text-uf-muted">Mainline Speed</span>
-                <span className="font-mono font-bold text-uf-ok-ink">+8.2 km/h</span>
-              </div>
+              <p className="text-[11px] text-uf-muted mt-1">Meters slip-lane and feeder entry rates during saturated peak-hour occupancy.</p>
             </div>
 
             {/* Policy 4: Corridor Diversion */}
@@ -455,19 +439,15 @@ export default function AiPredictionsSection({
               }`}
             >
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-uf-muted">Strategy #4</span>
-                <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded ${
+                <span className="text-[11px] font-semibold text-uf-muted">Load Balancing</span>
+                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
                   activePolicies.corridorDiversion ? 'bg-emerald-700 text-[#FFFFFF]' : 'bg-uf-elevated text-uf-muted'
                 }`}>
                   {activePolicies.corridorDiversion ? 'Engaged' : 'Standby'}
                 </span>
               </div>
               <h4 className="text-xs font-bold text-uf-ink">VMS Corridor Diversion</h4>
-              <p className="text-[10px] text-uf-muted mt-1">Re-routes 14% of non-local through traffic via dynamic digital signs.</p>
-              <div className="mt-2 pt-2 border-t border-uf-border/60 flex items-center justify-between text-[11px]">
-                <span className="text-uf-muted">Corridor Load</span>
-                <span className="font-mono font-bold text-uf-ok-ink">-18% Volume</span>
-              </div>
+              <p className="text-[11px] text-uf-muted mt-1">Guides through-traffic onto parallel lower-saturation arterial links via advisory signage.</p>
             </div>
           </div>
         </div>

@@ -344,14 +344,6 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 52px -14px rgba(0, 0, 0, 0.80);
 }
 
-/* Specular Rim Glow utility */
-.uf-ambient-orb {
-  pointer-events: none;
-  border-radius: 9999px;
-  filter: blur(76px);
-  transform: translate3d(0, 0, 0);
-}
-
 .canvas-dots {
   background-image: radial-gradient(rgb(var(--uf-accent) / 0.20) 1px, transparent 1px);
   background-size: 26px 26px;

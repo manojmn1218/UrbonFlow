@@ -15,32 +15,23 @@ const PIPELINE_STEPS = [
   {
     index: 0,
     id: 'overview',
-    number: '01',
-    phase: 'DATA INGESTION',
     title: 'Overview Deck',
-    subtitle: 'City Sensor Feeds & KPIs',
+    subtitle: 'Corridor telemetry and KPIs',
     icon: LayoutDashboard,
-    badge: 'Live Operations'
   },
   {
     index: 1,
     id: 'traffic_map',
-    number: '02',
-    phase: 'SPATIAL GIS',
     title: 'Live GIS Map',
-    subtitle: 'Point A → B Routing & Flow',
+    subtitle: 'Point A → B routing and flow',
     icon: Map,
-    badge: 'Real-Time Vector'
   },
   {
     index: 2,
     id: 'ai_studio',
-    number: '03',
-    phase: 'DEEP INTELLIGENCE',
     title: 'AI Studio & Analytics',
-    subtitle: 'Forecasting, Heatmaps & Validation',
+    subtitle: 'Forecasting, heatmaps, and model checks',
     icon: Cpu,
-    badge: 'Neural Engine'
   }
 ];
 
@@ -58,11 +49,11 @@ export default function PipelineFlowchartNav({
           <div className="p-1 rounded-lg bg-uf-card/95 text-uf-accent border border-uf-accent/35 shadow-2xs">
             <Workflow className="w-3.5 h-3.5" />
           </div>
-          <span className="text-uf-eyebrow uppercase text-uf-ink">
-            AI Traffic Engineering Pipeline
+          <span className="text-xs font-bold tracking-tight text-uf-ink">
+            Traffic Engineering Pipeline
           </span>
-          <span className="text-uf-caption text-uf-muted font-mono hidden md:inline">
-            • City Ingestion → Spatial GIS Routing → Deep Intelligence
+          <span className="text-uf-caption text-uf-muted hidden md:inline">
+            Telemetry to GIS Routing to Neural Forecasting
           </span>
         </div>
 
@@ -142,17 +133,8 @@ export default function PipelineFlowchartNav({
                       }
                     `}
                   >
-                    {/* Top Phase Ribbon */}
-                    <div className="flex items-center justify-between mb-1">
-                      <span className={`text-[10px] font-mono font-bold tracking-widest uppercase ${
-                        isActive ? 'text-uf-accent' : isCompleted ? 'text-uf-ok-ink' : 'text-uf-accent'
-                      }`}>
-                        STEP {step.number} • {step.phase}
-                      </span>
-                    </div>
-
                     {/* Step Title & Icon */}
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-3">
                       <div className={`p-2 rounded-xl shrink-0 transition-all ${
                         isActive 
                           ? 'bg-uf-accent/15 text-uf-accent border border-uf-accent/50' 

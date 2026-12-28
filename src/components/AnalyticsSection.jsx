@@ -5,10 +5,6 @@ import {
   Flame, 
   Activity,
   Grid,
-  Truck,
-  Bus,
-  Car,
-  Fuel,
   CheckCircle2
 } from 'lucide-react';
 import UnifiedSearchBar from './UnifiedSearchBar';
@@ -38,6 +34,20 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
   }));
   const hotspots = currentLocation?.hotspots || [];
   const shortName = currentLocation?.shortName || "Selected Area";
+
+  const bucketStats = (hoursList) => {
+    const matches = hourlyTrend.filter((h) => hoursList.includes(parseInt(String(h.hour).split(':')[0], 10)));
+    const source = matches.length > 0 ? matches : hourlyTrend;
+    if (!source.length) return { avgSpeed: 40, avgCong: 35 };
+    const avgSpeed = Math.round((source.reduce((sum, x) => sum + (x.speed || 0), 0) / source.length) * 10) / 10;
+    const avgCong = Math.round(source.reduce((sum, x) => sum + (x.congestion || 0), 0) / source.length);
+    return { avgSpeed, avgCong };
+  };
+
+  const morningBucket = bucketStats([6, 7, 8, 9, 10]);
+  const middayBucket = bucketStats([11, 12, 13, 14, 15]);
+  const eveningBucket = bucketStats([16, 17, 18, 19, 20]);
+  const nightBucket = bucketStats([21, 22, 23, 0, 1, 2, 3, 4, 5]);
 
   const totalPoints = hourlyTrend.length || 12;
   const stepX = (680 - 60) / (totalPoints - 1 || 1);
@@ -74,7 +84,7 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
               Urban Flow Analytics & Trend Intelligence — {shortName}
             </h2>
             <p className="text-uf-caption text-uf-muted">
-              Real-time traffic curves, diurnal commuter surges, and spatial bottleneck rankings for {currentLocation?.name}
+              Traffic speed curves, diurnal surges, and bottleneck rankings for {currentLocation?.name}
             </p>
           </div>
         </div>
@@ -88,7 +98,7 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
                 activeRange === range ? 'bg-uf-cta text-uf-cta-ink shadow-xs font-bold' : 'text-uf-muted hover:text-uf-ink'
               }`}
             >
-              {range === '24h' ? '24h Real-Time' : range === '7d' ? '7-Day Benchmark' : 'Weekend Profile'}
+              {range === '24h' ? '24h Profile' : range === '7d' ? '7-Day Benchmark' : 'Weekend Profile'}
             </button>
           ))}
         </div>
@@ -329,7 +339,7 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
                       <tr key={route.id || rIdx} className="hover:bg-uf-well transition-colors">
                         <td className="py-2.5 pr-2">
                           <span className="font-bold text-uf-ink block text-xs truncate max-w-[170px]">{route.name}</span>
-                          <span className="text-[10px] text-uf-muted">{route.speed} km/h • {route.delay || 'Normal'}</span>
+                          <span className="text-[11px] text-uf-muted">{route.speed} km/h ({route.delay || 'Normal'})</span>
                         </td>
                         <td className="py-2.5 px-2 text-center">
                           <span className={`inline-block px-2 py-1 rounded-lg font-mono font-bold text-xs border ${getCellBadge(morningCong)}`}>
@@ -365,97 +375,55 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
           </div>
         </div>
 
-        {/* Right: Multimodal Fleet Distribution & Carbon Efficiency (5 Cols) */}
-        <div className="lg:col-span-5 luxury-card p-4 sm:p-5 rounded-2xl border border-uf-border shadow-sm flex flex-col justify-between">
+        {/* Right: Corridor Diurnal Window Summary (5 Cols — computed from selected corridor curve) */}
+        <div className="lg:col-span-5 luxury-card p-6 rounded-2xl flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-uf-border/50">
+            <div className="flex items-center justify-between pb-3 mb-4 border-b border-uf-border/50">
               <div className="flex items-center gap-2">
                 <div className="p-2 rounded-xl bg-uf-accent/15 text-uf-accent border border-uf-accent/30 shrink-0">
                   <Activity className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-uf-ink">Multimodal Fleet & Eco Index</h3>
-                  <p className="text-[11px] text-uf-muted">Vehicle mix and fuel optimization metrics</p>
+                  <h3 className="text-sm font-bold text-uf-ink">Diurnal Corridor Window Summary</h3>
+                  <p className="text-[11px] text-uf-muted">Aggregated velocity &amp; congestion across {shortName} periods</p>
                 </div>
               </div>
-              <span className="text-xs font-mono font-bold text-uf-ok-ink">
-                -15.4% Idle
+              <span className="text-xs font-mono font-bold text-uf-accent">
+                {activeRange === 'weekend' ? 'Weekend' : activeRange === '7d' ? '7-Day' : '24h Curve'}
               </span>
             </div>
 
-            <div className="space-y-2.5">
-              <div className="p-2.5 rounded-xl bg-uf-well border border-uf-border/60 flex items-center justify-between text-xs">
-                <div className="flex items-center gap-2.5">
-                  <div className="p-1.5 rounded-lg bg-uf-card/95 text-uf-accent border border-uf-border">
-                    <Car className="w-3.5 h-3.5" />
-                  </div>
+            <div className="space-y-3">
+              {[
+                { label: 'Morning Peak (06:00–10:00)', data: morningBucket },
+                { label: 'Midday Window (11:00–15:00)', data: middayBucket },
+                { label: 'Evening Rush (16:00–20:00)', data: eveningBucket },
+                { label: 'Overnight Flow (21:00–05:00)', data: nightBucket },
+              ].map((win) => (
+                <div key={win.label} className="p-3 rounded-xl glass-well flex items-center justify-between text-xs">
                   <div>
-                    <span className="font-bold text-uf-ink block">Private Passenger Vehicles</span>
-                    <span className="text-[10px] text-uf-muted">Avg 42.4 km/h • 1,420 veh/hr peak</span>
+                    <span className="font-bold text-uf-ink block">{win.label}</span>
+                    <span className="text-[11px] text-uf-muted">Mean corridor congestion {win.data.avgCong}%</span>
+                  </div>
+                  <div className="text-right">
+                    <span className="font-mono font-extrabold text-uf-ink text-sm">{win.data.avgSpeed} km/h</span>
+                    <span className={`text-[11px] font-semibold block ${
+                      win.data.avgCong >= 60 ? 'text-uf-err-ink' : win.data.avgCong >= 35 ? 'text-uf-accent' : 'text-uf-ok-ink'
+                    }`}>
+                      {win.data.avgCong >= 60 ? 'Heavy Load' : win.data.avgCong >= 35 ? 'Moderate' : 'Smooth'}
+                    </span>
                   </div>
                 </div>
-                <div className="text-right">
-                  <span className="font-mono font-extrabold text-uf-ink text-sm">64%</span>
-                  <span className="text-[10px] text-uf-muted block">Volume</span>
-                </div>
-              </div>
-
-              <div className="p-2.5 rounded-xl bg-uf-well border border-uf-border/60 flex items-center justify-between text-xs">
-                <div className="flex items-center gap-2.5">
-                  <div className="p-1.5 rounded-lg bg-uf-card/95 text-uf-accent border border-uf-border">
-                    <Truck className="w-3.5 h-3.5" />
-                  </div>
-                  <div>
-                    <span className="font-bold text-uf-ink block">Commercial Logistics Freight</span>
-                    <span className="text-[10px] text-uf-muted">Avg 34.8 km/h • Off-peak windowed</span>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <span className="font-mono font-extrabold text-uf-accent text-sm">22%</span>
-                  <span className="text-[10px] text-uf-muted block">Volume</span>
-                </div>
-              </div>
-
-              <div className="p-2.5 rounded-xl bg-uf-well border border-uf-border/60 flex items-center justify-between text-xs">
-                <div className="flex items-center gap-2.5">
-                  <div className="p-1.5 rounded-lg bg-uf-card/95 text-uf-ok-ink border border-uf-border">
-                    <Bus className="w-3.5 h-3.5" />
-                  </div>
-                  <div>
-                    <span className="font-bold text-uf-ink block">Public Transit & Micro-Mobility</span>
-                    <span className="text-[10px] text-uf-muted">TSP signal priority headway +18%</span>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <span className="font-mono font-extrabold text-uf-ok-ink text-sm">14%</span>
-                  <span className="text-[10px] text-uf-muted block">Volume</span>
-                </div>
-              </div>
-
-              <div className="p-2.5 rounded-xl bg-uf-ok-bg/45 border border-uf-ok-bdr/45 flex items-center justify-between text-xs">
-                <div className="flex items-center gap-2.5">
-                  <div className="p-1.5 rounded-lg bg-uf-card/95 text-uf-ok-ink border border-uf-ok-bdr/45">
-                    <Fuel className="w-3.5 h-3.5" />
-                  </div>
-                  <div>
-                    <span className="font-bold text-uf-ok-ink block">Stop-and-Go Idle Emissions</span>
-                    <span className="text-[10px] text-uf-ok-ink/80">Pacing saves ~310 kg CO₂ / day</span>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <span className="font-mono font-extrabold text-uf-ok-ink text-sm">-15.4%</span>
-                  <span className="text-[10px] text-uf-ok-ink block">Conserved</span>
-                </div>
-              </div>
+              ))}
             </div>
           </div>
 
-          <div className="mt-3 pt-2.5 border-t border-uf-border/50 flex items-center justify-between text-xs text-uf-muted">
-            <span className="flex items-center gap-1 text-uf-ink">
+          <div className="mt-4 pt-3 border-t border-uf-border/50 flex items-center justify-between text-xs text-uf-muted">
+            <span className="flex items-center gap-1.5 text-uf-ink">
               <CheckCircle2 className="w-3.5 h-3.5 text-uf-ok-ink" />
-              Eco-Wave Transit Priority Active
+              Computed from active {shortName} curve
             </span>
-            <span className="font-mono text-[11px] text-uf-muted">EPA Modeled</span>
+            <span className="font-mono text-[11px] text-uf-muted">{currentLocation?.freeFlowSpeed || 60} km/h free-flow</span>
           </div>
         </div>
       </div>

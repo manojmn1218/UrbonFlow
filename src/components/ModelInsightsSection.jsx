@@ -191,9 +191,9 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
           const Icon = card.icon;
           const TrendIcon = card.trendIcon;
           return (
-            <div key={card.key} className="luxury-card border-t-2 border-t-uf-accent/70 p-4 rounded-2xl hover:-translate-y-0.5 hover:border-uf-accent/45 transition-all">
+            <div key={card.key} className="luxury-card p-4 rounded-2xl hover:-translate-y-0.5 hover:border-uf-accent/45 transition-all">
               <div className="flex items-center justify-between text-xs text-uf-muted mb-2">
-                <span className="text-uf-eyebrow uppercase">{card.label}</span>
+                <span className="font-semibold">{card.label}</span>
                 <Icon className="w-3.5 h-3.5 text-uf-accent" />
               </div>
               <div className="flex items-baseline gap-1.5">
@@ -217,7 +217,7 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
         <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
           <div>
             <h3 className="text-uf-h3 font-bold text-uf-ink">Actual vs Predicted Velocity Trajectory ({shortName})</h3>
-            <p className="text-xs text-uf-muted">Validation against real-time probe telemetry across diurnal cycle</p>
+            <p className="text-xs text-uf-muted">Validation against observed corridor velocity across the 24-hour cycle</p>
           </div>
           <div className="flex items-center gap-3 text-xs">
             <span className="flex items-center gap-1.5 text-uf-ink font-medium"><span className="w-2.5 h-2.5 rounded-full bg-uf-accent"></span>Ground Truth</span>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Activity, CloudRain, Sun, ArrowRight, Loader2, RefreshCw } from 'lucide-react';
+import { Activity, CloudRain, Sun, Loader2, RefreshCw } from 'lucide-react';
 import { getCorridorsSnapshot } from '../services/api';
 import { getLocationTraffic } from '../services/api';
 import { generateLocationTelemetry } from '../services/trafficGenerator';
@@ -171,13 +171,11 @@ export default function CitywideCorridorMatrix({ currentLocation, onLocationChan
 
                 <div className="mt-2 flex items-center justify-between text-[10px] text-uf-muted">
                   <span className="font-mono">{Math.round(c.predicted_volume_15m)} veh/15m</span>
-                  <span className="flex items-center gap-0.5 font-semibold text-uf-accent group-hover:translate-x-0.5 transition-transform">
+                  <span className="flex items-center gap-0.5 font-semibold text-uf-accent group-hover:underline">
                     {jumpingCode === c.code ? (
                       <Loader2 className="w-3 h-3 animate-spin" />
                     ) : (
-                      <>
-                        Focus <ArrowRight className="w-3 h-3" />
-                      </>
+                      'Inspect Corridor'
                     )}
                   </span>
                 </div>

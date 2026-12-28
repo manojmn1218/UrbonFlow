@@ -249,35 +249,16 @@ export default function App() {
           {/* Architectural Gradient Scrim */}
           <div className={`absolute inset-0 ${activeBg.scrim} backdrop-blur-[1px] transition-all duration-700`} />
 
-          {/* Multi-Point Ambient Light Mesh */}
+          {/* Clean Directional Ambient Sheen (no floating blur blobs) */}
           <div
-            className="uf-ambient-orb absolute -top-32 -left-24 w-[480px] h-[480px] transition-opacity duration-700"
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none transition-opacity duration-700"
             style={{
               opacity: bgIntensity === 'subtle' ? 0.35 : bgIntensity === 'vivid' ? 0.85 : 0.6,
               background:
                 theme === 'bright'
-                  ? 'radial-gradient(circle, rgba(37, 99, 235, 0.24) 0%, transparent 70%)'
-                  : 'radial-gradient(circle, rgb(var(--uf-accent) / 0.22) 0%, transparent 70%)',
-            }}
-          />
-          <div
-            className="uf-ambient-orb absolute top-1/3 -right-24 w-[440px] h-[440px] transition-opacity duration-700"
-            style={{
-              opacity: bgIntensity === 'subtle' ? 0.3 : bgIntensity === 'vivid' ? 0.78 : 0.52,
-              background:
-                theme === 'bright'
-                  ? 'radial-gradient(circle, rgba(16, 185, 129, 0.20) 0%, transparent 70%)'
-                  : 'radial-gradient(circle, rgba(16, 185, 129, 0.16) 0%, transparent 70%)',
-            }}
-          />
-          <div
-            className="uf-ambient-orb absolute -bottom-32 left-1/3 w-[520px] h-[420px] transition-opacity duration-700"
-            style={{
-              opacity: bgIntensity === 'subtle' ? 0.25 : bgIntensity === 'vivid' ? 0.72 : 0.45,
-              background:
-                theme === 'bright'
-                  ? 'radial-gradient(circle, rgba(99, 102, 241, 0.18) 0%, transparent 70%)'
-                  : 'radial-gradient(circle, rgb(var(--uf-accent-strong) / 0.22) 0%, transparent 70%)',
+                  ? 'linear-gradient(180deg, rgba(37, 99, 235, 0.07) 0%, transparent 45%, rgba(14, 165, 233, 0.04) 100%)'
+                  : 'linear-gradient(180deg, rgb(var(--uf-accent) / 0.07) 0%, transparent 48%, rgb(var(--uf-accent-strong) / 0.05) 100%)',
             }}
           />
         </div>
@@ -314,18 +295,6 @@ export default function App() {
                   <circle cx="19" cy="7.5" r="2" fill="currentColor" />
                 </svg>
               </div>
-              <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5" aria-hidden="true">
-                <span
-                  className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
-                    isBackendOnline ? 'bg-emerald-400' : 'bg-uf-accent'
-                  }`}
-                ></span>
-                <span
-                  className={`relative inline-flex rounded-full h-2.5 w-2.5 border border-uf-chrome ${
-                    isBackendOnline ? 'bg-emerald-500' : 'bg-uf-accent'
-                  }`}
-                ></span>
-              </span>
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 leading-none">

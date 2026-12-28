@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Cpu, BarChart3, Network, Sparkles } from 'lucide-react';
+import { Cpu, BarChart3, Network } from 'lucide-react';
 import AiPredictionsSection from './AiPredictionsSection';
 import AnalyticsSection from './AnalyticsSection';
 import ModelInsightsSection from './ModelInsightsSection';
@@ -41,31 +41,18 @@ export default function AiStudioSection({
     <div className="w-full">
       {/* Full-Bleed Architectural Studio Hero Band */}
       <section className="w-full uf-hero-band">
-        <div className="absolute inset-0 uf-grid-8 pointer-events-none opacity-75" aria-hidden="true" />
-        <div
-          aria-hidden="true"
-          className="uf-ambient-orb -top-24 -left-16 w-[360px] h-[300px] absolute"
-          style={{ background: 'radial-gradient(circle, rgb(var(--uf-accent) / 0.24) 0%, transparent 70%)' }}
-        />
-        <div
-          aria-hidden="true"
-          className="uf-ambient-orb -bottom-24 right-12 w-[320px] h-[280px] absolute"
-          style={{ background: 'radial-gradient(circle, rgba(16, 185, 129, 0.16) 0%, transparent 70%)' }}
-        />
+        <div className="absolute inset-0 uf-grid-8 pointer-events-none opacity-70" aria-hidden="true" />
         <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="p-2.5 rounded-xl bg-uf-accent/15 text-uf-accent border border-uf-accent/40 shrink-0 shadow-glass-sm">
-              <Sparkles className="w-5 h-5" />
+              <Cpu className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-uf-eyebrow uppercase text-uf-accent block mb-0.5">
-                Stage 03 • Deep Intelligence Studio
-              </span>
               <h2 className="text-uf-h1 text-uf-chrome-ink">
                 AI Intelligence &amp; Analytics Studio
               </h2>
               <p className="text-uf-caption text-uf-chrome-muted mt-0.5">
-                Consolidated neural inference, spatial telemetry heatmaps, and empirical validation
+                Multi-horizon neural forecasting, arterial congestion heatmaps, and test-split model verification
               </p>
             </div>
           </div>

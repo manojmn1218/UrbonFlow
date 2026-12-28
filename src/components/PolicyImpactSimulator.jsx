@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Leaf, Sliders, Sparkles, RotateCcw } from 'lucide-react';
+import { Leaf, Sliders, CheckCircle2, RotateCcw } from 'lucide-react';
 
 export default function PolicyImpactSimulator({ currentLocation }) {
   const [greenWavePct, setGreenWavePct] = useState(40);
@@ -58,7 +58,7 @@ export default function PolicyImpactSimulator({ currentLocation }) {
             onClick={handleOptimalPreset}
             className="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors"
           >
-            <Sparkles className="w-3 h-3" />
+            <CheckCircle2 className="w-3 h-3" />
             Optimal Mix
           </button>
           <button

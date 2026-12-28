@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Search, MapPin, Loader2, X, Sparkles, ChevronRight, ChevronDown } from 'lucide-react';
+import { Search, MapPin, Loader2, X, ChevronRight, ChevronDown } from 'lucide-react';
 import { searchLocations, getLocationTraffic } from '../services/api';
 import { generateLocationTelemetry } from '../services/trafficGenerator';
 import { TRAINED_LOCATIONS, ALL_LOCATIONS, filterTrainedLocations, getSubLocations, mergeSearchResults } from '../services/trainedLocations';
@@ -101,7 +101,7 @@ export default function UnifiedSearchBar({
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 leading-none mb-1">
-                <span className="text-uf-eyebrow uppercase text-uf-muted">Active Corridor</span>
+                <span className="text-xs font-semibold text-uf-muted">Active Area</span>
                 {currentLocation?.lat && (
                   <span className="text-uf-caption font-mono text-uf-muted">
                     ({Number(currentLocation.lat).toFixed(3)}, {Number(currentLocation.lon).toFixed(3)})
@@ -152,8 +152,8 @@ export default function UnifiedSearchBar({
         {/* Visible Quick-Select Trained Locations Strip with Expandable Sub-locations */}
         <div className="flex flex-col gap-2 pt-3 border-t border-uf-border/60">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-uf-eyebrow uppercase text-uf-muted flex items-center gap-1.5 mr-1">
-              <Sparkles className="w-3 h-3 text-uf-accent" />
+            <span className="text-xs font-semibold text-uf-muted flex items-center gap-1.5 mr-1">
+              <MapPin className="w-3.5 h-3.5 text-uf-accent" />
               Trained Nodes ({ALL_LOCATIONS.length}):
             </span>
             {TRAINED_LOCATIONS.map((loc) => {

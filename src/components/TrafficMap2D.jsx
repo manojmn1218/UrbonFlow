@@ -22,7 +22,7 @@ import {
   ChevronDown,
   ChevronUp,
   ChevronRight,
-  Sparkles,
+  Zap,
   Bookmark,
   Copy,
   Check,
@@ -164,9 +164,8 @@ export default function TrafficMap2D({
 
     const targetHtml = `
       <div class="relative flex items-center justify-center">
-        <span class="absolute w-12 h-12 rounded-full bg-blue-500 opacity-30 animate-ping"></span>
-        <span class="absolute w-8 h-8 rounded-full bg-blue-600 opacity-50 animate-pulse"></span>
-        <div class="relative w-9 h-9 rounded-full bg-blue-600 border-2 border-white flex items-center justify-center text-white shadow-xl shadow-blue-500/50 font-mono text-[10px] font-bold">
+        <span class="absolute w-12 h-12 rounded-full bg-blue-500/20 border border-blue-400/35"></span>
+        <div class="relative w-9 h-9 rounded-full bg-blue-600 border-2 border-white flex items-center justify-center text-white shadow-xl shadow-blue-500/40 font-mono text-[10px] font-bold">
           ${escapeHtml(speed)}
         </div>
       </div>
@@ -183,7 +182,7 @@ export default function TrafficMap2D({
       .addTo(map)
       .bindPopup(`
         <div style="min-width: 200px; font-family: sans-serif; padding: 4px; color: rgb(var(--uf-ink));">
-          <span style="font-size: 10px; font-weight: 700; color: rgb(var(--uf-accent)); text-transform: uppercase;">Real-Time Monitored Area</span>
+          <span style="font-size: 10px; font-weight: 700; color: rgb(var(--uf-accent)); text-transform: uppercase;">Monitored Corridor</span>
           <div style="font-weight: 700; font-size: 13px; color: rgb(var(--uf-ink)); margin: 2px 0 6px 0;">${escapeHtml(targetName)}</div>
           <div style="font-size: 11px; color: rgb(var(--uf-muted)); margin-bottom: 6px;">${targetLat.toFixed(4)}, ${targetLon.toFixed(4)}</div>
           <div style="display: flex; justify-content: space-between; font-size: 11px; color: rgb(var(--uf-secondary)); border-top: 1px solid rgb(var(--uf-border)); padding-top: 6px;">
@@ -304,8 +303,8 @@ export default function TrafficMap2D({
         className: 'route-origin-marker',
         html: `
           <div class="relative flex items-center justify-center">
-            <span class="absolute w-8 h-8 rounded-full bg-emerald-500 opacity-40 animate-ping"></span>
-            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-700 border-2 border-white flex items-center justify-center text-white shadow-xl shadow-emerald-700/50 font-black text-xs">
+            <span class="absolute w-10 h-10 rounded-full bg-emerald-500/20 border border-emerald-400/40"></span>
+            <div class="relative w-8 h-8 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-700 border-2 border-white flex items-center justify-center text-white shadow-xl shadow-emerald-700/40 font-black text-xs">
               A
             </div>
           </div>
@@ -331,8 +330,8 @@ export default function TrafficMap2D({
         className: 'route-dest-marker',
         html: `
           <div class="relative flex items-center justify-center">
-            <span class="absolute w-8 h-8 rounded-full bg-rose-500 opacity-40 animate-ping"></span>
-            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-rose-500 to-red-600 border-2 border-white flex items-center justify-center text-white shadow-xl shadow-rose-600/50 font-black text-xs">
+            <span class="absolute w-10 h-10 rounded-full bg-rose-500/20 border border-rose-400/40"></span>
+            <div class="relative w-8 h-8 rounded-full bg-gradient-to-br from-rose-500 to-red-600 border-2 border-white flex items-center justify-center text-white shadow-xl shadow-rose-600/40 font-black text-xs">
               B
             </div>
           </div>
@@ -1707,7 +1706,7 @@ export default function TrafficMap2D({
                       className="py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition-all active:scale-[0.98] cursor-pointer shrink-0"
                       title="Select & sort by fastest low-delay route"
                     >
-                      <Sparkles className="w-3.5 h-3.5" />
+                      <Zap className="w-3.5 h-3.5" />
                       Optimize
                     </button>
                   )}
@@ -1913,8 +1912,8 @@ export default function TrafficMap2D({
           <div className="absolute bottom-4 left-4 z-[400] max-w-xs sm:max-w-sm noir-velvet backdrop-blur-2xl rounded-2xl p-3.5 animate-in fade-in slide-in-from-bottom-2">
             <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-uf-chrome-border">
               <div className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-uf-accent">
+                <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span className="text-xs font-bold text-uf-accent">
                   Target Area Telemetry
                 </span>
               </div>
