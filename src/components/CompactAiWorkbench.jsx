@@ -33,16 +33,16 @@ export default function CompactAiWorkbench({
   const currentSpeed = currentLocation?.currentSpeed || 42.0;
 
   return (
-    <div className="luxury-card rounded-2xl border border-uf-border shadow-xs p-4 flex flex-col">
+    <div className="luxury-card rounded-2xl p-6 flex flex-col">
       <div>
-        <div className="flex items-center justify-between pb-2.5 border-b border-uf-border/70">
-          <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between pb-3 border-b border-uf-border/70">
+          <div className="flex items-center gap-3">
             <div className="p-2 rounded-xl bg-uf-accent/15 text-uf-accent border border-uf-accent/30 shrink-0">
               <Cpu className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-uf-ink tracking-tight">AI Prediction Workbench</h3>
-              <p className="text-[11px] text-uf-muted font-mono">
+              <h3 className="text-uf-h3 font-bold text-uf-ink">AI Prediction Workbench</h3>
+              <p className="text-uf-caption text-uf-muted font-mono">
                 {currentLocation?.isRealtime ? 'TomTom Live Telemetry' : 'PyTorch ST-GNN (8 Nodes)'}
               </p>
             </div>
@@ -75,8 +75,8 @@ export default function CompactAiWorkbench({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 mt-3">
-          <div className="p-2.5 rounded-xl bg-uf-well border border-uf-border">
+        <div className="grid grid-cols-2 gap-4 mt-4">
+          <div className="p-3 rounded-xl glass-well">
             <span className="text-[10px] text-uf-muted font-bold block uppercase tracking-wider">PREDICTED SPEED</span>
             <div className="flex items-baseline gap-1 mt-0.5">
               <span className="text-xl font-extrabold font-mono text-uf-ink tracking-tight">
@@ -98,7 +98,7 @@ export default function CompactAiWorkbench({
             </div>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-uf-well border border-uf-border">
+          <div className="p-3 rounded-xl glass-well">
             <span className="text-[10px] text-uf-muted font-bold block uppercase tracking-wider">CONGESTION INDEX</span>
             <div className="flex items-baseline gap-1 mt-0.5">
               <span className="text-xl font-extrabold font-mono text-uf-ink tracking-tight">
@@ -112,14 +112,14 @@ export default function CompactAiWorkbench({
             </div>
             <div className="w-full bg-uf-elevated rounded-full h-1.5 mt-2 overflow-hidden">
               <div 
-                className={`h-full rounded-full ${pred.congestion > 70 ? 'bg-[#FB7185]' : 'bg-[#0284C7]'}`}
+                className={`h-full rounded-full ${pred.congestion > 70 ? 'bg-[#FB7185]' : 'bg-uf-accent'}`}
                 style={{ width: `${pred.congestion}%` }}
               />
             </div>
           </div>
         </div>
 
-        <div className="mt-2.5 p-2.5 rounded-xl bg-uf-warn-bg/45 border border-uf-accent/30">
+        <div className="mt-4 p-3 rounded-xl bg-uf-warn-bg/45 border border-uf-accent/30">
           <div className="flex items-center gap-1.5 text-uf-accent font-bold text-xs mb-0.5">
             <Sparkles className="w-3.5 h-3.5 text-uf-accent" />
             <span>Autonomous Mitigation:</span>
@@ -130,7 +130,7 @@ export default function CompactAiWorkbench({
         </div>
       </div>
 
-      <div className="pt-2.5 border-t border-uf-border/70 flex items-center justify-between text-xs mt-2.5">
+      <div className="pt-3 border-t border-uf-border/70 flex items-center justify-between text-xs mt-4">
         <span className="text-uf-muted font-mono text-[10px] truncate max-w-[180px]">
           {currentLocation?.dataSource || "Real-Time Telemetry"}
         </span>

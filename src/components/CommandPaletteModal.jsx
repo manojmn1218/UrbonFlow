@@ -83,7 +83,7 @@ export default function CommandPaletteModal({
       className="fixed inset-0 z-50 bg-[#05070B]/75 backdrop-blur-sm flex items-start justify-center pt-24 px-4 animate-in fade-in duration-200"
     >
       <div 
-        className="w-full max-w-xl luxury-card rounded-3xl border border-uf-accent/50 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 text-uf-ink"
+        className="w-full max-w-xl glass-floating rounded-3xl overflow-hidden animate-in zoom-in-95 duration-200 text-uf-ink"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Theme-Aware Search Chrome Bar */}

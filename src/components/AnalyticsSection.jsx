@@ -57,34 +57,35 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
   const congArea = congCoords.length > 0 ? `${congLine} L ${congCoords[congCoords.length - 1].x} 200 L ${congCoords[0].x} 200 Z` : '';
 
   return (
-    <div className="space-y-3.5">
+    <div className="space-y-6">
       {/* Search Header across all pages */}
       <UnifiedSearchBar 
         currentLocation={currentLocation} 
         onLocationChange={onLocationChange} 
       />
 
-      <div className="luxury-card p-3.5 sm:px-4 sm:py-3 rounded-2xl border border-uf-border shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
+      <div className="luxury-card p-4 sm:p-6 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
           <div className="p-2 rounded-xl bg-uf-accent/15 text-uf-accent border border-uf-accent/30 shrink-0">
             <BarChart3 className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-uf-ink tracking-tight">
+            <h2 className="text-uf-h2 text-uf-ink">
               Urban Flow Analytics & Trend Intelligence — {shortName}
             </h2>
-            <p className="text-[11px] text-uf-muted">
+            <p className="text-uf-caption text-uf-muted">
               Real-time traffic curves, diurnal commuter surges, and spatial bottleneck rankings for {currentLocation?.name}
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2 bg-uf-well border border-uf-border/70 p-1 rounded-xl">
+        <div className="flex items-center gap-2 glass-well p-1 rounded-xl">
           {['24h', '7d', 'weekend'].map((range) => (
             <button
               key={range}
+              type="button"
               onClick={() => setActiveRange(range)}
-              className={`px-3 py-1 rounded-lg text-xs font-semibold capitalize transition-all ${
-                activeRange === range ? 'bg-uf-card/95 text-uf-ink shadow-sm font-bold' : 'text-uf-muted hover:text-uf-ink'
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-all cursor-pointer ${
+                activeRange === range ? 'bg-uf-cta text-uf-cta-ink shadow-xs font-bold' : 'text-uf-muted hover:text-uf-ink'
               }`}
             >
               {range === '24h' ? '24h Real-Time' : range === '7d' ? '7-Day Benchmark' : 'Weekend Profile'}
@@ -93,8 +94,8 @@ export default function AnalyticsSection({ currentLocation, onLocationChange }) 
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
-        <div className="lg:col-span-2 luxury-card p-4 sm:p-5 rounded-2xl border border-uf-border shadow-sm flex flex-col justify-between">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 luxury-card p-6 rounded-2xl flex flex-col justify-between">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
             <div>
               <div className="flex items-center gap-2">

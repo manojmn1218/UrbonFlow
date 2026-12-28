@@ -60,15 +60,15 @@ export default function CitywideCorridorMatrix({ currentLocation, onLocationChan
   };
 
   return (
-    <div className="luxury-card p-4 sm:p-5 rounded-2xl border border-uf-border shadow-xs">
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-uf-border/70">
-        <div className="flex items-center gap-2">
+    <div className="luxury-card p-6 rounded-2xl">
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 mb-4 border-b border-uf-border/70">
+        <div className="flex items-center gap-3">
           <div className="p-2 rounded-xl bg-uf-accent/15 text-uf-accent border border-uf-accent/30 shrink-0">
             <Activity className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-uf-ink">Citywide 8-Corridor Live Health Matrix</h3>
-            <p className="text-[11px] text-uf-muted">
+            <h3 className="text-uf-h3 font-bold text-uf-ink">Citywide 8-Corridor Live Health Matrix</h3>
+            <p className="text-uf-caption text-uf-muted">
               Batch ST-GNN +15m forecast across all trained Bengaluru nodes — click any corridor to focus
             </p>
           </div>
@@ -118,7 +118,7 @@ export default function CitywideCorridorMatrix({ currentLocation, onLocationChan
           Connect the FastAPI backend to load live batch ST-GNN corridor forecasts.
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {rows.map((c) => {
             const isActive = (currentLocation?.name || '').toLowerCase().includes(c.name.toLowerCase());
             return (
@@ -126,10 +126,10 @@ export default function CitywideCorridorMatrix({ currentLocation, onLocationChan
                 key={c.code}
                 type="button"
                 onClick={() => handleJump(c)}
-                className={`p-3 rounded-xl border text-left transition-all cursor-pointer group ${
+                className={`p-4 rounded-xl border text-left transition-all cursor-pointer group ${
                   isActive
-                    ? 'bg-uf-warn-bg/45 border-uf-accent ring-1 ring-uf-accent/20'
-                    : 'bg-uf-well border-uf-border hover:bg-uf-card hover:border-uf-accent'
+                    ? 'bg-uf-warn-bg/45 border-uf-accent ring-1 ring-uf-accent/20 shadow-glass-sm'
+                    : 'glass-well hover:bg-uf-card hover:border-uf-accent/60'
                 }`}
               >
                 <div className="flex items-center justify-between gap-1.5 mb-1">
@@ -162,7 +162,7 @@ export default function CitywideCorridorMatrix({ currentLocation, onLocationChan
                       c.congestion_pct >= 70
                         ? 'bg-[#FB7185]'
                         : c.congestion_pct >= 48
-                          ? 'bg-[#0284C7]'
+                          ? 'bg-uf-accent'
                           : 'bg-[#10B981]'
                     }`}
                     style={{ width: `${Math.min(100, c.congestion_pct)}%` }}

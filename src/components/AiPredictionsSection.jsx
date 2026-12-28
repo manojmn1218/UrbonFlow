@@ -113,24 +113,24 @@ export default function AiPredictionsSection({
   const areaPath = points.length > 0 ? `${dPath} L ${points[points.length - 1].x} 110 L ${points[0].x} 110 Z` : '';
 
   return (
-    <div className="space-y-3.5">
+    <div className="space-y-6">
       {/* Search Header across all pages */}
       <UnifiedSearchBar 
         currentLocation={currentLocation} 
         onLocationChange={onLocationChange} 
       />
 
-      <div className="luxury-card rounded-2xl border border-uf-border shadow-sm p-4 sm:p-5">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3.5 border-b border-uf-border/50">
-          <div className="flex items-center gap-2.5">
+      <div className="luxury-card rounded-2xl p-6">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-uf-border/50">
+          <div className="flex items-center gap-3">
             <div className="p-2 rounded-xl bg-uf-accent/15 text-uf-accent border border-uf-accent/30 shrink-0">
               <Cpu className="w-4 h-4" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-uf-ink tracking-tight">AI Predictive Inference Engine</h2>
+                <h2 className="text-uf-h2 text-uf-ink">AI Predictive Inference Engine</h2>
               </div>
-              <p className="text-xs text-uf-muted">
+              <p className="text-uf-caption text-uf-muted">
                 Spatial-Temporal Graph Neural Network (ST-GNN) inference for {currentLocation?.name}
               </p>
             </div>
@@ -157,9 +157,9 @@ export default function AiPredictionsSection({
               type="button"
               onClick={handleRunSimulation}
               disabled={isSimulating}
-              className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#0284C7] hover:from-[#1D4ED8] hover:to-[#0369A1] text-[#FFFFFF] text-xs font-semibold flex items-center gap-2 shadow-sm transition-all disabled:opacity-50 cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-uf-cta hover:opacity-90 text-uf-cta-ink text-xs font-extrabold flex items-center gap-2 shadow-glass-sm transition-all disabled:opacity-50 cursor-pointer"
             >
-              <RotateCw className={`w-3.5 h-3.5 ${isSimulating ? 'animate-spin text-white/80' : ''}`} />
+              <RotateCw className={`w-3.5 h-3.5 ${isSimulating ? 'animate-spin' : ''}`} />
               <span>{isSimulating ? 'Computing...' : 'Recalculate'}</span>
             </button>
           </div>
@@ -177,17 +177,17 @@ export default function AiPredictionsSection({
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mt-3.5">
-          <div className="p-3.5 rounded-xl bg-uf-well backdrop-blur-md border border-uf-border/60 shadow-subtle">
-            <div className="flex items-center justify-between text-xs text-uf-muted mb-1.5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
+          <div className="p-4 rounded-xl glass-well">
+            <div className="flex items-center justify-between text-xs text-uf-muted mb-2">
               <span className="font-medium">Predicted Speed (+{activeHorizon})</span>
               <Clock className="w-3.5 h-3.5 text-uf-accent" />
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-extrabold font-mono text-uf-ink tracking-tight">{pred.speed}</span>
+              <span className="text-uf-h1 font-mono text-uf-ink">{pred.speed}</span>
               <span className="text-xs font-semibold text-uf-muted">km/h</span>
             </div>
-            <div className="flex items-center gap-1.5 mt-1.5 text-xs font-medium">
+            <div className="flex items-center gap-1.5 mt-2 text-xs font-medium">
               {pred.speed < currentSpeed ? (
                 <span className="text-uf-err-ink flex items-center gap-0.5"><TrendingDown className="w-3.5 h-3.5" />{pred.change} drop</span>
               ) : (
@@ -197,13 +197,13 @@ export default function AiPredictionsSection({
             </div>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-uf-well backdrop-blur-md border border-uf-border/60 shadow-subtle">
-            <div className="flex items-center justify-between text-xs text-uf-muted mb-1.5">
+          <div className="p-4 rounded-xl glass-well">
+            <div className="flex items-center justify-between text-xs text-uf-muted mb-2">
               <span className="font-medium">Forecast Congestion</span>
               <AlertOctagon className="w-3.5 h-3.5 text-uf-accent" />
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-extrabold font-mono text-uf-ink tracking-tight">{pred.congestion}%</span>
+              <span className="text-uf-h1 font-mono text-uf-ink">{pred.congestion}%</span>
               <span className={`text-[10px] px-2 py-0.5 rounded-md font-semibold ${
                 pred.congestion > 70 ? 'bg-uf-err-bg/60 text-uf-err-ink' : 'bg-uf-warn-bg/45 text-uf-accent'
               }`}>
@@ -220,32 +220,32 @@ export default function AiPredictionsSection({
             </div>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-uf-well backdrop-blur-md border border-uf-border/60 shadow-subtle">
-            <div className="flex items-center justify-between text-xs text-uf-muted mb-1.5">
+          <div className="p-4 rounded-xl glass-well">
+            <div className="flex items-center justify-between text-xs text-uf-muted mb-2">
               <span className="font-medium">Model Confidence</span>
               <ShieldCheck className="w-3.5 h-3.5 text-uf-ok-ink" />
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-extrabold font-mono text-uf-ink tracking-tight">{pred.confidence}%</span>
+              <span className="text-uf-h1 font-mono text-uf-ink">{pred.confidence}%</span>
             </div>
-            <p className="text-[10px] text-uf-muted mt-1.5">Bayesian ensemble variance &lt; 1.2%</p>
+            <p className="text-[11px] text-uf-muted mt-2">Bayesian ensemble variance &lt; 1.2%</p>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-uf-well backdrop-blur-md border border-uf-border/60 shadow-subtle">
-            <div className="flex items-center justify-between text-xs text-uf-muted mb-1.5">
+          <div className="p-4 rounded-xl glass-well">
+            <div className="flex items-center justify-between text-xs text-uf-muted mb-2">
               <span className="font-medium">Monitored Area</span>
             </div>
             <h4 className="text-xs font-bold text-uf-ink truncate">
               {shortName}
             </h4>
-            <div className="flex items-center justify-between text-xs text-uf-muted mt-1.5 pt-1.5 border-t border-uf-border/60">
+            <div className="flex items-center justify-between text-xs text-uf-muted mt-2 pt-2 border-t border-uf-border/60">
               <span>Current: <strong className="text-uf-ink">{currentSpeed} km/h</strong></span>
               <span>Free-Flow: <strong className="text-uf-ink">{freeFlow} km/h</strong></span>
             </div>
           </div>
         </div>
 
-        <div className="mt-3 p-3.5 rounded-xl noir-velvet flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="mt-4 p-4 rounded-xl noir-velvet flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-2.5">
             <div className="p-2 rounded-lg bg-uf-accent/15 text-uf-accent border border-uf-accent/45 shadow-sm mt-0.5">
               <Sparkles className="w-3.5 h-3.5 text-uf-accent" />
@@ -271,12 +271,12 @@ export default function AiPredictionsSection({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 mt-3.5">
-          <div className="p-3.5 rounded-xl bg-uf-well backdrop-blur-md border border-uf-border/60">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+          <div className="p-6 rounded-xl glass-well">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="text-sm font-bold text-uf-ink">Prediction Factor Breakdown</h3>
-                <p className="text-xs text-uf-muted">Shapley value contributions for {shortName}</p>
+                <h3 className="text-uf-h3 font-bold text-uf-ink">Prediction Factor Breakdown</h3>
+                <p className="text-uf-caption text-uf-muted">Shapley value contributions for {shortName}</p>
               </div>
               <Sliders className="w-4 h-4 text-uf-muted" />
             </div>
@@ -302,11 +302,11 @@ export default function AiPredictionsSection({
             </div>
           </div>
 
-          <div className="p-5 rounded-xl bg-uf-well backdrop-blur-md border border-uf-border/60 flex flex-col justify-between">
+          <div className="p-6 rounded-xl glass-well flex flex-col justify-between">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="text-sm font-bold text-uf-ink">Projected 60-Minute Velocity Trajectory</h3>
-                <p className="text-xs text-uf-muted">Forecasted velocity (km/h) across time horizons in {shortName}</p>
+                <h3 className="text-uf-h3 font-bold text-uf-ink">Projected 60-Minute Velocity Trajectory</h3>
+                <p className="text-uf-caption text-uf-muted">Forecasted velocity (km/h) across time horizons in {shortName}</p>
               </div>
               <span className="text-[10px] font-mono bg-uf-elevated text-uf-secondary px-2 py-0.5 rounded font-semibold">
                 ST-GNN Feed

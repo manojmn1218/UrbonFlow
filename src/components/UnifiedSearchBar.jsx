@@ -7,7 +7,8 @@ import { TRAINED_LOCATIONS, ALL_LOCATIONS, filterTrainedLocations, getSubLocatio
 export default function UnifiedSearchBar({ 
   currentLocation, 
   onLocationChange,
-  placeholder = "Search Bengaluru corridors or any city..." 
+  placeholder = "Search Bengaluru corridors or any city...",
+  variant = "default"
 }) {
   const [query, setQuery] = useState('');
   const [results, setSearchResults] = useState([]);
@@ -87,30 +88,34 @@ export default function UnifiedSearchBar({
 
   return (
     <div ref={containerRef} className="relative w-full">
-      <div className="flex flex-col gap-2.5 luxury-card p-3 sm:px-4 sm:py-3 rounded-2xl">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <div className={`flex flex-col gap-3 rounded-2xl ${
+        variant === 'docked'
+          ? 'glass-floating p-4 sm:px-6 sm:py-4'
+          : 'luxury-card p-4'
+      }`}>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           {/* Active Location Indicator */}
-          <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <div className="w-9 h-9 rounded-xl bg-uf-well text-uf-accent border border-uf-accent/45 flex items-center justify-center flex-shrink-0 shadow-xs">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <div className="w-10 h-10 rounded-xl bg-uf-accent/15 text-uf-accent border border-uf-accent/35 flex items-center justify-center flex-shrink-0 shadow-xs">
               <MapPin className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 leading-none mb-0.5">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-uf-muted">Active Area</span>
+              <div className="flex items-center gap-2 leading-none mb-1">
+                <span className="text-uf-eyebrow uppercase text-uf-muted">Active Corridor</span>
                 {currentLocation?.lat && (
-                  <span className="text-[10px] font-mono text-uf-muted">
+                  <span className="text-uf-caption font-mono text-uf-muted">
                     ({Number(currentLocation.lat).toFixed(3)}, {Number(currentLocation.lon).toFixed(3)})
                   </span>
                 )}
               </div>
-              <h4 className="text-xs font-extrabold text-uf-ink truncate">
+              <h4 className="text-uf-h3 font-bold text-uf-ink truncate">
                 {currentLocation?.name || "Indiranagar, Bengaluru"}
               </h4>
             </div>
           </div>
 
           {/* Global Search Input Bar */}
-          <form onSubmit={handleSearch} className="flex items-center gap-1.5 min-w-[260px] sm:min-w-[330px]">
+          <form onSubmit={handleSearch} className="flex items-center gap-2 min-w-[260px] sm:min-w-[344px]">
             <div className="relative flex-1">
               <input
                 type="text"
@@ -121,7 +126,7 @@ export default function UnifiedSearchBar({
                   if (!query.trim()) setSearchResults(ALL_LOCATIONS);
                 }}
                 onChange={(e) => handleQueryChange(e.target.value)}
-                className="w-full bg-uf-well hover:bg-uf-card border border-uf-border text-uf-ink placeholder:text-uf-muted text-xs font-medium rounded-xl pl-8 pr-7 py-1.5 focus:outline-none focus:ring-2 focus:ring-uf-accent/20 focus:border-uf-accent focus:bg-uf-card transition-all backdrop-blur-sm"
+                className="w-full glass-well hover:bg-uf-card text-uf-ink placeholder:text-uf-muted text-xs font-medium rounded-xl pl-8 pr-7 py-2 focus:outline-none focus:ring-2 focus:ring-uf-accent/25 focus:border-uf-accent focus:bg-uf-card transition-all"
               />
               <Search className="w-3.5 h-3.5 text-uf-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               {query && (
@@ -137,17 +142,17 @@ export default function UnifiedSearchBar({
             <button
               type="submit"
               disabled={isSearching}
-              className="px-3 py-1.5 rounded-xl bg-uf-cta hover:opacity-90 text-uf-cta-ink text-xs font-semibold disabled:opacity-50 transition-all flex items-center gap-1 shadow-xs whitespace-nowrap cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-uf-cta hover:opacity-90 text-uf-cta-ink text-xs font-bold disabled:opacity-50 transition-all flex items-center gap-1.5 shadow-xs whitespace-nowrap cursor-pointer"
             >
-              {isSearching ? <Loader2 className="w-3 h-3 animate-spin" /> : 'Select'}
+              {isSearching ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Select'}
             </button>
           </form>
         </div>
 
         {/* Visible Quick-Select Trained Locations Strip with Expandable Sub-locations */}
-        <div className="flex flex-col gap-1.5 pt-1.5 border-t border-uf-border/60">
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-uf-muted flex items-center gap-1 mr-1">
+        <div className="flex flex-col gap-2 pt-3 border-t border-uf-border/60">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-uf-eyebrow uppercase text-uf-muted flex items-center gap-1.5 mr-1">
               <Sparkles className="w-3 h-3 text-uf-accent" />
               Trained Nodes ({ALL_LOCATIONS.length}):
             </span>

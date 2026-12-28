@@ -249,20 +249,42 @@ export default function App() {
           {/* Architectural Gradient Scrim */}
           <div className={`absolute inset-0 ${activeBg.scrim} backdrop-blur-[1px] transition-all duration-700`} />
 
-          {/* Vivid Multi-Tone Atmospheric Glow */}
+          {/* Multi-Point Ambient Light Mesh */}
           <div
-            className="absolute inset-0 pointer-events-none transition-opacity duration-700"
+            className="uf-ambient-orb absolute -top-32 -left-24 w-[480px] h-[480px] transition-opacity duration-700"
             style={{
+              opacity: bgIntensity === 'subtle' ? 0.35 : bgIntensity === 'vivid' ? 0.85 : 0.6,
               background:
                 theme === 'bright'
-                  ? 'radial-gradient(circle at 12% 8%, rgba(37, 99, 235, 0.18), transparent 44%), radial-gradient(circle at 86% 14%, rgba(16, 185, 129, 0.15), transparent 42%), radial-gradient(circle at 52% 92%, rgba(99, 102, 241, 0.14), transparent 48%)'
-                  : 'radial-gradient(ellipse at top, rgb(var(--uf-accent) / 0.12), transparent 62%), radial-gradient(circle at 85% 85%, rgb(var(--uf-accent-strong) / 0.10), transparent 45%)',
+                  ? 'radial-gradient(circle, rgba(37, 99, 235, 0.24) 0%, transparent 70%)'
+                  : 'radial-gradient(circle, rgb(var(--uf-accent) / 0.22) 0%, transparent 70%)',
+            }}
+          />
+          <div
+            className="uf-ambient-orb absolute top-1/3 -right-24 w-[440px] h-[440px] transition-opacity duration-700"
+            style={{
+              opacity: bgIntensity === 'subtle' ? 0.3 : bgIntensity === 'vivid' ? 0.78 : 0.52,
+              background:
+                theme === 'bright'
+                  ? 'radial-gradient(circle, rgba(16, 185, 129, 0.20) 0%, transparent 70%)'
+                  : 'radial-gradient(circle, rgba(16, 185, 129, 0.16) 0%, transparent 70%)',
+            }}
+          />
+          <div
+            className="uf-ambient-orb absolute -bottom-32 left-1/3 w-[520px] h-[420px] transition-opacity duration-700"
+            style={{
+              opacity: bgIntensity === 'subtle' ? 0.25 : bgIntensity === 'vivid' ? 0.72 : 0.45,
+              background:
+                theme === 'bright'
+                  ? 'radial-gradient(circle, rgba(99, 102, 241, 0.18) 0%, transparent 70%)'
+                  : 'radial-gradient(circle, rgb(var(--uf-accent-strong) / 0.22) 0%, transparent 70%)',
             }}
           />
         </div>
 
         {/* Theme-Aware Brand Header (Midnight Dark in dark/mixed, Luminous Azure in bright) */}
-        <header className="uf-header w-full bg-uf-chrome/95 backdrop-blur-xl border-b border-uf-chrome-border px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2 z-30 shrink-0 shadow-subtle text-uf-chrome-ink">
+        <header className="uf-header w-full bg-uf-chrome/88 backdrop-blur-xl border-b border-uf-chrome-border z-30 shrink-0 shadow-subtle text-uf-chrome-ink">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <div className="relative shrink-0">
               <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-uf-accent/20 via-uf-chrome-well to-emerald-500/15 flex items-center justify-center text-uf-accent shadow-sm border border-uf-accent/40">
@@ -391,10 +413,11 @@ export default function App() {
             >
               <Search className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden sm:inline">Search</span>
-              <kbd className="hidden sm:inline font-mono text-[9px] bg-black/15 px-1.5 py-0.5 rounded font-bold">
+              <kbd className="hidden sm:inline font-mono text-[10px] bg-black/15 px-1.5 py-0.5 rounded font-bold">
                 Ctrl K
               </kbd>
             </button>
+          </div>
           </div>
         </header>
 
@@ -410,8 +433,10 @@ export default function App() {
             }`}
           >
             <div
-              className={`max-w-[1520px] mx-auto px-3 sm:px-6 lg:px-8 w-full box-border ${
-                currentWindowIndex === 1 ? 'h-full flex-1 flex flex-col pt-2 pb-2 min-h-0' : 'pt-4 pb-10'
+              className={`w-full box-border ${
+                currentWindowIndex === 1
+                  ? 'max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 h-full flex-1 flex flex-col min-h-0'
+                  : 'pb-12'
               }`}
             >
               {windows.map((win, idx) => {

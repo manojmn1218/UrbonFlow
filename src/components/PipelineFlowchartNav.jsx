@@ -51,17 +51,17 @@ export default function PipelineFlowchartNav({
   const [isCollapsed, setIsCollapsed] = React.useState(false);
 
   return (
-    <div className="w-full bg-uf-well backdrop-blur-xl border-b border-uf-border shadow-2xs z-20 transition-all select-none">
+    <div className="w-full bg-uf-well/80 backdrop-blur-xl border-b border-uf-border shadow-2xs z-20 transition-all select-none">
       {/* Top Flowchart Header Bar */}
-      <div className="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="p-1 rounded-lg bg-uf-card/95 text-uf-accent border border-uf-accent/35 shadow-2xs">
             <Workflow className="w-3.5 h-3.5" />
           </div>
-          <span className="text-[11px] font-extrabold uppercase tracking-widest text-uf-ink">
+          <span className="text-uf-eyebrow uppercase text-uf-ink">
             AI Traffic Engineering Pipeline
           </span>
-          <span className="text-[10px] text-uf-muted font-mono hidden md:inline">
+          <span className="text-uf-caption text-uf-muted font-mono hidden md:inline">
             • City Ingestion → Spatial GIS Routing → Deep Intelligence
           </span>
         </div>
@@ -117,8 +117,8 @@ export default function PipelineFlowchartNav({
 
       {/* Connected Flowchart Stage Boxes */}
       {!isCollapsed && (
-        <div className="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 pb-3 pt-1.5 overflow-x-auto no-scrollbar">
-          <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-[760px] lg:min-w-0 justify-between">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pb-4 pt-2 overflow-x-auto no-scrollbar">
+          <div className="flex items-center gap-2 sm:gap-4 min-w-[760px] lg:min-w-0 justify-between">
             {PIPELINE_STEPS.map((step, idx) => {
               const Icon = step.icon;
               const isActive = currentIndex === step.index;
@@ -133,18 +133,18 @@ export default function PipelineFlowchartNav({
                     aria-current={isActive ? 'step' : undefined}
                     onClick={() => onSelectIndex(step.index)}
                     className={`
-                      group relative flex-1 text-left p-2.5 sm:p-3 rounded-2xl border transition-all duration-300 cursor-pointer
+                      group relative flex-1 text-left p-3 sm:p-4 rounded-2xl border transition-all duration-300 cursor-pointer
                       ${isActive 
-                        ? 'noir-velvet border-uf-accent/80 ring-1 ring-uf-accent/40 scale-[1.01]' 
+                        ? 'noir-velvet border-uf-accent/80 ring-1 ring-uf-accent/40' 
                         : isCompleted
                           ? 'bg-uf-ok-bg/75 hover:bg-uf-ok-bg/90 border-uf-ok-bdr/80 text-uf-ink shadow-2xs'
-                          : 'bg-uf-card/95 hover:bg-uf-card border-uf-strong text-uf-muted hover:text-uf-ink hover:border-uf-accent/60 shadow-2xs'
+                          : 'bg-uf-card/75 backdrop-blur-md hover:bg-uf-card border-uf-strong text-uf-muted hover:text-uf-ink hover:border-uf-accent/60 shadow-2xs'
                       }
                     `}
                   >
                     {/* Top Phase Ribbon */}
                     <div className="flex items-center justify-between mb-1">
-                      <span className={`text-[9px] font-mono font-bold tracking-widest uppercase ${
+                      <span className={`text-[10px] font-mono font-bold tracking-widest uppercase ${
                         isActive ? 'text-uf-accent' : isCompleted ? 'text-uf-ok-ink' : 'text-uf-accent'
                       }`}>
                         STEP {step.number} • {step.phase}
@@ -152,8 +152,8 @@ export default function PipelineFlowchartNav({
                     </div>
 
                     {/* Step Title & Icon */}
-                    <div className="flex items-center gap-2.5">
-                      <div className={`p-1.5 rounded-xl shrink-0 transition-all ${
+                    <div className="flex items-center gap-2">
+                      <div className={`p-2 rounded-xl shrink-0 transition-all ${
                         isActive 
                           ? 'bg-uf-accent/15 text-uf-accent border border-uf-accent/50' 
                           : isCompleted 
@@ -163,12 +163,12 @@ export default function PipelineFlowchartNav({
                         <Icon className="w-4 h-4" />
                       </div>
                       <div className="min-w-0">
-                        <h4 className={`text-xs font-extrabold truncate leading-tight ${
+                        <h4 className={`text-sm font-bold truncate leading-tight ${
                           isActive ? 'text-uf-chrome-ink' : 'text-uf-ink'
                         }`}>
                           {step.title}
                         </h4>
-                        <p className={`text-[10px] truncate leading-tight mt-0.5 ${
+                        <p className={`text-uf-caption truncate leading-tight mt-0.5 ${
                           isActive ? 'text-uf-chrome-muted' : 'text-uf-muted'
                         }`}>
                           {step.subtitle}

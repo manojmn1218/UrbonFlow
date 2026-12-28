@@ -1048,7 +1048,7 @@ export default function TrafficMap2D({
   return (
     <div className="relative w-full h-full flex-1 min-h-0 rounded-2xl overflow-hidden bg-uf-card border border-uf-border shadow-premium flex flex-col">
       {/* Theme-Aware GIS Top Bar */}
-      <div className="px-3.5 py-2.5 bg-uf-chrome border-b border-uf-chrome-border flex items-center justify-between gap-2 z-20 shrink-0 text-uf-chrome-ink">
+      <div className="px-4 py-3 bg-uf-chrome/90 backdrop-blur-xl border-b border-uf-chrome-border flex items-center justify-between gap-4 z-20 shrink-0 text-uf-chrome-ink">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="p-1.5 rounded-xl bg-uf-accent/15 text-uf-accent border border-uf-accent/45 shrink-0">
             <Route className="w-4 h-4" />
@@ -1218,7 +1218,7 @@ export default function TrafficMap2D({
         />
 
         {/* Floating 4-Way Directional Navigator & Zoom Pad on Map */}
-        <div className="hidden sm:flex absolute top-4 right-4 z-[400] bg-uf-card/95 backdrop-blur-2xl rounded-2xl border border-uf-border shadow-lg p-2.5 flex-col items-center select-none">
+        <div className="hidden sm:flex absolute top-4 right-4 z-[400] glass-floating rounded-2xl p-3 flex-col items-center select-none">
           <div className="flex items-center justify-between w-full pb-1 mb-1.5 border-b border-uf-border/70">
             <span className="text-[9px] font-bold uppercase tracking-wider text-uf-accent font-mono flex items-center gap-1">
               <Move className="w-3 h-3 text-uf-accent" />
@@ -1311,9 +1311,9 @@ export default function TrafficMap2D({
         {/* REDESIGNED 2-LOCATION TRIP & ROUTE PLANNER DOCK PANEL    */}
         {/* ======================================================== */}
         {mapMode === 'planner' && (
-          <div ref={plannerDockRef} className="absolute top-3 left-3 z-[400] w-[calc(100%-24px)] sm:w-[376px] max-h-[calc(100%-24px)] overflow-y-auto glass-floating rounded-2xl p-3.5 flex flex-col gap-2.5 animate-in fade-in slide-in-from-left-4">
+          <div ref={plannerDockRef} className="absolute top-4 left-4 z-[400] w-[calc(100%-32px)] sm:w-[376px] max-h-[calc(100%-32px)] overflow-y-auto glass-floating rounded-2xl p-4 flex flex-col gap-3 animate-in fade-in slide-in-from-left-4">
             {/* Theme-Aware Cockpit Header for Trip Planner */}
-            <div className="flex items-center justify-between -mx-3.5 -mt-3.5 px-3.5 py-2.5 noir-velvet rounded-t-2xl text-uf-chrome-ink">
+            <div className="flex items-center justify-between -mx-4 -mt-4 px-4 py-3 noir-velvet rounded-t-2xl text-uf-chrome-ink">
               <div className="flex items-center gap-2">
                 <span className="p-1.5 rounded-lg bg-uf-accent/15 text-uf-accent border border-uf-accent/45">
                   <Compass className="w-4 h-4" />

@@ -46,7 +46,7 @@ export default function SystemDiagnosticsModal({ isOpen, onClose, initialHealth 
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg bg-uf-card rounded-3xl border border-uf-border shadow-2xl overflow-hidden text-uf-ink"
+        className="w-full max-w-lg glass-floating rounded-3xl overflow-hidden text-uf-ink"
       >
         <div className="px-5 py-4 noir-velvet rounded-t-3xl flex items-center justify-between">
           <div className="flex items-center gap-2.5">

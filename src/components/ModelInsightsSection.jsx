@@ -122,7 +122,7 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
   const predLine = predPoints.reduce((acc, p, i) => i === 0 ? `M ${p.x} ${p.y}` : `${acc} L ${p.x} ${p.y}`, '');
 
   return (
-    <div className="space-y-3.5">
+    <div className="space-y-6">
       {/* Search Header across all pages */}
       <UnifiedSearchBar 
         currentLocation={currentLocation} 
@@ -130,16 +130,16 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
       />
 
       {/* Header */}
-      <div className="luxury-card p-3 sm:px-4 sm:py-2.5 rounded-2xl border border-uf-border shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
+      <div className="luxury-card p-4 sm:p-6 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
           <div className="p-2 rounded-xl bg-uf-accent/15 text-uf-accent border border-uf-accent/30 shrink-0">
             <Network className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-uf-ink tracking-tight">
-              Model Evaluation & Empirical Verification — {shortName}
+            <h2 className="text-uf-h2 text-uf-ink">
+              Model Evaluation &amp; Empirical Verification — {shortName}
             </h2>
-            <p className="text-[11px] text-uf-muted">
+            <p className="text-uf-caption text-uf-muted">
               Spatial-Temporal Graph Neural Network (ST-GNN-v4) calibrated for {currentLocation?.name}
             </p>
           </div>
@@ -185,26 +185,26 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
       )}
 
       {/* KPI METRICS ROW: MAE, RMSE, R2, LATENCY */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {METRICS_CARDS.map((card) => {
           const m = modelMetrics[card.key] || { value: "—", unit: "", improvement: "", definition: "" };
           const Icon = card.icon;
           const TrendIcon = card.trendIcon;
           return (
-            <div key={card.key} className="luxury-card border-t-2 border-t-uf-accent/70 p-3.5 rounded-2xl hover:-translate-y-0.5 transition-all">
-              <div className="flex items-center justify-between text-xs text-uf-muted mb-1.5">
-                <span className="font-bold uppercase tracking-widest text-[10px]">{card.label}</span>
+            <div key={card.key} className="luxury-card border-t-2 border-t-uf-accent/70 p-4 rounded-2xl hover:-translate-y-0.5 hover:border-uf-accent/45 transition-all">
+              <div className="flex items-center justify-between text-xs text-uf-muted mb-2">
+                <span className="text-uf-eyebrow uppercase">{card.label}</span>
                 <Icon className="w-3.5 h-3.5 text-uf-accent" />
               </div>
               <div className="flex items-baseline gap-1.5">
-                <span className="text-2xl font-extrabold font-mono text-uf-ink tracking-tight">{m.value}</span>
+                <span className="text-uf-h1 font-mono text-uf-ink">{m.value}</span>
                 {m.unit && <span className="text-xs font-semibold text-uf-muted">{m.unit}</span>}
               </div>
-              <div className="mt-1.5 text-xs font-medium text-uf-ok-ink flex items-center gap-1">
+              <div className="mt-2 text-xs font-medium text-uf-ok-ink flex items-center gap-1">
                 <TrendIcon className="w-3.5 h-3.5" />
                 <span className="text-[11px]">{m.improvement}</span>
               </div>
-              <p className="text-[10px] text-uf-muted mt-1.5 border-t border-uf-border/60 pt-1.5 leading-relaxed">
+              <p className="text-[11px] text-uf-muted mt-2 border-t border-uf-border/60 pt-2 leading-relaxed">
                 {m.definition}
               </p>
             </div>
@@ -213,10 +213,10 @@ export default function ModelInsightsSection({ currentLocation, onLocationChange
       </div>
 
       {/* Actual vs Predicted Curve */}
-      <div className="luxury-card p-4 sm:p-5 rounded-2xl border border-uf-border shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div className="luxury-card p-6 rounded-2xl">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
           <div>
-            <h3 className="text-sm font-bold text-uf-ink">Actual vs Predicted Velocity Trajectory ({shortName})</h3>
+            <h3 className="text-uf-h3 font-bold text-uf-ink">Actual vs Predicted Velocity Trajectory ({shortName})</h3>
             <p className="text-xs text-uf-muted">Validation against real-time probe telemetry across diurnal cycle</p>
           </div>
           <div className="flex items-center gap-3 text-xs">
